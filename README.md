@@ -41,3 +41,23 @@ Cloudflare Pages currently documents a 25 MiB maximum size for one site asset. F
 - `about.html`, `privacy.html`, `terms.html` — supporting pages
 - `404.html` — not-found page
 - `_headers` — response headers for Cloudflare Pages
+
+## Search engine visibility
+
+The homepage includes a descriptive title and meta description, canonical URL, Open Graph/Twitter metadata, and WebSite structured data. The site also provides:
+
+- `/robots.txt` — allows public crawling and points crawlers to the sitemap
+- `/sitemap.xml` — lists the canonical public pages
+- A custom 404 page marked `noindex`
+
+These steps help search engines discover and understand the site, but they do not guarantee indexing, ranking, or a particular search position.
+
+### Owner setup still required
+
+1. Add `https://studyshelf-8el.pages.dev/` as a URL-prefix property in Google Search Console.
+2. Complete ownership verification using the HTML-tag method. Add the verification meta tag Google provides to the homepage head, then click Verify in Search Console.
+3. In Search Console, open Sitemaps and submit `sitemap.xml`.
+4. Use URL Inspection for the homepage and request indexing if Google offers that option.
+5. Check the indexing and performance reports later. New sites can take time to appear, and submitting a sitemap does not guarantee indexing.
+
+Never share Google account passwords or one-time codes. A Search Console verification token is okay to add to the site's public HTML head, but keep account login details private.
