@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://studyshelf-8el.pages.dev/sitemap.xml
