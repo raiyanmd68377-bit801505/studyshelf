@@ -1,4 +1,2 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://studyshelf.pages.dev/sitemap.xml
