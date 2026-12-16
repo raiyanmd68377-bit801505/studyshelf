@@ -22,7 +22,7 @@ The repository is prepared for Cloudflare Pages (static HTML). Connect this GitH
 - Production branch: `main`
 - Framework preset: `None`
 - Build command: leave blank
-- Build output directory: `/` (repository root)
+- Build output directory: `.` (repository root)
 
 Cloudflare Pages currently documents a 25 MiB maximum size for one site asset. For a larger authorised PDF, use object storage such as Cloudflare R2 rather than putting the file into the Pages deployment.
 
