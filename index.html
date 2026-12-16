@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10182c">
+  <meta name="description" content="StudyShelf brings student resources, revision material and practice into one calm, organised place.">
+  <meta property="og:title" content="StudyShelf — Make room for learning">
+  <meta property="og:description" content="A growing library of student-friendly study resources and practice.">
+  <meta property="og:type" content="website">
+  <title>StudyShelf — Make room for learning</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236c78f5'/%3E%3Cpath d='M15 18c7-3 15-2 17 1v29c-4-4-11-4-17-1zm34 0c-7-3-15-2-17 1v29c4-4 11-4 17-1z' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="announcement">
+    <span class="announcement-dot"></span>
+    <span>Built for students. Growing one useful resource at a time.</span>
+  </div>
+
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="StudyShelf home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none"><path d="M5.5 10.5c5.3-2.4 11.2-1.7 14.5 1v20c-3.3-2.7-9.2-3.4-14.5-1v-20Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M34.5 10.5c-5.3-2.4-11.2-1.7-14.5 1v20c3.3-2.7 9.2-3.4 14.5-1v-20Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M10 16c2.4-.7 4.6-.5 6.5.2M10 21c2.4-.7 4.6-.5 6.5.2M30 16c-2.4-.7-4.6-.5-6.5.2M30 21c-2.4-.7-4.6-.5-6.5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand-name">Study<span>Shelf</span></span>
+    </a>
+
+    <button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false" aria-controls="primary-nav">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
+      <a href="#resources">Explore</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="about.html">About</a>
+    </nav>
+    <a class="header-cta" href="#resources">Browse resources <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-noise" aria-hidden="true"></div>
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> YOUR SPACE TO LEARN BETTER</div>
+        <h1>Make room for<br><span class="gradient-text">big ideas.</span></h1>
+        <p class="hero-description">A calmer place for notes, revision resources and practice — organised so you can spend less time searching and more time learning.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#resources">Explore the shelf <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="#how-it-works">See how it works <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-note"><span class="note-icon">✦</span> Free student resources. Clear and simple.</div>
+      </div>
+
+      <div class="hero-art" aria-label="Illustration of books arranged on a shelf">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="spark spark-one">✦</div><div class="spark spark-two">✧</div><div class="spark spark-three">✦</div>
+        <div class="art-card art-card-back">
+          <div class="mini-lines"><i></i><i></i><i></i></div>
+          <div class="art-card-label">LEARN</div>
+        </div>
+        <div class="art-card art-card-front">
+          <div class="book-top"><span>STUDY<br>SHELF</span><span class="book-symbol">✳</span></div>
+          <div class="book-illustration"><div class="book-sun"></div><div class="book-hill hill-a"></div><div class="book-hill hill-b"></div></div>
+          <div class="book-bottom"><span>YOUR NEXT CHAPTER</span><span>01 / 09</span></div>
+        </div>
+        <div class="floating-tag tag-top"><span class="tag-icon">↗</span><span><b>Stay curious</b><small>One page at a time</small></span></div>
+        <div class="floating-tag tag-bottom"><span class="tag-check">✓</span><span><b>Find your focus</b><small>Resources in one place</small></span></div>
+        <div class="art-base"></div>
+      </div>
+      <div class="hero-bottom-line"><span>01 — LEARN</span><span>02 — PRACTISE</span><span>03 — GROW</span></div>
+    </section>
+
+    <section class="trust-strip" aria-label="StudyShelf principles">
+      <div><span class="strip-icon">✳</span><span>Student-first</span></div>
+      <div><span class="strip-icon">⌕</span><span>Easy to explore</span></div>
+      <div><span class="strip-icon">↗</span><span>Made to keep growing</span></div>
+    </section>
+
+    <section class="section resources-section" id="resources">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow eyebrow-dark"><span class="eyebrow-line"></span> THE RESOURCE LIBRARY</div>
+          <h2>A shelf for <span class="serif-accent">every step.</span></h2>
+          <p class="section-subtitle">Start with what you need. More collections will be added as they are ready.</p>
+        </div>
+        <div class="resource-search">
+          <label class="sr-only" for="resource-search">Search resources</label>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="resource-search" type="search" placeholder="Search the shelf..." autocomplete="off">
+          <kbd>/</kbd>
+        </div>
+      </div>
+
+      <div class="filter-row" aria-label="Resource categories">
+        <button class="filter-chip is-active" data-filter="all" type="button">All resources <span>03</span></button>
+        <button class="filter-chip" data-filter="class-9" type="button">Class 9</button>
+        <button class="filter-chip" data-filter="practice" type="button">Practice</button>
+        <button class="filter-chip" data-filter="revision" type="button">Revision</button>
+      </div>
+
+      <div class="resource-grid" id="resource-grid">
+        <article class="resource-card resource-featured" data-category="class-9 revision" data-search="class 9 36 days revision study resource book pdf">
+          <div class="card-topline"><span class="card-category">CLASS 09 · REVISION</span><span class="status-pill status-pending"><i></i> Preparing</span></div>
+          <div class="resource-cover cover-violet">
+            <div class="cover-orbit"></div><div class="cover-star">✳</div>
+            <div class="cover-kicker">THE REVISION COLLECTION</div>
+            <div class="cover-title">36 Days<br><em>to feel ready.</em></div>
+            <div class="cover-footer"><span>CLASS 09</span><span>STUDYSHELF</span></div>
+          </div>
+          <div class="card-content">
+            <h3>36-Day Revision Resource</h3>
+            <p>The first Class 9 collection is being prepared. The authorised file will appear here after it is added.</p>
+            <button class="card-action action-disabled" type="button" disabled>Coming soon <span>↗</span></button>
+          </div>
+        </article>
+
+        <article class="resource-card" data-category="class-9 practice" data-search="class 9 chapter wise practice mcq questions quizzes">
+          <div class="card-topline"><span class="card-category">CLASS 09 · PRACTICE</span><span class="status-pill status-building"><i></i> In the works</span></div>
+          <div class="resource-cover cover-peach">
+            <div class="practice-shape shape-one">A</div><div class="practice-shape shape-two">?</div>
+            <div class="cover-kicker">THINK IT THROUGH</div>
+            <div class="cover-title">Practice<br><em>with purpose.</em></div>
+            <div class="cover-footer"><span>CHAPTER-WISE</span><span>STUDYSHELF</span></div>
+          </div>
+          <div class="card-content">
+            <h3>Chapter-wise Practice</h3>
+            <p>Original MCQs and short-answer practice, organised chapter by chapter.</p>
+            <span class="card-action action-text">Being prepared <span>↗</span></span>
+          </div>
+        </article>
+
+        <article class="resource-card" data-category="revision" data-search="quick revision notes summaries key concepts study guides">
+          <div class="card-topline"><span class="card-category">QUICK LEARNING</span><span class="status-pill status-building"><i></i> In the works</span></div>
+          <div class="resource-cover cover-mint">
+            <div class="mint-grid"></div><div class="mint-stamp">READ<br>REVISE<br>REPEAT</div>
+            <div class="cover-kicker">SMALL STEPS, BIG PROGRESS</div>
+            <div class="cover-title">The revision<br><em>desk.</em></div>
+            <div class="cover-footer"><span>NOTES & GUIDES</span><span>STUDYSHELF</span></div>
+          </div>
+          <div class="card-content">
+            <h3>Quick Revision Notes</h3>
+            <p>Clear, student-friendly summaries and key concepts for faster revision.</p>
+            <span class="card-action action-text">Being prepared <span>↗</span></span>
+          </div>
+        </article>
+      </div>
+      <p class="empty-state" id="empty-state" hidden>No matching resources yet. Try another search.</p>
+      <div class="library-footnote"><span class="footnote-mark">✳</span><p>New resources will be published only when they are ready to use and approved for sharing.</p></div>
+    </section>
+
+    <section class="how-section" id="how-it-works">
+      <div class="how-intro">
+        <div class="eyebrow"><span class="eyebrow-line"></span> SIMPLE BY DESIGN</div>
+        <h2>Find it.<br><span class="gradient-text">Learn it.</span><br>Own it.</h2>
+        <p>Good study tools should make learning feel more organised — not more complicated.</p>
+      </div>
+      <div class="steps-list">
+        <div class="step-item"><div class="step-number">01</div><div><h3>Explore your class</h3><p>Choose the subject or collection you want to work on.</p></div><span class="step-symbol">⌕</span></div>
+        <div class="step-item"><div class="step-number">02</div><div><h3>Open a resource</h3><p>Read online or use the download option when a resource provides one.</p></div><span class="step-symbol">↗</span></div>
+        <div class="step-item"><div class="step-number">03</div><div><h3>Keep making progress</h3><p>Return for more notes, revision material and practice collections.</p></div><span class="step-symbol">✳</span></div>
+      </div>
+    </section>
+
+    <section class="closing-cta">
+      <div class="closing-decoration" aria-hidden="true">✳</div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> YOUR LEARNING SPACE</div>
+      <h2>There's always room<br>for <span class="serif-accent">one more idea.</span></h2>
+      <p>StudyShelf is just getting started. Come back as the library grows.</p>
+      <a class="button button-light" href="#resources">Explore the shelf <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand footer-brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M5.5 10.5c5.3-2.4 11.2-1.7 14.5 1v20c-3.3-2.7-9.2-3.4-14.5-1v-20Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M34.5 10.5c-5.3-2.4-11.2-1.7-14.5 1v20c3.3-2.7 9.2-3.4 14.5-1v-20Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg></span>
+      <span class="brand-name">Study<span>Shelf</span></span>
+    </a>
+    <p class="footer-tagline">A little more organised. A lot more focused.</p>
+    <div class="footer-links"><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></div>
+    <div class="footer-bottom"><span>© <span id="current-year">2026</span> StudyShelf. Built for learning.</span><span>Independent student resource project.</span></div>
+  </footer>
+</body>
+</html>
