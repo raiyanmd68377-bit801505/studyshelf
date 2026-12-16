@@ -12,12 +12,12 @@ StudyShelf is an independent student resource website. The first release is a re
 - [x] Basic security headers
 - [ ] Add the authorised Class 9 PDF after the file and public redistribution permission are confirmed
 - [ ] Verify publisher attribution wording
-- [ ] Connect hosting and verify the live deployment
+- [x] Connect Cloudflare Pages and receive a successful deployment
 - [ ] Add advertising only after policy review and publisher approval
 
 ## Hosting
 
-The repository is prepared for Cloudflare Pages (static HTML). Connect this GitHub repository in Cloudflare Pages with:
+The site is deployed on Cloudflare Pages at https://studyshelf-8el.pages.dev/ (static HTML). GitHub is the source repository; new commits to `main` trigger automatic deployments. Build settings:
 
 - Production branch: `main`
 - Framework preset: `None`
