@@ -220,3 +220,76 @@ button{cursor:pointer}
  .info-page{padding:70px 24px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Class 9 subject collection — first draft */
+.subject-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:19px}
+.subject-card{min-width:0;background:#fff;border:1px solid #ececf2;border-radius:16px;overflow:hidden;transition:transform .22s,box-shadow .22s}
+.subject-card:hover{transform:translateY(-4px);box-shadow:0 18px 45px #22244910}
+.subject-card-top{height:50px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.subject-art{height:218px;margin:0 13px;border-radius:10px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.subject-art-kicker{position:absolute;left:20px;bottom:17px;font:8px 'DM Mono',monospace;letter-spacing:.14em;z-index:2}
+.subject-art-maths{background:linear-gradient(135deg,#e8e7ff,#c4c0fb);color:#4c4a97}
+.math-symbol{position:absolute;font-family:'Playfair Display',serif;font-weight:600;color:#5d59bc}
+.symbol-pi{font-size:104px;left:12%;top:7%;transform:rotate(-10deg)}
+.symbol-root{font-size:68px;right:12%;top:18%;transform:rotate(8deg)}
+.symbol-sigma{font-size:110px;right:25%;bottom:-6%;opacity:.25}
+.math-grid-lines{position:absolute;inset:0;background-image:linear-gradient(#ffffff88 1px,transparent 1px),linear-gradient(90deg,#ffffff88 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(130deg,transparent,#000)}
+.subject-art-science{background:linear-gradient(135deg,#d9f0f4,#b5dce6);color:#326d87}
+.science-symbol{position:absolute;font-family:serif}
+.science-atom{font-size:126px;top:5px;left:calc(50% - 65px)}
+.science-plus{font-size:43px;right:17%;top:22%;opacity:.55}
+.science-dot{font-size:100px;left:18%;bottom:4%;opacity:.35}
+.subject-art-sst{background:linear-gradient(135deg,#d9eee3,#a8d4c1);color:#356d59}
+.sst-symbol{position:absolute}
+.sst-globe{font-size:150px;top:-5px;left:calc(50% - 70px);font-family:serif;opacity:.75}
+.sst-sun{font-size:46px;top:27px;right:18%;color:#f6f0c6}
+.sst-lines{width:115px;height:55px;left:15%;bottom:35px;border-top:1px solid #ffffffaa;border-bottom:1px solid #ffffffaa;transform:rotate(-20deg)}
+.subject-card-content{padding:19px 19px 20px}
+.subject-card-content h3{font:700 17px 'Manrope',sans-serif;letter-spacing:-.03em;margin:0 0 8px}
+.subject-card-content p{font-size:11px;line-height:1.7;color:#858a9a;min-height:55px;margin:0 0 15px}
+.subject-link{display:inline-flex;align-items:center;gap:10px;color:#6f6bdc;font-size:10px;font-weight:700}
+.subject-link span{font-size:16px}
+.subject-link-disabled{color:#9699a8;cursor:default}
+.solutions-notice,.maths-solutions-banner{display:flex;align-items:center;gap:13px;margin-top:24px;padding:17px 19px;border:1px solid #e7e5fb;background:#f1f0ff;border-radius:13px}
+.solutions-notice-icon{width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;background:#e2e0ff;color:#6e69d9;border-radius:10px;font-size:18px}
+.solutions-notice strong,.maths-solutions-banner strong{display:block;font:700 12px 'Manrope',sans-serif;color:#292d50}
+.solutions-notice p,.maths-solutions-banner p{margin:4px 0 0;color:#767b91;font-size:11px;line-height:1.6}
+.maths-page{background:#fafafd;min-height:70vh;padding:68px max(8vw,28px) 90px}
+.maths-page-inner{max-width:980px;margin:0 auto}
+.maths-breadcrumb{display:inline-flex;margin-bottom:27px;color:#767b91;font-size:11px;font-weight:700}
+.maths-page-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:20px 0 28px}
+.maths-page-heading h1{font:800 clamp(42px,6vw,68px)/1.05 'Manrope',sans-serif;letter-spacing:-.065em;margin:0;color:#10182c}
+.maths-page-heading h1 span{color:#7773e8}
+.maths-lead{margin:12px 0 0;color:#767d90;font-size:14px;line-height:1.7}
+.maths-mark{width:88px;height:88px;display:grid;place-items:center;border-radius:24px;background:#e8e7ff;color:#706ce0;font:600 48px 'Playfair Display',serif;transform:rotate(5deg)}
+.maths-status-banner{display:flex;align-items:flex-start;gap:12px;border:1px solid #e8e6fb;background:#f1f0ff;border-radius:13px;padding:17px 19px}
+.maths-status-dot{width:8px;height:8px;flex:0 0 8px;margin-top:5px;border-radius:50%;background:#7773e8;box-shadow:0 0 0 4px #7773e81c}
+.maths-status-banner strong{font:700 12px 'Manrope',sans-serif;color:#2e3154}
+.maths-status-banner p{margin:5px 0 0;color:#737990;font-size:11px;line-height:1.7}
+.maths-chapter-heading{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:42px 0 16px}
+.maths-chapter-heading h2{margin:12px 0 0;font:800 28px 'Manrope',sans-serif;letter-spacing:-.045em}
+.chapter-count{font:9px 'DM Mono',monospace;letter-spacing:.08em;color:#85899b;background:#fff;border:1px solid #e8e8ef;border-radius:100px;padding:8px 11px}
+.maths-chapter-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.maths-chapter{display:flex;align-items:center;gap:13px;min-height:82px;padding:14px 15px;background:#fff;border:1px solid #ececf2;border-radius:12px}
+.chapter-number{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;background:#f0efff;color:#6d69d4;font:10px 'DM Mono',monospace}
+.maths-chapter h3{font:700 11px/1.45 'Manrope',sans-serif;margin:0;color:#252b43}
+.maths-chapter p{font-size:9px;line-height:1.4;color:#9297a6;margin:4px 0 0}
+.chapter-state{margin-left:auto;flex:0 0 auto;color:#8d90a0;font:8px 'DM Mono',monospace}
+.maths-note{margin-top:22px;padding:16px 18px;border:1px solid #e7e7ee;background:#fff;border-radius:12px}
+.maths-note strong{font:700 11px 'Manrope',sans-serif;color:#555c73}
+.maths-note p{margin:6px 0 0;font-size:10px;line-height:1.75;color:#7d8496}
+.maths-page .back-home{margin-top:24px}
+@media(max-width:900px){.subject-grid{gap:13px}.subject-art{height:190px}.subject-card-content{padding:16px}}
+@media(max-width:680px){
+ .subject-grid{grid-template-columns:1fr;gap:16px}
+ .subject-art{height:205px}
+ .subject-card-content p{min-height:unset}
+ .maths-page{padding:55px 22px 72px}
+ .maths-page-heading{align-items:flex-start}
+ .maths-mark{width:65px;height:65px;border-radius:18px;font-size:36px}
+ .maths-chapter-list{grid-template-columns:1fr}
+ .maths-chapter{min-height:76px}
+ .chapter-state{font-size:7px}
+ .maths-chapter-heading h2{font-size:24px}
+}
