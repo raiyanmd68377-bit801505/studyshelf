@@ -61,3 +61,7 @@ These steps help search engines discover and understand the site, but they do no
 5. Check the indexing and performance reports later. New sites can take time to appear, and submitting a sitemap does not guarantee indexing.
 
 Never share Google account passwords or one-time codes. A Search Console verification token is okay to add to the site's public HTML head, but keep account login details private.
+
+## Analytics
+
+Cloudflare Web Analytics has been enabled for this Pages project. The beacon is automatically added by Cloudflare on the next deployment. View visitors and page-view metrics from the project's Metrics tab or the account's Web Analytics dashboard.
