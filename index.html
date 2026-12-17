@@ -100,91 +100,73 @@
     <section class="section resources-section" id="resources">
       <div class="section-heading">
         <div>
-          <div class="eyebrow eyebrow-dark"><span class="eyebrow-line"></span> CLASS 9 · FIRST COLLECTION</div>
-          <h2>Choose your <span class="serif-accent">subject.</span></h2>
-          <p class="section-subtitle">Mathematics is the first collection. Science and Social Science are coming tomorrow.</p>
+          <div class="eyebrow eyebrow-dark"><span class="eyebrow-line"></span> THE RESOURCE LIBRARY</div>
+          <h2>A shelf for <span class="serif-accent">every step.</span></h2>
+          <p class="section-subtitle">Start with what you need. More collections will be added as they are ready.</p>
         </div>
         <div class="resource-search">
-          <label class="sr-only" for="resource-search">Search subjects</label>
+          <label class="sr-only" for="resource-search">Search resources</label>
           <span class="search-icon" aria-hidden="true">⌕</span>
-          <input id="resource-search" type="search" placeholder="Search subjects..." autocomplete="off">
+          <input id="resource-search" type="search" placeholder="Search the shelf..." autocomplete="off">
           <kbd>/</kbd>
         </div>
       </div>
 
-      <div class="filter-row" aria-label="Subject filters">
-        <button class="filter-chip is-active" data-filter="all" type="button" aria-pressed="true">All subjects <span>03</span></button>
-        <button class="filter-chip" data-filter="mathematics" type="button" aria-pressed="false">Mathematics</button>
-        <button class="filter-chip" data-filter="science" type="button" aria-pressed="false">Science</button>
-        <button class="filter-chip" data-filter="sst" type="button" aria-pressed="false">Social Science</button>
+      <div class="filter-row" aria-label="Resource categories">
+        <button class="filter-chip is-active" data-filter="all" type="button" aria-pressed="true">All resources <span>03</span></button>
+        <button class="filter-chip" data-filter="class-9" type="button" aria-pressed="false">Class 9</button>
+        <button class="filter-chip" data-filter="practice" type="button" aria-pressed="false">Practice</button>
+        <button class="filter-chip" data-filter="revision" type="button" aria-pressed="false">Revision</button>
       </div>
 
-      <div class="subject-grid" id="resource-grid">
-        <article class="subject-card subject-card-maths resource-card" data-category="mathematics class-9" data-search="class 9 mathematics maths question bank coordinates polynomials numbers quadrilaterals">
-          <div class="subject-card-top">
-            <span class="card-category">CLASS 09 · MATHEMATICS</span>
-            <span class="status-pill status-pending"><i></i> First collection</span>
+      <div class="resource-grid" id="resource-grid">
+        <article class="resource-card resource-featured" data-category="class-9 revision" data-search="class 9 36 days revision study resource book pdf mathematics science social science">
+          <div class="card-topline"><span class="card-category">CLASS 09 · REVISION</span><span class="status-pill status-pending"><i></i> Preparing</span></div>
+          <div class="resource-cover cover-violet">
+            <div class="cover-orbit"></div><div class="cover-star">✳</div>
+            <div class="cover-kicker">THE REVISION COLLECTION</div>
+            <div class="cover-title">36 Days<br><em>to feel ready.</em></div>
+            <div class="cover-footer"><span>CLASS 09</span><span>STUDYSHELF</span></div>
           </div>
-          <div class="subject-art subject-art-maths" aria-hidden="true">
-            <span class="math-symbol symbol-pi">π</span>
-            <span class="math-symbol symbol-root">√x</span>
-            <span class="math-symbol symbol-sigma">∑</span>
-            <span class="math-grid-lines"></span>
-            <span class="subject-art-kicker">THINK · EXPLORE · SOLVE</span>
-          </div>
-          <div class="subject-card-content">
-            <h3>Mathematics</h3>
-            <p>The first Maths chapter collection is being organised from the material shared.</p>
-            <a class="subject-link" href="/class-9/mathematics/">Explore Mathematics <span aria-hidden="true">→</span></a>
+          <div class="card-content">
+            <h3>36-Day Revision Resource</h3>
+            <p>The first Class 9 collection is being prepared. The authorised file will appear here after it is added.</p>
+            <a class="card-action" href="/class-9/36-days/">Explore collection <span>↗</span></a>
           </div>
         </article>
 
-        <article class="subject-card subject-card-science resource-card" data-category="science class-9" data-search="class 9 science physics chemistry biology question bank">
-          <div class="subject-card-top">
-            <span class="card-category">CLASS 09 · SCIENCE</span>
-            <span class="status-pill status-building"><i></i> Coming tomorrow</span>
+        <article class="resource-card" data-category="class-9 practice" data-search="class 9 chapter wise practice mcq questions quizzes mathematics science social science">
+          <div class="card-topline"><span class="card-category">CLASS 09 · PRACTICE</span><span class="status-pill status-building"><i></i> In the works</span></div>
+          <div class="resource-cover cover-peach">
+            <div class="practice-shape shape-one">A</div><div class="practice-shape shape-two">?</div>
+            <div class="cover-kicker">THINK IT THROUGH</div>
+            <div class="cover-title">Practice<br><em>with purpose.</em></div>
+            <div class="cover-footer"><span>CHAPTER-WISE</span><span>STUDYSHELF</span></div>
           </div>
-          <div class="subject-art subject-art-science" aria-hidden="true">
-            <span class="science-symbol science-atom">⚛</span>
-            <span class="science-symbol science-plus">＋</span>
-            <span class="science-symbol science-dot">◌</span>
-            <span class="subject-art-kicker">DISCOVER HOW THINGS WORK</span>
-          </div>
-          <div class="subject-card-content">
-            <h3>Science</h3>
-            <p>Science collection is being prepared and is scheduled to arrive tomorrow.</p>
-            <span class="subject-link subject-link-disabled">Coming tomorrow <span aria-hidden="true">·</span></span>
+          <div class="card-content">
+            <h3>Chapter-wise Practice</h3>
+            <p>Original MCQs and short-answer practice, organised chapter by chapter.</p>
+            <span class="card-action action-text">Being prepared <span>↗</span></span>
           </div>
         </article>
 
-        <article class="subject-card subject-card-sst resource-card" data-category="sst class-9" data-search="class 9 social science sst history geography civics economics question bank">
-          <div class="subject-card-top">
-            <span class="card-category">CLASS 09 · SOCIAL SCIENCE</span>
-            <span class="status-pill status-building"><i></i> Coming tomorrow</span>
+        <article class="resource-card" data-category="class-9 revision" data-search="quick revision notes summaries key concepts study guides">
+          <div class="card-topline"><span class="card-category">QUICK LEARNING</span><span class="status-pill status-building"><i></i> In the works</span></div>
+          <div class="resource-cover cover-mint">
+            <div class="mint-grid"></div><div class="mint-stamp">READ<br>REVISE<br>REPEAT</div>
+            <div class="cover-kicker">SMALL STEPS, BIG PROGRESS</div>
+            <div class="cover-title">The revision<br><em>desk.</em></div>
+            <div class="cover-footer"><span>NOTES & GUIDES</span><span>STUDYSHELF</span></div>
           </div>
-          <div class="subject-art subject-art-sst" aria-hidden="true">
-            <span class="sst-symbol sst-globe">◎</span>
-            <span class="sst-symbol sst-sun">✳</span>
-            <span class="sst-symbol sst-lines"></span>
-            <span class="subject-art-kicker">PEOPLE · PLACES · STORIES</span>
-          </div>
-          <div class="subject-card-content">
-            <h3>Social Science</h3>
-            <p>Social Science collection is being prepared and is scheduled to arrive tomorrow.</p>
-            <span class="subject-link subject-link-disabled">Coming tomorrow <span aria-hidden="true">·</span></span>
+          <div class="card-content">
+            <h3>Quick Revision Notes</h3>
+            <p>Clear, student-friendly summaries and key concepts for faster revision.</p>
+            <span class="card-action action-text">Being prepared <span>↗</span></span>
           </div>
         </article>
       </div>
-
-      <div class="solutions-notice">
-        <span class="solutions-notice-icon">✦</span>
-        <div>
-          <strong>Question Bank solutions are on the way.</strong>
-          <p>Solutions for all subjects will be available in 2–3 days.</p>
-        </div>
-      </div>
-      <p class="empty-state" id="empty-state" hidden>No matching subjects yet. Try another search.</p>
-      <div class="library-footnote"><span class="footnote-mark">✳</span><p>More chapters and learning resources will be added as they are checked and ready.</p></div>
+      <p class="empty-state" id="empty-state" hidden>No matching resources yet. Try another search.</p>
+      <div class="library-footnote"><span class="footnote-mark">✳</span><p>New resources will be published only when they are ready to use and approved for sharing.</p></div>
     </section>
 
     <section class="how-section" id="how-it-works">
