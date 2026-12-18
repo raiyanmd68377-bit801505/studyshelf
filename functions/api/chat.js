@@ -8,7 +8,7 @@ import {
 
 function wantsWebSearch(message, explicit) {
   if (explicit === true) return true;
-  return /\\b(search|web|internet|latest|today|current|recent|news|research online)\\b|\\b(aaj|abhi|latest|recent)\\b/i.test(message);
+  return /\b(search|web|internet|latest|today|current|recent|news|research online)\b|\b(aaj|abhi|latest|recent)\b/i.test(message);
 }
 
 function validHistory(history) {
@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
         const meta = match.metadata || {};
         const pageLabel = meta.pdf_page ? "PDF page " + meta.pdf_page : "PDF source";
         contextParts.push(
-          "[STUDYSHELF PDF: " + (meta.document_title || "Untitled") + ", " + pageLabel + "]\\n" +
+          "[STUDYSHELF PDF: " + (meta.document_title || "Untitled") + ", " + pageLabel + "]\n" +
           cleanText(meta.text, 2200)
         );
         sources.push({
@@ -97,8 +97,8 @@ export async function onRequestPost({ request, env }) {
 
       webResults.forEach((source, index) => {
         contextParts.push(
-          "[WEB SOURCE " + (index + 1) + ": " + source.title + "]\\n" +
-          source.description + "\\nURL: " + source.url
+          "[WEB SOURCE " + (index + 1) + ": " + source.title + "]\n" +
+          source.description + "\nURL: " + source.url
         );
         sources.push({
           type: "web",
@@ -116,10 +116,21 @@ export async function onRequestPost({ request, env }) {
   const history = validHistory(body.history);
   const messages = [...history, { role: "user", content: message }];
   const context = contextParts.length
-    ? contextParts.join("\\n\\n---\\n\\n")
+    ? contextParts.join("\n\n---\n\n")
     : "No PDF or web sources were retrieved for this request. Do not invent source citations.";
 
-  const generated = await generateAnswer(env, messages, context);
+  let generated;
+  try {
+    generated = await generateAnswer(env, messages, context);
+  } catch {
+    return json({
+      error: "MODEL_SERVER_UNAVAILABLE",
+      message: "The EVIL AI model server is temporarily unavailable.",
+      sources,
+      warnings
+    }, 502);
+  }
+
   if (generated.error) {
     return json({
       error: generated.error,
