@@ -3,12 +3,29 @@ import {
   generateAnswer,
   json,
   retrieveDocuments,
+  safeHttpUrl,
   searchWeb
 } from "../_lib/core.js";
 
 function wantsWebSearch(message, explicit) {
   if (explicit === true) return true;
   return /\b(search|web|internet|latest|today|current|recent|news|research online)\b|\b(aaj|abhi|latest|recent)\b/i.test(message);
+}
+
+function pageNumberFromMessage(message) {
+  const patterns = [
+    /\b(?:pdf\s+)?page(?:\s+(?:number|no\.?))?\s*[:#-]?\s*(\d{1,3})\b/i,
+    /\bpage\s*[:#-]?\s*(\d{1,3})\b/i,
+    /पेज\s*(\d{1,3})/
+  ];
+  for (const pattern of patterns) {
+    const match = message.match(pattern);
+    if (match) {
+      const page = Number(match[1]);
+      if (Number.isInteger(page) && page >= 1 && page <= 1000) return page;
+    }
+  }
+  return null;
 }
 
 function validHistory(history) {
@@ -46,9 +63,10 @@ export async function onRequestPost({ request, env }) {
   }
 
   const documentId = cleanText(body.documentId || "", 80);
-  const pdfPage = body.pdfPage === undefined || body.pdfPage === null || body.pdfPage === ""
+  const suppliedPage = body.pdfPage === undefined || body.pdfPage === null || body.pdfPage === ""
     ? null
     : Number(body.pdfPage);
+  const pdfPage = suppliedPage === null ? pageNumberFromMessage(message) : suppliedPage;
 
   if (pdfPage !== null && (!Number.isInteger(pdfPage) || pdfPage < 1 || pdfPage > 1000)) {
     return json({ error: "INVALID_PAGE", message: "PDF page must be between 1 and 1000." }, 400);
@@ -69,16 +87,18 @@ export async function onRequestPost({ request, env }) {
       for (const match of retrieved.matches) {
         const meta = match.metadata || {};
         const pageLabel = meta.pdf_page ? "PDF page " + meta.pdf_page : "PDF source";
+        const sourceNumber = sources.length + 1;
+        const sourceTitle = cleanText(meta.document_title || "StudyShelf PDF", 200);
         contextParts.push(
-          "[STUDYSHELF PDF: " + (meta.document_title || "Untitled") + ", " + pageLabel + "]\n" +
+          "[SOURCE " + sourceNumber + " | PDF: " + sourceTitle + ", " + pageLabel + "]\n" +
           cleanText(meta.text, 2200)
         );
         sources.push({
           type: "pdf",
-          title: cleanText(meta.document_title || "StudyShelf PDF", 200),
+          title: sourceTitle,
           page: Number(meta.pdf_page || 0) || null,
           printedPage: Number(meta.printed_page || 0) || null,
-          url: cleanText(meta.source_url || "", 1200)
+          url: safeHttpUrl(meta.source_url || "")
         });
       }
     } catch {
@@ -95,9 +115,10 @@ export async function onRequestPost({ request, env }) {
       webResults = web.results;
       if (web.warning) warnings.push(web.warning);
 
-      webResults.forEach((source, index) => {
+      webResults.forEach((source) => {
+        const sourceNumber = sources.length + 1;
         contextParts.push(
-          "[WEB SOURCE " + (index + 1) + ": " + source.title + "]\n" +
+          "[SOURCE " + sourceNumber + " | WEB: " + source.title + "]\n" +
           source.description + "\nURL: " + source.url
         );
         sources.push({
