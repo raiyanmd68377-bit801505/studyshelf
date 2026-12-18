@@ -538,3 +538,88 @@ button:disabled { cursor: not-allowed; }
   .ring-two { animation-direction: reverse; }
   @keyframes orbit-glow { to { rotate: 360deg; } }
 }
+
+
+/* Answer controls, speech playback, and pinned chat polish */
+.chat-list-heading {
+  margin: 15px 8px 7px;
+  color: var(--subtle);
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .18em;
+}
+.chat-list-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+.chat-list-row .chat-item { flex: 1; min-width: 0; }
+.chat-pin-toggle {
+  display: grid;
+  place-items: center;
+  flex: 0 0 31px;
+  width: 31px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--subtle);
+  background: transparent;
+  font-size: 12px;
+  cursor: pointer;
+  opacity: .72;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.chat-list-row:hover .chat-pin-toggle,
+.chat-pin-toggle:focus-visible,
+.chat-pin-toggle.is-pinned {
+  opacity: 1;
+  color: var(--accent);
+}
+.chat-pin-toggle:hover,
+.chat-pin-toggle.is-pinned {
+  border-color: var(--line);
+  background: var(--accent-soft);
+}
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+.message-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 29px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  font-size: 9.5px;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background .15s ease, border-color .15s ease, color .15s ease, transform .15s ease;
+}
+.message-action:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+.message-action.active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: var(--accent-soft);
+}
+.message-speak.active { color: var(--good); }
+.message-feedback.active[data-feedback="dislike"] { color: var(--danger); }
+@media (max-width: 680px) {
+  .chat-list-heading { margin-top: 14px; }
+  .chat-pin-toggle { flex-basis: 35px; width: 35px; height: 36px; }
+  .message-actions { gap: 6px; margin-top: 10px; }
+  .message-action { min-height: 31px; padding: 6px 8px; font-size: 9px; }
+}
