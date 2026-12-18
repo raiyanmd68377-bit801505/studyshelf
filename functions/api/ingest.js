@@ -44,7 +44,7 @@ export async function onRequestPost({ request, env }) {
   for (const page of pages) {
     const pdfPage = Number(page.pdfPage);
     const text = cleanText(page.text, 24000);
-    const printedPage = page.printedPage === null || page.printedPage === undefined || page.printedPage === ""\n      ? null\n      : (Number.isInteger(Number(page.printedPage)) ? Number(page.printedPage) : null);
+    const printedPage = (page.printedPage === null || page.printedPage === undefined || page.printedPage === "" || !Number.isInteger(Number(page.printedPage))) ? null : Number(page.printedPage);
 
     if (!Number.isInteger(pdfPage) || pdfPage < 1 || !text) continue;
 
@@ -84,7 +84,8 @@ export async function onRequestPost({ request, env }) {
       metadata: record.metadata
     })));
 
-    const expectedDimensions = 1024;
+    const indexDetails = await env.VECTORIZE.describe();
+    const expectedDimensions = Number(indexDetails?.dimensions || 1024);
     if (vectorRows.some((row) => row.values.length !== expectedDimensions)) {
       return json({
         error: "EMBEDDING_DIMENSION_MISMATCH",
