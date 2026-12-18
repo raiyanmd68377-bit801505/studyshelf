@@ -84,34 +84,16 @@
         </div>
       </section>
 
-      <section id="chapter-reader" class="science-chapter-reader" hidden aria-live="polite">
-        <a class="maths-breadcrumb" href="/class-9/science/">← All Science chapters</a>
-        <div class="science-reader-title-row">
-          <div>
-            <div class="eyebrow eyebrow-dark"><span class="eyebrow-line"></span> CLASS 09 · SCIENCE CHAPTER</div>
-            <h2 id="selected-chapter-title">Chapter</h2>
-            <p id="selected-chapter-pages" class="maths-lead"></p>
+      <section id="chapter-reader" class="science-chapter-reader" hidden aria-label="Science PDF reader">
+        <div class="science-reader-bar">
+          <a class="science-reader-back" href="/class-9/science/" aria-label="Back to Science chapters">← <span>Chapters</span></a>
+          <div class="science-reader-identity">
+            <strong>StudyShelf</strong>
+            <span id="selected-chapter-title">Science chapter</span>
           </div>
-          <span class="science-file-chip"><span>PDF</span> StudyShelf scan</span>
+          <button id="reader-fullscreen" class="science-reader-fullscreen" type="button" aria-label="Enter full screen">⛶ <span>Full screen</span></button>
         </div>
-        <div class="science-pdf-card">
-          <div class="science-pdf-toolbar">
-            <div class="science-pdf-file"><span class="science-pdf-icon" aria-hidden="true">▤</span><div><strong id="selected-chapter-file-title">Science chapter</strong><small>Opens at the selected chapter · 44-page PDF</small></div></div>
-            <div class="science-pdf-actions">
-              <a id="selected-chapter-open" class="science-button science-button-secondary" href="https://www.dropbox.com/scl/fi/82w63pytnrie36d0p9oui/StudyShelf_Science_Scan_Clean.pdf?rlkey=exisneys0gy0mutf5nc3reetx&raw=1" target="_blank" rel="noopener noreferrer">Open full reader <span aria-hidden="true">↗</span></a>
-              <a class="science-button science-button-primary" href="https://www.dropbox.com/scl/fi/82w63pytnrie36d0p9oui/StudyShelf_Science_Scan_Clean.pdf?rlkey=exisneys0gy0mutf5nc3reetx&dl=1" target="_blank" rel="noopener noreferrer">Download PDF <span aria-hidden="true">↓</span></a>
-            </div>
-          </div>
-          <div class="science-pdf-frame">
-            <iframe id="science-chapter-frame" title="Selected StudyShelf Science chapter" loading="lazy" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <div class="science-pdf-fallback">Viewer not loading? <a id="selected-chapter-fallback" href="https://www.dropbox.com/scl/fi/82w63pytnrie36d0p9oui/StudyShelf_Science_Scan_Clean.pdf?rlkey=exisneys0gy0mutf5nc3reetx&raw=1" target="_blank" rel="noopener noreferrer">Open the PDF directly in Dropbox</a>.</div>
-          </div>
-          <div class="science-pdf-foot"><span>The reader opens at this chapter's first PDF page. Use the PDF controls to zoom and continue.</span><a class="science-back-link" href="/class-9/science/">Back to chapter list ↑</a></div>
-        </div>
-        <nav class="science-chapter-navigation" aria-label="Chapter navigation">
-          <a id="previous-chapter" class="science-nav-card" href="/class-9/science/"><span>← Previous chapter</span><strong id="previous-chapter-name">Chapter</strong></a>
-          <a id="next-chapter" class="science-nav-card science-nav-next" href="/class-9/science/"><span>Next chapter →</span><strong id="next-chapter-name">Chapter</strong></a>
-        </nav>
+        <iframe id="science-chapter-frame" class="science-reader-frame" title="StudyShelf Science PDF" loading="eager" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </section>
 
       <a class="back-home" href="/class-9/36-days/">← Back to 36 Days collection</a>
@@ -127,7 +109,7 @@
 
   <script>
     (() => {
-      const pdfBase = "https://www.dropbox.com/scl/fi/82w63pytnrie36d0p9oui/StudyShelf_Science_Scan_Clean.pdf?rlkey=exisneys0gy0mutf5nc3reetx";
+      const pdfBase = "https://uce8658b96f5d0c443db81895ef1.dl.dropboxusercontent.com/cd/0/inline2/DODGFTWOEDu2K8Q0ntyLqhx7UtH1XFKB6Xr5Kk5oyiZGCgFwmQzSZupipnsPKpU_41u4IwYrw8tiAT64VuXgqPGkUM5pxmA59qBo-NknI23jKFUUAB8HYqbvjVe1WYhTVopkyWCEULKB0jKLXRMIBo7eG5a-GKbN13nBQYayoxPpkZMbmqWocJCXg11sHPbFBrrqT8X7Mr9RoVSiGgcP13qNbwkSbaw4wYP6S0gDZH0By1aMHbZX_KWGUZImP-hZDwucXkHeg3b7BJ8_BZtZdwTtWFFmpRk3Yvn546VHGgg0AETiRmADH81MoTwFVkaRibMkRAZCL_eixv8DJmCOiKX_xY_qiqAM0-MLyxoLOzIkMBy8LvPsu33aVJ0HEuvFw0k/file";
       const chapters = [
         { id:"cell", number:"02", title:"Cell: The Building Block of Life", start:1, end:6, printed:"Printed pages 8–13" },
         { id:"tissues", number:"03", title:"Tissues", start:7, end:12, printed:"Printed pages 14–19" },
@@ -146,41 +128,38 @@
       if (selectedIndex < 0) return;
 
       const chapter = chapters[selectedIndex];
-      const index = document.getElementById("chapter-index");
       const reader = document.getElementById("chapter-reader");
-      const startUrl = pdfBase + "&raw=1#page=" + chapter.start;
+      const frame = document.getElementById("science-chapter-frame");
+      const fullscreenButton = document.getElementById("reader-fullscreen");
 
-      index.hidden = true;
+      document.body.classList.add("science-reader-active");
       reader.hidden = false;
-      document.getElementById("selected-chapter-title").textContent = "Chapter " + chapter.number + " · " + chapter.title;
-      document.getElementById("selected-chapter-pages").textContent = "PDF pages " + chapter.start + "–" + chapter.end + " · " + chapter.printed;
-      document.getElementById("selected-chapter-file-title").textContent = chapter.title;
-      document.getElementById("science-chapter-frame").src = startUrl;
-      document.getElementById("selected-chapter-open").href = pdfBase + "&raw=1#page=" + chapter.start;
-      document.getElementById("selected-chapter-fallback").href = pdfBase + "&raw=1#page=" + chapter.start;
+      document.getElementById("selected-chapter-title").textContent =
+        chapter.number + " · " + chapter.title;
+      frame.src = pdfBase + "#page=" + chapter.start;
 
-      const previous = chapters[selectedIndex - 1];
-      const next = chapters[selectedIndex + 1];
-      const previousCard = document.getElementById("previous-chapter");
-      const nextCard = document.getElementById("next-chapter");
+      fullscreenButton.addEventListener("click", async () => {
+        try {
+          if (document.fullscreenElement) {
+            await document.exitFullscreen();
+          } else if (reader.requestFullscreen) {
+            await reader.requestFullscreen({ navigationUI: "hide" });
+          }
+        } catch (error) {
+          fullscreenButton.textContent = "Full screen unavailable";
+        }
+      });
 
-      if (previous) {
-        previousCard.href = "?chapter=" + previous.id;
-        document.getElementById("previous-chapter-name").textContent = previous.number + " · " + previous.title;
-      } else {
-        previousCard.classList.add("science-nav-disabled");
-        previousCard.removeAttribute("href");
-        document.getElementById("previous-chapter-name").textContent = "First chapter";
-      }
-
-      if (next) {
-        nextCard.href = "?chapter=" + next.id;
-        document.getElementById("next-chapter-name").textContent = next.number + " · " + next.title;
-      } else {
-        nextCard.classList.add("science-nav-disabled");
-        nextCard.removeAttribute("href");
-        document.getElementById("next-chapter-name").textContent = "Last chapter";
-      }
+      document.addEventListener("fullscreenchange", () => {
+        const isFullscreen = Boolean(document.fullscreenElement);
+        fullscreenButton.innerHTML = isFullscreen
+          ? "⤢ <span>Exit full screen</span>"
+          : "⛶ <span>Full screen</span>";
+        fullscreenButton.setAttribute(
+          "aria-label",
+          isFullscreen ? "Exit full screen" : "Enter full screen"
+        );
+      });
 
       document.title = chapter.title + " — Class 9 Science | StudyShelf";
     })();
