@@ -116,8 +116,12 @@
   function togglePin(chatId) {
     const chat = chats.find((item) => item.id === chatId);
     if (!chat) return;
+    if (!chat.pinned && !chat.messages.length) {
+      showToast("Send a message before pinning the whole chat.");
+      return;
+    }
     if (!chat.pinned && chats.filter((item) => item.pinned).length >= 10) {
-      showToast("You can pin up to 10 chats.");
+      showToast("You can pin up to 10 complete chats.");
       return;
     }
     chat.pinned = !chat.pinned;
@@ -444,6 +448,8 @@
     sendButton.setAttribute("aria-label", value ? "Waiting for response" : "Send message");
     $("#new-chat").disabled = value;
     chatList.querySelectorAll("button").forEach((button) => { button.disabled = value; });
+    document.querySelectorAll(".message-action").forEach((button) => { button.disabled = value; });
+    updateChatToolbar();
   }
 
   function addThinking() {
