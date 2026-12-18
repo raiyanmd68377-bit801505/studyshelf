@@ -135,10 +135,10 @@
       return;
     }
     stopSpeaking();
-    const spokenText = String(message.content || "").replace(/https?:\\/\\/\\S+/g, " link ").replace(/[*_#`]/g, "");
+    const spokenText = String(message.content || "").replace(/https?:\/\/\S+/g, " link ").replace(/[*_#`]/g, "");
     if (!spokenText.trim()) return;
     const utterance = new SpeechSynthesisUtterance(spokenText);
-    utterance.lang = /[\\u0900-\\u097f]/.test(spokenText) ? "hi-IN" : "en-IN";
+    utterance.lang = /[\u0900-\u097f]/.test(spokenText) ? "hi-IN" : "en-IN";
     utterance.rate = 1;
     utterance.pitch = 1;
     const voices = window.speechSynthesis.getVoices();
