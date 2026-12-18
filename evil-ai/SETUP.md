@@ -1,85 +1,95 @@
 # EVIL AI — current implementation and launch requirements
 
-EVIL AI is a general-purpose StudyShelf tutor with a responsive chat workspace, dark/light mode, browser speech playback, answer feedback, pinned chats, optional live web research, and a Science PDF context selector.
+EVIL AI is the general-purpose StudyShelf tutor. It includes a responsive workspace, dark/light mode, browser voice input and answer playback, full-chat pinning, searchable chat history, feedback buttons, follow-up controls, study tools, conversation export, optional web research, and PDF context.
 
-## What's implemented
+## Implemented interface
 
-- `/evil-ai/` — chat workspace.
-- `functions/api/chat.js` — chat orchestration, optional PDF retrieval, optional web research, and model generation.
-- `functions/api/health.js` — safe configuration status endpoint; it does not expose secret values.
-- `functions/api/ingest.js` — protected extracted-PDF-text ingestion.
-- `functions/_lib/core.js` — BGE-M3 embeddings, Vectorize retrieval, Cloudflare Web Search API, and model generation.
-- `wrangler.toml` — Pages project configuration with the Workers AI binding named `AI`.
-- `evil-ai/app.js` and `app.css` — local dark/light preference, browser speech playback, copy answer, local like/dislike state, pinned chat storage, and responsive interface.
+- **Voice input:** microphone button uses the browser Speech Recognition API. Choose Hindi/Hinglish or English before speaking. Browser support and microphone permission are required.
+- **Speak answer:** uses built-in browser speech synthesis. Voice availability and pronunciation depend on the device and browser.
+- **Pin entire chat:** the top bar or chat-list pin button pins the whole conversation, not an individual message. Up to 10 pinned chats are stored locally in that browser (up to 40 recent messages per pinned chat). Unpinned chats remain in the current session. Pinned chats do not sync across devices.
+- **Search chats:** searches conversation titles and message text among pinned chats and recent chats still in the current session.
+- **Like / Dislike:** local feedback markers only; they are not uploaded to a server and do not train the model.
+- **Regenerate / follow-ups:** regenerate the last answer, explain it more simply, give an example, or make it step by step.
+- **Study tools:** Quiz me, Flashcards, and Summary send a guided prompt using the current conversation context.
+- **Export:** Export TXT downloads the current conversation and its source links as text. Save PDF opens the browser print dialog; choose the browser's Save as PDF option.
+- **Themes:** dark/light selection is stored locally in the browser.
 
-## AI model
+## PDF upload
+
+The upload control uses Mozilla PDF.js `6.5.438` in the browser to extract selectable text. The feature currently accepts PDFs up to 15 MB and 150 pages. It keeps extracted page text in the current tab's memory and sends only the most relevant page excerpts with the user's question. It does not store the original PDF on the server.
+
+When the user asks about a specific page, the client sends that page's text. For general questions about the uploaded file, it selects up to four relevant pages. The backend validates and bounds the supplied text before passing it to the model.
+
+**Scanned/image-only PDFs are not OCR'd yet.** If PDF.js cannot extract selectable text, the page asks the user to use a text-based PDF or wait for an OCR feature. Do not claim scanned files are supported until an OCR path is implemented and tested. Large documents outside current limits must be split into smaller parts.
+
+Science's existing document selector still uses the separate Vectorize/RAG pipeline. Upload PDF is a convenient one-session route and does not add the uploaded file to the persistent StudyShelf library.
+
+## AI model and identity
 
 The default hosted tutor is Google Gemma 4 26B A4B on Cloudflare Workers AI:
 
 `@cf/google/gemma-4-26b-a4b-it`
 
-It is a hosted baseline so general questions can be answered before a custom EVIL AI model is trained and hosted. It is **not** a claim that the custom fine-tuned model has already been trained. When all three private endpoint values are configured, the API prefers the custom model:
+The system instructions distinguish the creator of the StudyShelf EVIL AI application from the maker of its base model. When asked who created it, EVIL AI should say that Raiyan built the StudyShelf EVIL AI tutor and that its current underlying Gemma 4 model was created by Google and is hosted through Cloudflare Workers AI. This is not a claim that the custom EVIL AI fine-tune has already been trained.
+
+When all three private endpoint values are configured, the API prefers the custom model:
 
 - `EVIL_AI_BASE_URL`
 - `EVIL_AI_API_KEY`
 - `EVIL_AI_MODEL`
 
-Optional override: `EVIL_AI_FALLBACK_MODEL`.
+Optional model override: `EVIL_AI_FALLBACK_MODEL`.
 
-Gemma output is capped at 900 tokens and model thinking mode is disabled for faster regular chat. The model call sets `store: false`.
+The hosted Gemma response is capped at 900 tokens and thinking mode is disabled for regular chat. The model call sets `store: false`. The chat endpoint is not streamed token-by-token.
 
-## Cloudflare Pages configuration
+## Backend and deployment
 
-The repository now contains `wrangler.toml` with:
+- `/api/chat` — chat orchestration, optional PDF retrieval, uploaded-PDF text context, optional web research, and model generation.
+- `/api/health` — reports configured services without revealing secret values; it is a configuration check, not a live inference test.
+- `/api/ingest` — protected extracted-text ingestion for the persistent PDF retrieval index.
+- `functions/_lib/core.js` — BGE-M3 embeddings, Vectorize retrieval, Cloudflare Web Search API, and generation.
+- `wrangler.toml` — Pages output directory and Workers AI binding named `AI`.
+- `_routes.json` — only `/api/*` goes through Pages Functions.
 
-- Pages build output directory: repository root.
-- Compatibility date: 2026-12-18.
-- Workers AI binding: `AI`.
-
-Cloudflare Pages can read Workers AI bindings from its Wrangler configuration. The Wrangler file becomes the source of truth for the Pages configuration fields it declares. If the Cloudflare project previously had additional bindings or non-default configuration set only in the dashboard, reconcile those with this file before relying on them.
-
-The deployment must complete successfully and `GET /api/health` should report `workersAI: true` and `modelReady: true`. The only definitive functional test is a real request to `POST /api/chat`; a configuration status alone is not an inference test.
+Cloudflare Pages must finish a successful deployment with the Wrangler `AI` binding available to Functions. Check `GET /api/health` for `workersAI: true` and `modelReady: true`; then verify a real request to `POST /api/chat`. A deployment check or health configuration flag alone does not prove model inference works.
 
 ## Live web research
 
-The **Live web research** toggle is persisted in this browser. The API also searches automatically for explicit/current/latest research requests. Web results are included as source links in the answer.
+The **Live web research** toggle is remembered in this browser. The API also attempts search for clearly current/latest/search requests. Web results are supplied as numbered context and returned source links.
 
-The preferred search integration uses `env.AI.websearch()` through Cloudflare AI Gateway with provider `ceramic`. Search requests use the default AI Gateway and require AI Gateway credits or a configured search-provider key. The optional `BRAVE_SEARCH_API_KEY` remains a fallback.
+The preferred integration uses `env.AI.websearch()` through Cloudflare AI Gateway with provider `ceramic`. Search requests use the default gateway and require AI Gateway credits or a provider key configured on the gateway. The optional `BRAVE_SEARCH_API_KEY` remains a fallback.
 
-This is server-side search, not connection to the visitor's personal Chrome session. It does not read browser tabs, cookies, passwords or browsing history.
+This is server-side search, not a connection to a visitor's personal Chrome session. It does not read browser tabs, cookies, passwords, or browsing history.
 
-## Browser voice, feedback, and pinned chats
+## Persistent PDF retrieval
 
-- **Speak** uses the browser's built-in speech synthesis. It does not generate a downloadable voice recording. Voice availability and pronunciation depend on the browser and installed device voices.
-- **Like / Not helpful** are local UI feedback markers. They are not transmitted to a server and do not train the model.
-- **Pinned chats** are saved in local browser storage on that device, with a maximum of 10 pinned chats and up to 50 messages per chat. Unpinned recent chats remain session-only. Clearing site data removes pinned chats.
-
-## Science PDF retrieval
-
-The Science PDF context ID is `studyshelf-science-scan-v1`. PDF page answers require a Vectorize index and indexed extracted page text.
-
-Create a Vectorize index named `evil-ai-library` with 1024 dimensions and cosine metric, and create metadata indexes:
+The Science PDF context ID is `studyshelf-science-scan-v1`. For the indexed-document path, create a Vectorize index named `evil-ai-library` with 1024 dimensions and cosine metric, and create metadata indexes:
 
 - `document_id` as string
 - `pdf_page` as number
 
-Then add the Vectorize binding named `VECTORIZE` to the Pages configuration, pointing to `evil-ai-library`. The index must exist before binding/deployment.
+Then configure the Vectorize binding named `VECTORIZE` to point to `evil-ai-library`.
 
-The protected ingestion endpoint accepts extracted page text, not PDF binary. Scanned/image-only pages need OCR or careful human transcription and review before ingestion; unreadable text must not be guessed. Only ingest material the owner has permission to process and use this way.
+The protected ingestion endpoint accepts extracted page text, not PDF binary. Scanned/image-only pages need OCR or careful human transcription and review before ingestion. Only ingest material that the owner has permission to process and use.
 
-The ingestion endpoint needs the encrypted secret `INGEST_SECRET`; send it as `Authorization: Bearer <INGEST_SECRET>`. Never put secrets in browser code, GitHub or chat messages.
+Ingestion requires the encrypted secret `INGEST_SECRET`; send it as `Authorization: Bearer <INGEST_SECRET>`. Never put secrets in browser code, GitHub, screenshots or chat messages.
 
-## Usage and safeguards
+## Safety, usage and privacy
 
-Workers AI currently includes 10,000 Neurons/day on the Free Workers plan. After that, operations stop until the daily reset. On the Paid Workers plan, usage beyond the free allocation is billed at the published Neuron rate. Gemma 4 26B A4B also has published per-token input/output pricing; check Cloudflare's current pricing page before enabling public usage. This is not guaranteed unlimited free inference.
+- The chat route has a best-effort in-memory burst limit of 8 requests per IP per minute. This is not a durable global quota or enough abuse protection for a large public launch.
+- Like/dislike is local and is not used for training.
+- Pinned conversations are stored in the visitor's local browser only; clearing site data removes them.
+- Uploaded PDF text stays in the current tab memory and relevant excerpts are sent with a question. Do not upload confidential or sensitive documents.
+- Add durable rate limiting, abuse monitoring, and appropriate access controls before a broad public rollout.
+- Do not enable paid billing or AI Gateway credits without the account owner's/guardian's approval.
 
-The chat route has a basic best-effort in-memory burst limit of 8 requests per IP per minute. It is not a durable global quota and should not be treated as sufficient abuse protection for a large public launch. Add a persistent rate-limiting service, abuse monitoring and any required access controls before a public rollout.
+Workers AI has usage allowances and usage-based charges above applicable free allocations. Gemma 4 also has published token pricing; it is not unlimited free inference. Review Cloudflare's current pricing before public use.
 
-## Current limitations
+## Known limitations
 
-- Workers AI binding must be present in the deployed Pages environment.
-- PDF retrieval remains unavailable until the Vectorize index is created, bound and populated.
-- Web search may return a billing/provider warning until AI Gateway access is configured.
-- Chat is not streamed token-by-token.
-- Custom EVIL AI fine-tuning and hosting are future work; Gemma 4 is the current baseline.
-- Pinned chats are local to one browser/device. No cross-device sync.
+- OCR for scanned PDFs is not implemented.
+- Uploaded PDF content is one-session context, not permanently indexed in Vectorize.
+- Pinned chat history is device/browser local, with a 10-chat cap.
+- Live web search may warn until AI Gateway credits or a provider key is configured.
+- The custom EVIL AI fine-tune still needs to be trained, evaluated, and hosted; Gemma 4 is the present baseline.
+- Chat response streaming is not enabled.
