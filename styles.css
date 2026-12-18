@@ -855,3 +855,8 @@ body.science-reader-active main.maths-page {
     box-shadow: -14px 0 40px #0008;
   }
 }
+
+/* Link from compact Science helper to the full AI workspace */
+.evil-ai-full-link{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:0 8px;border:1px solid #514da2;border-radius:7px;color:#c5c0ff;background:#252344;text-decoration:none;font:700 9px 'Manrope',sans-serif;white-space:nowrap}
+.evil-ai-full-link:hover{background:#302d59}
+@media(max-width:520px){.evil-ai-full-link{font-size:8px;padding:0 6px}}
