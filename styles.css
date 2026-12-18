@@ -298,3 +298,48 @@ button{cursor:pointer}
 .resource-card-link{display:block;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .resource-card-link:focus-visible{outline:3px solid #7773e8;outline-offset:4px}
 .resource-card-link:active{transform:scale(.99);box-shadow:0 8px 24px #22244914}
+
+
+/* StudyShelf Science PDF reader */
+.science-status{display:flex;align-items:center;gap:13px;margin:0 0 36px;padding:17px 19px;border:1px solid #dceee7;background:#f0f8f4;border-radius:14px}
+.science-status-mark{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;border-radius:10px;background:#dff2e8;color:#287c5b;font-size:16px;font-weight:800}
+.science-status strong{display:block;font:700 12px 'Manrope',sans-serif;color:#244d3d}
+.science-status p{margin:4px 0 0;color:#6b8579;font-size:11px;line-height:1.6}
+.science-page-count{margin-left:auto;white-space:nowrap;color:#638575;font:9px 'DM Mono',monospace;letter-spacing:.08em}
+.science-reader-section{margin-top:34px}
+.science-reader-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:17px}
+.science-reader-heading h2{margin:12px 0 8px;font:800 clamp(25px,3vw,34px)/1.15 'Manrope',sans-serif;letter-spacing:-.045em}
+.science-reader-heading p{margin:0;color:#80869a;font-size:12px;line-height:1.6}
+.science-file-chip{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:9px 12px;border:1px solid #e8e8ef;background:#fff;border-radius:100px;color:#70778b;font:9px 'DM Mono',monospace}
+.science-file-chip span{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:#fceceb;color:#b75c58;font-weight:500}
+.science-pdf-card{overflow:hidden;border:1px solid #e8e8ef;background:#fff;border-radius:16px;box-shadow:0 14px 40px #21234308}
+.science-pdf-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 17px;border-bottom:1px solid #eeeeF3}
+.science-pdf-file{display:flex;align-items:center;gap:11px;min-width:0}
+.science-pdf-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:#f1f0ff;border-radius:10px;color:#716ddd;font-size:19px}
+.science-pdf-file strong{display:block;font:700 11px 'Manrope',sans-serif;color:#29304a}
+.science-pdf-file small{display:block;margin-top:4px;color:#969bad;font-size:9px}
+.science-pdf-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.science-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:38px;padding:0 13px;border-radius:9px;font-size:10px;font-weight:700;transition:transform .2s,background .2s}
+.science-button:hover{transform:translateY(-1px)}
+.science-button span{font-size:14px}
+.science-button-secondary{border:1px solid #e7e7ef;background:#fff;color:#5b6279}
+.science-button-secondary:hover{background:#f8f8fc}
+.science-button-primary{border:1px solid #6e6bdc;background:#706cde;color:#fff}
+.science-button-primary:hover{background:#5f5bca}
+.science-pdf-frame{position:relative;background:#ececf1}
+.science-pdf-frame iframe{display:block;width:100%;height:min(78vh,900px);min-height:650px;border:0;background:#fff}
+.science-pdf-fallback{padding:11px 16px;background:#f8f8fb;border-top:1px solid #e8e8ef;color:#7f8598;text-align:center;font-size:10px}
+.science-pdf-fallback a{color:#6e69d8;font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.science-pdf-foot{display:flex;justify-content:space-between;gap:15px;padding:12px 17px;color:#9398a8;font:9px 'DM Mono',monospace;line-height:1.6}
+.science-note{margin-top:25px}
+@media(max-width:680px){
+ .science-status{align-items:flex-start;padding:14px}
+ .science-page-count{font-size:8px;padding-top:4px}
+ .science-reader-heading{align-items:flex-start;flex-direction:column}
+ .science-file-chip{align-self:flex-start}
+ .science-pdf-toolbar{align-items:flex-start;flex-direction:column}
+ .science-pdf-actions{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .science-button{padding:0 8px;font-size:9px}
+ .science-pdf-frame iframe{height:68vh;min-height:480px}
+ .science-pdf-foot{flex-direction:column;gap:3px}
+}
