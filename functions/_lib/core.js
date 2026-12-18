@@ -107,7 +107,21 @@ export async function retrieveDocuments(env, query, options = {}) {
   const filter = {};
 
   if (options.documentId) filter.document_id = { $eq: options.documentId };
-  if (Number.isInteger(options.pdfPage)) filter.pdf_page = { $eq: options.pdfPage };
+  if (Number.isInteger(options.pdfPage)) {
+    filter.pdf_page = { $eq: options.pdfPage };
+  } else if (
+    options.pdfRange &&
+    Number.isInteger(options.pdfRange.start) &&
+    Number.isInteger(options.pdfRange.end) &&
+    options.pdfRange.start >= 1 &&
+    options.pdfRange.end >= options.pdfRange.start
+  ) {
+    // Restrict retrieval to the selected chapter's page interval.
+    filter.pdf_page = {
+      $gte: options.pdfRange.start,
+      $lte: options.pdfRange.end
+    };
+  }
 
   const queryOptions = {
     topK: Number.isInteger(options.pdfPage) ? 12 : 30,
