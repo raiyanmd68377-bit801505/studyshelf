@@ -1,6 +1,6 @@
 # EVIL AI — RAG + Tutor Model Architecture
 
-Status: design baseline for the first working MVP. This document is a blueprint, not a claim that the AI backend is already deployed.
+Status: first Cloudflare Pages Functions backend and Science PDF tutor panel are committed; Cloudflare build has succeeded. Runtime bindings, document ingestion, web-search credentials and the trained model endpoint are not configured yet.
 
 ## Product goal
 
@@ -27,15 +27,15 @@ Model references:
 
 ## 2. RAG retrieval models
 
-- Embeddings: `Qwen/Qwen3-Embedding-0.6B`, start with 1024 dimensions.
-- Reranker: `Qwen/Qwen3-Reranker-0.6B`.
-- These Qwen3 retrieval models support multilingual retrieval across 100+ languages; the embedding model has a 32K token sequence length and supports 1024 dimensions.
-- Vector store: Cloudflare Vectorize, using a 1024-dimensional index. Keep a provider-neutral storage interface so the vector store can be swapped later.
-- Lexical search: keep a keyword index alongside vector search; merge vector and keyword results with Reciprocal Rank Fusion (RRF), then rerank.
+- Current MVP embeddings: Cloudflare Workers AI `@cf/baai/bge-m3`, configured for a 1024-dimensional Vectorize index. BGE-M3 is multilingual and suitable for English/Hindi/Hinglish retrieval.
+- Current MVP retrieval: Vectorize semantic candidates (30 general / 12 exact-page) followed by a lightweight lexical score over those candidates. This is a first-stage rank adjustment, not a separately trained cross-encoder.
+- Planned upgrade: evaluate `Qwen/Qwen3-Embedding-0.6B` and `Qwen/Qwen3-Reranker-0.6B` after the baseline has measurable retrieval tests. Do not claim this learned reranker is active yet.
+- Vector store: Cloudflare Vectorize, 1024 dimensions, cosine metric. Metadata indexes are needed for `document_id` and `pdf_page`.
 
 References:
-- https://qwenlm.github.io/blog/qwen3-embedding/
-- https://developers.cloudflare.com/vectorize/platform/limits/
+- https://developers.cloudflare.com/workers-ai/models/bge-m3/
+- https://developers.cloudflare.com/vectorize/reference/client-api/
+- https://developers.cloudflare.com/vectorize/reference/metadata-filtering/
 - https://developers.cloudflare.com/vectorize/platform/pricing/
 
 ## 3. Document ingestion
@@ -64,7 +64,7 @@ Do not rely only on vector similarity for explicit page-number requests.
 
 1. PDF/page question -> exact document/page retrieval.
 2. Chapter/concept question -> hybrid retrieval across the selected chapter or relevant library materials.
-3. Current/general web question -> web-search provider, collect source title, URL, publication date and retrieved text.
+3. Current/general web question -> Brave Search API adapter, collect source title, URL, age/date metadata and snippets. The API key is a server-side secret and must be configured before web search works.
 4. Mixed question -> retrieve PDF context and web sources separately, then combine with clear labels.
 5. Conversation follow-up -> pass a short, relevant conversation summary; do not retrieve unrelated past chats.
 
@@ -111,7 +111,7 @@ https://huggingface.co/Qwen/Qwen3.5-4B
 ## 8. Deployment shape
 
 - StudyShelf stays a static Cloudflare Pages frontend.
-- A server-side API endpoint (Pages Function or separate FastAPI service) handles chat requests and orchestration.
+- Cloudflare Pages Functions are now present at `/api/health`, `/api/ingest` and `/api/chat`; they handle health checks, protected page-text ingestion and chat orchestration.
 - Vectorize stores document chunk embeddings and metadata.
 - The trained Qwen model is served behind a private OpenAI-compatible inference endpoint (or another supported private inference API). The browser never receives the model host's secret key.
 - Search credentials and model credentials live only in server-side secrets.
@@ -122,13 +122,13 @@ https://developers.cloudflare.com/vectorize/platform/pricing/
 
 ## 9. MVP milestones
 
-1. Build and test the document ingestion + page map.
-2. Build PDF exact-page retrieval and RAG retrieval.
-3. Add web-search adapter and citations.
-4. Connect the trained Qwen adapter to inference.
-5. Build the StudyShelf chat panel and page context handoff.
-6. Test with a fixed set of student questions and fix failures before public release.
+1. Backend code scaffold and Science PDF tutor panel — committed; Cloudflare build succeeded.
+2. Configure Workers AI + Vectorize bindings and metadata indexes in Cloudflare.
+3. Extract and ingest approved PDF page text; OCR/visual review is required for image-only pages.
+4. Configure the Brave Search key and private model inference endpoint.
+5. Train and evaluate the EVIL AI adapter, then connect its OpenAI-compatible inference endpoint.
+6. Test the page-aware PDF flow, web citations, Hinglish answers and safety with a fixed student-question set before public release.
 
 ## Important implementation boundary
 
-This architecture document is not a deployed RAG backend. Before deployment, the actual Cloudflare bindings/vector index, server-side secrets, search provider, and model-serving endpoint must be configured and tested.
+Repository code now contains the first backend routes and the Science reader's EVIL AI panel, and Cloudflare has reported a successful build. This does not mean inference is live. Before students can use it, the Cloudflare AI and Vectorize bindings, metadata indexes, server-side secrets, search provider key, approved document ingestion and trained model-serving endpoint must be configured and tested.
