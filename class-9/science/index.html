@@ -91,9 +91,38 @@
             <strong>StudyShelf</strong>
             <span id="selected-chapter-title">Science chapter</span>
           </div>
-          <button id="reader-fullscreen" class="science-reader-fullscreen" type="button" aria-label="Enter full screen">⛶ <span>Full screen</span></button>
+          <div class="science-reader-actions">
+            <button id="evil-ai-toggle" class="science-reader-ai" type="button" aria-expanded="false" aria-controls="evil-ai-panel">✦ <span>EVIL AI</span></button>
+            <button id="reader-fullscreen" class="science-reader-fullscreen" type="button" aria-label="Enter full screen">⛶ <span>Full screen</span></button>
+          </div>
         </div>
-        <iframe id="science-chapter-frame" class="science-reader-frame" title="StudyShelf Science PDF" loading="eager" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        <div class="science-reader-body">
+          <iframe id="science-chapter-frame" class="science-reader-frame" title="StudyShelf Science PDF" loading="eager" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <aside id="evil-ai-panel" class="evil-ai-panel" hidden aria-label="EVIL AI personal study tutor">
+            <div class="evil-ai-panel-head">
+              <div class="evil-ai-brand">
+                <span class="evil-ai-mark">✦</span>
+                <div><strong>EVIL AI</strong><small>YOUR PERSONAL STUDY TUTOR</small></div>
+              </div>
+              <button id="evil-ai-close" class="evil-ai-close" type="button" aria-label="Close AI tutor">×</button>
+            </div>
+            <div class="evil-ai-setup" id="evil-ai-status" role="status">Checking EVIL AI setup…</div>
+            <label class="evil-ai-page-label" for="evil-ai-page">PDF page number <span>(optional)</span></label>
+            <input id="evil-ai-page" class="evil-ai-page-input" type="number" min="1" max="44" placeholder="Search the whole document">
+            <label class="evil-ai-web-label"><input id="evil-ai-web" type="checkbox"> Also research the web</label>
+            <div id="evil-ai-messages" class="evil-ai-messages" aria-live="polite">
+              <div class="evil-ai-welcome">
+                <strong>What would you like to understand?</strong>
+                <p>Ask about a PDF page, a difficult concept, or request web research. EVIL AI is still being connected.</p>
+              </div>
+            </div>
+            <form id="evil-ai-form" class="evil-ai-form">
+              <textarea id="evil-ai-question" rows="2" maxlength="1200" placeholder="Ask anything about this chapter…" disabled></textarea>
+              <button id="evil-ai-send" type="submit" disabled>Send question <span>↑</span></button>
+            </form>
+            <p class="evil-ai-privacy">Replies will use retrieved sources when the PDF index and search service are connected.</p>
+          </aside>
+        </div>
       </section>
 
       <a class="back-home" href="/class-9/36-days/">← Back to 36 Days collection</a>
@@ -137,6 +166,135 @@
       document.getElementById("selected-chapter-title").textContent =
         chapter.number + " · " + chapter.title;
       frame.src = pdfBase + "#page=" + chapter.start;
+
+      const aiPanel = document.getElementById("evil-ai-panel");
+      const aiToggle = document.getElementById("evil-ai-toggle");
+      const aiClose = document.getElementById("evil-ai-close");
+      const aiStatus = document.getElementById("evil-ai-status");
+      const aiForm = document.getElementById("evil-ai-form");
+      const aiQuestion = document.getElementById("evil-ai-question");
+      const aiSend = document.getElementById("evil-ai-send");
+      const aiPage = document.getElementById("evil-ai-page");
+      const aiWeb = document.getElementById("evil-ai-web");
+      const aiMessages = document.getElementById("evil-ai-messages");
+      const aiHistory = [];
+      aiPage.value = String(chapter.start);
+
+      function setAiPanel(open) {
+        aiPanel.hidden = !open;
+        aiToggle.setAttribute("aria-expanded", String(open));
+        document.getElementById("chapter-reader").classList.toggle("evil-ai-open", open);
+        if (open) aiQuestion.focus();
+      }
+
+      function addAiMessage(role, text, sources = []) {
+        const bubble = document.createElement("div");
+        bubble.className = "evil-ai-message evil-ai-message-" + role;
+        const label = document.createElement("strong");
+        label.textContent = role === "user" ? "You" : "EVIL AI";
+        const body = document.createElement("p");
+        body.textContent = text;
+        bubble.append(label, body);
+
+        if (sources.length) {
+          const sourceList = document.createElement("div");
+          sourceList.className = "evil-ai-sources";
+          const heading = document.createElement("span");
+          heading.textContent = "SOURCES";
+          sourceList.appendChild(heading);
+          sources.forEach((source, index) => {
+            const link = document.createElement("a");
+            const pageLabel = source.page ? " · PDF page " + source.page : "";
+            link.textContent = "[" + (index + 1) + "] " + (source.title || "Source") + pageLabel;
+            if (source.url) {
+              link.href = source.url;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+            } else {
+              link.href = "#";
+              link.addEventListener("click", event => event.preventDefault());
+            }
+            sourceList.appendChild(link);
+          });
+          bubble.appendChild(sourceList);
+        }
+        aiMessages.appendChild(bubble);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+
+      async function checkAiSetup() {
+        try {
+          const response = await fetch("/api/health", { headers: { "Accept": "application/json" } });
+          if (!response.ok) throw new Error("Health endpoint unavailable");
+          const state = await response.json();
+          const configured = state.configured || {};
+          const ready = Boolean(configured.workersAI && configured.vectorize && configured.modelEndpoint);
+          aiStatus.textContent = ready
+            ? "EVIL AI is connected. Ask a question below."
+            : "EVIL AI setup in progress — model hosting and/or retrieval services still need connecting.";
+          aiStatus.classList.toggle("evil-ai-ready", ready);
+          aiQuestion.disabled = !ready;
+          aiSend.disabled = !ready;
+          if (ready) aiQuestion.placeholder = "Ask anything about this PDF or another topic…";
+        } catch {
+          aiStatus.textContent = "EVIL AI backend is not deployed yet. This panel is a preview.";
+          aiQuestion.disabled = true;
+          aiSend.disabled = true;
+        }
+      }
+
+      aiToggle.addEventListener("click", () => setAiPanel(aiPanel.hidden));
+      aiClose.addEventListener("click", () => setAiPanel(false));
+
+      aiForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const message = aiQuestion.value.trim();
+        if (!message || aiSend.disabled) return;
+
+        const pageValue = aiPage.value.trim();
+        const pdfPage = pageValue ? Number(pageValue) : null;
+        if (pdfPage !== null && (!Number.isInteger(pdfPage) || pdfPage < 1 || pdfPage > 44)) {
+          addAiMessage("assistant", "PDF page number 1 se 44 ke beech hona chahiye.");
+          return;
+        }
+
+        addAiMessage("user", message);
+        aiHistory.push({ role: "user", content: message });
+        aiQuestion.value = "";
+        aiSend.disabled = true;
+        aiSend.textContent = "Thinking…";
+
+        try {
+          const response = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              message,
+              documentId: "studyshelf-science-scan-v1",
+              pdfPage,
+              useWebSearch: aiWeb.checked,
+              history: aiHistory.slice(-8, -1)
+            })
+          });
+          const result = await response.json();
+          if (!response.ok) {
+            addAiMessage("assistant", result.message || "EVIL AI abhi is request ka jawab nahi de paaya.");
+          } else {
+            addAiMessage("assistant", result.answer, result.sources || []);
+            aiHistory.push({ role: "assistant", content: result.answer });
+          }
+          if (result.warnings && result.warnings.length) {
+            aiStatus.textContent = result.warnings.join(" ");
+          }
+        } catch {
+          addAiMessage("assistant", "Connection issue. Thodi der baad dobara try karo.");
+        } finally {
+          aiSend.disabled = aiQuestion.disabled;
+          aiSend.innerHTML = 'Send question <span>↑</span>';
+        }
+      });
+
+      checkAiSetup();
 
       fullscreenButton.addEventListener("click", async () => {
         try {
