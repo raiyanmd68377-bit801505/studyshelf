@@ -1,6 +1,6 @@
 # EVIL AI — RAG + Tutor Model Architecture
 
-Status: first Cloudflare Pages Functions backend and Science PDF tutor panel are committed; Cloudflare build has succeeded. Runtime bindings, document ingestion, web-search credentials and the trained model endpoint are not configured yet.
+Status: full dark/light EVIL AI chat workspace, Science PDF side panel, and first Cloudflare Pages Functions backend are committed. Runtime bindings, document ingestion, web-search credentials and the trained model endpoint are not configured yet.
 
 ## Product goal
 
@@ -111,7 +111,9 @@ https://huggingface.co/Qwen/Qwen3.5-4B
 ## 8. Deployment shape
 
 - StudyShelf stays a static Cloudflare Pages frontend.
-- Cloudflare Pages Functions are now present at `/api/health`, `/api/ingest` and `/api/chat`; they handle health checks, protected page-text ingestion and chat orchestration.
+- Cloudflare Pages Functions are present at `/api/health`, `/api/ingest` and `/api/chat`; they handle health checks, protected page-text ingestion and chat orchestration.
+- A plain HTML/CSS/JS tutor workspace lives at `/evil-ai/`; its dark/light theme preference is local, and chat history is session-only.
+- `_routes.json` routes only `/api/*` to Functions so static resources stay on the static delivery path.
 - Vectorize stores document chunk embeddings and metadata.
 - The trained Qwen model is served behind a private OpenAI-compatible inference endpoint (or another supported private inference API). The browser never receives the model host's secret key.
 - Search credentials and model credentials live only in server-side secrets.
@@ -122,7 +124,7 @@ https://developers.cloudflare.com/vectorize/platform/pricing/
 
 ## 9. MVP milestones
 
-1. Backend code scaffold and Science PDF tutor panel — committed; Cloudflare build succeeded.
+1. Backend code scaffold, Science PDF panel and full dark/light tutor UI — committed; confirm latest Cloudflare build result.
 2. Configure Workers AI + Vectorize bindings and metadata indexes in Cloudflare.
 3. Extract and ingest approved PDF page text; OCR/visual review is required for image-only pages.
 4. Configure the Brave Search key and private model inference endpoint.
