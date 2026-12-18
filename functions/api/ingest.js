@@ -44,7 +44,7 @@ export async function onRequestPost({ request, env }) {
   for (const page of pages) {
     const pdfPage = Number(page.pdfPage);
     const text = cleanText(page.text, 24000);
-    const printedPage = Number.isInteger(Number(page.printedPage)) ? Number(page.printedPage) : null;
+    const printedPage = page.printedPage === null || page.printedPage === undefined || page.printedPage === ""\n      ? null\n      : (Number.isInteger(Number(page.printedPage)) ? Number(page.printedPage) : null);
 
     if (!Number.isInteger(pdfPage) || pdfPage < 1 || !text) continue;
 
