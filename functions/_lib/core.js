@@ -279,7 +279,8 @@ export async function generateAnswer(env, messages, context) {
       temperature: 0.45,
       top_p: 0.85,
       max_completion_tokens: 900,
-      store: false
+      store: false,
+      chat_template_kwargs: { enable_thinking: false }
     });
 
     const answer = result?.choices?.[0]?.message?.content
