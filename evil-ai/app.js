@@ -19,6 +19,17 @@
   const sendButton = $("#send-button");
   const sendLabel = $("#send-label");
   const chatList = $("#chat-list");
+  const chatSearch = $("#chat-search");
+  const pdfFileInput = $("#pdf-file");
+  const pdfStatus = $("#pdf-status");
+  const pdfClear = $("#pdf-clear");
+  const voiceButton = $("#voice-input");
+  const voiceStatus = $("#voice-status");
+  const PDFJS_VERSION = "6.5.438";
+  const PDFJS_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.min.mjs";
+  const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.worker.min.mjs";
+  let speechRecognition = null;
+  let uploadedPdf = null;
   const toast = $("#toast");
   const sourceContext = $("#source-context");
   const webSearch = $("#web-search");
@@ -112,7 +123,8 @@
     chat.pinned = !chat.pinned;
     persistPinnedChats();
     renderChatList();
-    showToast(chat.pinned ? "Chat pinned on this device." : "Chat unpinned.");
+    updateChatToolbar();
+    showToast(chat.pinned ? "Whole chat pinned on this device." : "Chat unpinned.");
   }
 
   function stopSpeaking() {
@@ -154,15 +166,43 @@
     window.speechSynthesis.speak(utterance);
   }
 
+  function createChat() {
+    const chat = { id: makeId(), title: "New chat", messages: [], pinned: false };
+    chats.unshift(chat);
+    activeChatId = chat.id;
+    renderChatList();
+    renderConversation();
+    updateChatToolbar();
+    promptInput.focus();
+    closeMobileSidebar();
+  }
+
+  function updateChatToolbar() {
+    const chat = activeChat();
+    const pinned = Boolean(chat && chat.pinned);
+    const canUse = Boolean(chat && chat.messages.length && !pending);
+    const pinButton = $("#pin-active-chat");
+    pinButton.disabled = !canUse;
+    pinButton.textContent = pinned ? "📌 Pinned" : "＋ Pin chat";
+    pinButton.setAttribute("aria-pressed", pinned ? "true" : "false");
+    pinButton.title = pinned ? "Unpin the whole conversation" : "Pin the whole conversation";
+    $("#export-chat").disabled = !canUse;
+    $("#print-chat").disabled = !canUse;
+  }
+
   function renderChatList() {
     chatList.replaceChildren();
-    const pinned = chats.filter((chat) => chat.pinned).slice(0, 10);
-    const recent = chats.filter((chat) => !chat.pinned).slice(0, 20);
+    const query = (chatSearch.value || "").trim().toLowerCase();
+    const matchesQuery = (chat) => !query
+      || chat.title.toLowerCase().includes(query)
+      || chat.messages.some((message) => String(message.content || "").toLowerCase().includes(query));
+    const pinned = chats.filter((chat) => chat.pinned && matchesQuery(chat));
+    const recent = chats.filter((chat) => !chat.pinned && matchesQuery(chat)).slice(0, 30);
 
     if (!pinned.length && !recent.length) {
       const empty = document.createElement("div");
       empty.className = "chat-list-empty";
-      empty.textContent = "Your chats will appear here.";
+      empty.textContent = query ? "No chats match that search." : "Your chats will appear here.";
       chatList.appendChild(empty);
       return;
     }
@@ -177,7 +217,6 @@
       items.forEach((chat) => {
         const wrap = document.createElement("div");
         wrap.className = "chat-list-row";
-
         const open = document.createElement("button");
         open.type = "button";
         open.className = "chat-item" + (chat.id === activeChatId ? " active" : "");
@@ -200,6 +239,7 @@
           stopSpeaking();
           renderChatList();
           renderConversation();
+          updateChatToolbar();
           closeMobileSidebar();
         });
 
@@ -207,7 +247,7 @@
         pin.type = "button";
         pin.className = "chat-pin-toggle" + (chat.pinned ? " is-pinned" : "");
         pin.textContent = chat.pinned ? "📌" : "＋";
-        pin.title = chat.pinned ? "Unpin chat" : "Pin chat";
+        pin.title = chat.pinned ? "Unpin entire chat" : "Pin entire chat";
         pin.setAttribute("aria-label", pin.title);
         pin.setAttribute("aria-pressed", chat.pinned ? "true" : "false");
         pin.addEventListener("click", () => togglePin(chat.id));
@@ -216,56 +256,8 @@
         chatList.appendChild(wrap);
       });
     };
-
-    renderSection("PINNED", pinned);
-    renderSection("RECENT", recent);
-  }
-
-  function createChat() {
-    const chat = { id: makeId(), title: "New chat", messages: [] };
-    chats.unshift(chat);
-    activeChatId = chat.id;
-    renderChatList();
-    renderConversation();
-    promptInput.focus();
-    closeMobileSidebar();
-  }
-
-  function renderChatList() {
-    chatList.replaceChildren();
-    if (!chats.length) {
-      const empty = document.createElement("div");
-      empty.className = "chat-list-empty";
-      empty.textContent = "Your recent chats will appear here.";
-      chatList.appendChild(empty);
-      return;
-    }
-
-    chats.slice(0, 30).forEach((chat) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "chat-item" + (chat.id === activeChatId ? " active" : "");
-      button.setAttribute("aria-current", chat.id === activeChatId ? "page" : "false");
-      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      icon.setAttribute("viewBox", "0 0 24 24");
-      icon.setAttribute("aria-hidden", "true");
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", "M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.6-.8L4 20l1.2-3.7A7.2 7.2 0 0 1 4 12.5 7.5 7.5 0 0 1 12 5a7.5 7.5 0 0 1 8 6.5Z");
-      path.setAttribute("fill", "none");
-      path.setAttribute("stroke", "currentColor");
-      path.setAttribute("stroke-width", "1.6");
-      icon.appendChild(path);
-      const label = document.createElement("span");
-      label.textContent = chat.title;
-      button.append(icon, label);
-      button.addEventListener("click", () => {
-        activeChatId = chat.id;
-        renderChatList();
-        renderConversation();
-        closeMobileSidebar();
-      });
-      chatList.appendChild(button);
-    });
+    renderSection("PINNED CHATS", pinned);
+    renderSection("RECENT CHATS", recent);
   }
 
   function appendSources(container, sources) {
@@ -298,25 +290,20 @@
   }
 
 
-  function appendMessage(message, index) {
+  function appendMessage(message, index, isLastAssistant) {
     const row = document.createElement("article");
     row.className = "message-row " + (message.role === "user" ? "message-user" : "message-assistant");
-
     const avatar = document.createElement("div");
     avatar.className = "message-avatar";
     avatar.textContent = message.role === "user" ? "Y" : "✦";
-
     const content = document.createElement("div");
     content.className = "message-content";
-
     const name = document.createElement("div");
     name.className = "message-name";
     name.textContent = message.role === "user" ? "YOU" : "EVIL AI";
-
     const text = document.createElement("div");
     text.className = "message-text";
     text.textContent = message.content;
-
     content.append(name, text);
     if (message.role === "assistant" && message.sources) appendSources(content, message.sources);
 
@@ -327,7 +314,7 @@
       const copy = document.createElement("button");
       copy.type = "button";
       copy.className = "message-action";
-      copy.textContent = "Copy answer";
+      copy.textContent = "Copy";
       copy.addEventListener("click", async () => {
         try {
           if (navigator.clipboard && window.isSecureContext) {
@@ -354,13 +341,12 @@
       speak.className = "message-action message-speak";
       speak.textContent = "🔊 Speak";
       speak.dataset.messageId = String(index);
-      speak.setAttribute("aria-label", "Read answer aloud");
       speak.addEventListener("click", () => speakMessage(message, speak));
 
       const like = document.createElement("button");
       like.type = "button";
       like.className = "message-action message-feedback" + (message.feedback === "like" ? " active" : "");
-      like.textContent = "👍 Helpful";
+      like.textContent = "👍 Like";
       like.dataset.feedback = "like";
       like.setAttribute("aria-pressed", message.feedback === "like" ? "true" : "false");
       like.addEventListener("click", () => setMessageFeedback(message, "like", actions));
@@ -368,15 +354,38 @@
       const dislike = document.createElement("button");
       dislike.type = "button";
       dislike.className = "message-action message-feedback" + (message.feedback === "dislike" ? " active" : "");
-      dislike.textContent = "👎 Not helpful";
+      dislike.textContent = "👎 Dislike";
       dislike.dataset.feedback = "dislike";
       dislike.setAttribute("aria-pressed", message.feedback === "dislike" ? "true" : "false");
       dislike.addEventListener("click", () => setMessageFeedback(message, "dislike", actions));
 
       actions.append(copy, speak, like, dislike);
+      const followups = document.createElement("div");
+      followups.className = "message-followups";
+      [
+        ["Explain simpler", "Explain your previous answer in simpler language, keeping the important points."],
+        ["Give an example", "Give a practical, everyday example for your previous answer."],
+        ["Step by step", "Break your previous answer into clear numbered steps."]
+      ].forEach(([label, prompt]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "message-action followup-action";
+        button.textContent = label;
+        button.addEventListener("click", () => sendMessage(prompt));
+        followups.appendChild(button);
+      });
+      actions.appendChild(followups);
+
+      if (isLastAssistant) {
+        const regenerate = document.createElement("button");
+        regenerate.type = "button";
+        regenerate.className = "message-action";
+        regenerate.textContent = "↻ Regenerate";
+        regenerate.addEventListener("click", regenerateLastAnswer);
+        actions.appendChild(regenerate);
+      }
       content.appendChild(actions);
     }
-
     row.append(avatar, content);
     conversation.appendChild(row);
   }
@@ -400,13 +409,17 @@
       welcome.hidden = false;
       conversation.hidden = true;
       conversation.replaceChildren();
+      updateChatToolbar();
       return;
     }
     welcome.hidden = true;
     conversation.hidden = false;
     conversation.replaceChildren();
-    chat.messages.forEach((message, index) => appendMessage(message, index));
+    chat.messages.forEach((message, index) => {
+      appendMessage(message, index, message.role === "assistant" && index === chat.messages.length - 1);
+    });
     conversation.scrollTop = conversation.scrollHeight;
+    updateChatToolbar();
   }
 
   function addMessage(role, content, sources = []) {
@@ -461,48 +474,41 @@
     $("#thinking-indicator")?.remove();
   }
 
-  async function sendMessage(text) {
-    const message = text.trim();
+  async function sendMessage(text, options = {}) {
+    const message = String(text || "").trim();
     if (!message || pending) return;
     if (!activeChat()) createChat();
-
     const chat = activeChat();
-    const history = chat.messages.slice(-8).map((item) => ({
-      role: item.role,
-      content: item.content
-    }));
-
-    addMessage("user", message);
+    const addUserMessage = options.addUserMessage !== false;
+    const historySource = addUserMessage ? chat.messages : chat.messages.slice(0, -1);
+    const history = historySource.slice(-8).map((item) => ({ role: item.role, content: item.content }));
+    if (addUserMessage) addMessage("user", message);
     promptInput.value = "";
     resizeInput();
     setPending(true);
     addThinking();
-
     requestController = new AbortController();
     const timeout = setTimeout(() => requestController?.abort(), 45000);
 
     try {
-      const selectedDocument = sourceContext.value;
-      const contextHint = selectedDocument ? "Class 9 Science PDF selected" : "No PDF selected";
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         signal: requestController.signal,
         body: JSON.stringify({
           message,
-          documentId: selectedDocument,
+          documentId: uploadedPdf ? "" : sourceContext.value,
           pdfPage: null,
+          uploadedDocument: selectUploadedPdfPages(message),
           useWebSearch: webSearch.checked,
           history
         })
       });
-
       const result = await response.json().catch(() => ({}));
       removeThinking();
-
       if (!response.ok) {
         const detail = result.message || (response.status === 503
-          ? "EVIL AI is not connected yet. The model and retrieval services still need setup."
+          ? "EVIL AI's model service is not connected yet. Check the system status."
           : "The request could not be completed. Please try again.");
         addMessage("assistant", detail, result.sources || []);
         if (result.warnings?.length) showToast(result.warnings.join(" "));
@@ -520,7 +526,207 @@
       clearTimeout(timeout);
       requestController = null;
       setPending(false);
+      renderConversation();
       promptInput.focus();
+    }
+  }
+
+  function requestedPdfPage(message) {
+    const patterns = [
+      /\b(?:pdf\s+)?page(?:\s+(?:number|no\.?))?\s*[:#-]?\s*(\d{1,3})\b/i,
+      /\bpage\s*[:#-]?\s*(\d{1,3})\b/i,
+      /पेज\s*(\d{1,3})/i
+    ];
+    for (const pattern of patterns) {
+      const match = message.match(pattern);
+      if (match) return Number(match[1]);
+    }
+    return null;
+  }
+
+  function selectUploadedPdfPages(message) {
+    if (!uploadedPdf || !uploadedPdf.pages.length) return null;
+    const exactPage = requestedPdfPage(message);
+    if (exactPage !== null) {
+      const found = uploadedPdf.pages.find((page) => page.pdfPage === exactPage);
+      return { title: uploadedPdf.title, pages: found ? [{ pdfPage: found.pdfPage, text: found.text.slice(0, 4500) }] : [] };
+    }
+    const stopWords = new Set(["the","and","with","from","that","this","what","when","where","which","your","about","explain","please","make","give","simple","easy","mujhe","isko","kya","hai","aur","mein","kaise"]);
+    const terms = Array.from(new Set((message.toLowerCase().match(/[a-z0-9]{2,}|[\u0900-\u097f]{2,}/g) || []).filter((term) => !stopWords.has(term))));
+    const scored = uploadedPdf.pages.map((page) => {
+      const text = page.text.toLowerCase();
+      return { page, score: terms.reduce((score, term) => score + (text.includes(term) ? 1 : 0), 0) };
+    }).sort((a, b) => b.score - a.score || a.page.pdfPage - b.page.pdfPage);
+    const chosen = scored.some((item) => item.score > 0)
+      ? scored.filter((item) => item.score > 0).slice(0, 4)
+      : scored.slice(0, 3);
+    return {
+      title: uploadedPdf.title,
+      pages: chosen.map((item) => ({ pdfPage: item.page.pdfPage, text: item.page.text.slice(0, 4500) }))
+    };
+  }
+
+  function regenerateLastAnswer() {
+    const chat = activeChat();
+    if (!chat || !chat.messages.length || pending) return;
+    const lastIndex = chat.messages.length - 1;
+    if (chat.messages[lastIndex].role !== "assistant") return;
+    const lastUser = [...chat.messages.slice(0, lastIndex)].reverse().find((message) => message.role === "user");
+    if (!lastUser) return;
+    const prompt = lastUser.content;
+    chat.messages = chat.messages.slice(0, lastIndex);
+    if (chat.pinned) persistPinnedChats();
+    renderConversation();
+    sendMessage(prompt, { addUserMessage: false });
+  }
+
+  function runStudyTool(kind) {
+    const prompts = {
+      quiz: "Create a short quiz on the topic we were discussing. Ask one question at a time, wait for my answer, then explain whether it is correct.",
+      flashcards: "Create 8 concise question-and-answer flashcards for the topic we were discussing. Keep them easy to revise.",
+      summary: "Summarise the topic we were discussing into clear headings and short revision notes.",
+      simpler: "Explain the topic we were discussing in very simple Hinglish with one everyday example."
+    };
+    sendMessage(prompts[kind] || prompts.summary);
+  }
+
+  function exportConversation() {
+    const chat = activeChat();
+    if (!chat || !chat.messages.length) return;
+    const lines = ["EVIL AI — " + chat.title, "StudyShelf conversation", ""];
+    chat.messages.forEach((message) => {
+      lines.push((message.role === "user" ? "YOU" : "EVIL AI") + ":", message.content, "");
+      (message.sources || []).forEach((source, index) => {
+        lines.push("[" + (index + 1) + "] " + source.title + (source.url ? " — " + source.url : "") + (source.page ? " — PDF page " + source.page : ""));
+      });
+      if ((message.sources || []).length) lines.push("");
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = (chat.title || "evil-ai-chat").replace(/[^a-z0-9-_]+/gi, "-").slice(0, 50) + ".txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    showToast("Conversation exported as text.");
+  }
+
+  function printConversation() {
+    if (activeChat() && activeChat().messages.length) window.print();
+  }
+
+  async function loadPdf(file) {
+    if (!file) return;
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      showToast("Please choose a PDF file.");
+      pdfFileInput.value = "";
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      showToast("PDF files must be 15 MB or smaller for this upload.");
+      pdfFileInput.value = "";
+      return;
+    }
+    pdfStatus.hidden = false;
+    pdfStatus.textContent = "Reading PDF…";
+    pdfClear.hidden = true;
+    try {
+      const pdfjs = await import(PDFJS_MODULE);
+      pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const pdf = await pdfjs.getDocument({ data: bytes }).promise;
+      if (pdf.numPages > 150) throw new Error("This version can read up to 150 pages per upload. Split this PDF into smaller parts.");
+      const pages = [];
+      let extractedCharacters = 0;
+      for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+        const page = await pdf.getPage(pageNumber);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map((item) => typeof item.str === "string" ? item.str : "")
+          .filter(Boolean).join(" ").replace(/\s+/g, " ").trim().slice(0, 4500);
+        pages.push({ pdfPage: pageNumber, text: pageText });
+        extractedCharacters += pageText.length;
+      }
+      if (extractedCharacters < 80) throw new Error("This PDF looks scanned or image-only. OCR is needed before its text can be used.");
+      uploadedPdf = { title: file.name, pages, totalPages: pdf.numPages };
+      sourceContext.value = "";
+      pdfStatus.hidden = false;
+      pdfStatus.textContent = "📄 " + file.name + " · " + pdf.numPages + " pages";
+      pdfClear.hidden = false;
+      $("#context-hint").textContent = "PDF loaded in this tab. Ask about a page or topic.";
+      showToast("PDF ready. Ask a question about it.");
+    } catch (error) {
+      uploadedPdf = null;
+      pdfStatus.hidden = true;
+      pdfClear.hidden = true;
+      showToast(error && error.message ? error.message : "Could not read this PDF.");
+    } finally {
+      pdfFileInput.value = "";
+    }
+  }
+
+  function clearUploadedPdf() {
+    uploadedPdf = null;
+    pdfStatus.hidden = true;
+    pdfClear.hidden = true;
+    pdfStatus.textContent = "";
+    $("#context-hint").textContent = sourceContext.value
+      ? "Class 9 Science PDF selected."
+      : "Current topics can trigger web research automatically.";
+    showToast("Uploaded PDF removed from this tab.");
+  }
+
+  function startVoiceInput() {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) {
+      showToast("Voice input is not supported in this browser. Try Chrome.");
+      return;
+    }
+    if (speechRecognition) {
+      speechRecognition.stop();
+      return;
+    }
+    const recognition = new Recognition();
+    recognition.lang = $("#voice-language").value || "hi-IN";
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+    let finalTranscript = "";
+    const originalText = promptInput.value.trim();
+    recognition.onstart = () => {
+      voiceButton.classList.add("recording");
+      voiceButton.textContent = "■ Stop";
+      voiceStatus.textContent = "Listening…";
+      voiceStatus.hidden = false;
+    };
+    recognition.onresult = (event) => {
+      let interim = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalTranscript += transcript;
+        else interim += transcript;
+      }
+      promptInput.value = [originalText, finalTranscript, interim].filter(Boolean).join(" ").trim();
+      resizeInput();
+    };
+    recognition.onerror = (event) => {
+      voiceStatus.textContent = event.error === "not-allowed" ? "Microphone permission blocked." : "Voice input stopped.";
+      showToast(voiceStatus.textContent);
+    };
+    recognition.onend = () => {
+      voiceButton.classList.remove("recording");
+      voiceButton.textContent = "🎙";
+      voiceButton.setAttribute("aria-label", "Start voice input");
+      voiceStatus.hidden = true;
+      speechRecognition = null;
+      resizeInput();
+      if (promptInput.value.trim()) promptInput.focus();
+    };
+    speechRecognition = recognition;
+    try { recognition.start(); } catch {
+      speechRecognition = null;
+      showToast("Could not start the microphone. Try again.");
     }
   }
 
@@ -604,6 +810,19 @@
     applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
   });
   $("#new-chat").addEventListener("click", createChat);
+  $("#pin-active-chat").addEventListener("click", () => {
+    const chat = activeChat();
+    if (chat) togglePin(chat.id);
+  });
+  $("#export-chat").addEventListener("click", exportConversation);
+  $("#print-chat").addEventListener("click", printConversation);
+  $("#voice-input").addEventListener("click", startVoiceInput);
+  $("#pdf-clear").addEventListener("click", clearUploadedPdf);
+  $("#pdf-file").addEventListener("change", () => loadPdf(pdfFileInput.files && pdfFileInput.files[0]));
+  chatSearch.addEventListener("input", renderChatList);
+  document.querySelectorAll("[data-study-tool]").forEach((button) => {
+    button.addEventListener("click", () => runStudyTool(button.dataset.studyTool));
+  });
   $("#refresh-status").addEventListener("click", refreshStatus);
   $("#sidebar-open").addEventListener("click", openMobileSidebar);
   $("#sidebar-close").addEventListener("click", closeMobileSidebar);
@@ -639,7 +858,10 @@
       event.preventDefault();
       createChat();
     }
-    if (event.key === "Escape") closeMobileSidebar();
+    if (event.key === "Escape") {
+      closeMobileSidebar();
+      if (speechRecognition) speechRecognition.stop();
+    }
     if (event.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) {
       event.preventDefault();
       promptInput.focus();
