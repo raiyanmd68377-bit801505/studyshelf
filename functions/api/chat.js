@@ -240,7 +240,7 @@ export async function onRequestPost({ request, env }) {
     sources,
     warnings,
     mode: {
-      pdf: sources.some((source) => source.type === "pdf"),
+      pdf: sources.some((source) => source.type === "pdf" || source.type === "pdf_upload"),
       web: webResults.length > 0
     }
   });
