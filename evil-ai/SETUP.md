@@ -26,6 +26,8 @@ Science's existing document selector still uses the separate Vectorize/RAG pipel
 
 ## AI model and identity
 
+Raiyan initiated and owns the StudyShelf EVIL AI project. Its application and tutor experience were developed with ChatGPT's assistance. The underlying model currently used for replies is Google Gemma 4; Google created that base model, and Cloudflare Workers AI hosts it. The custom EVIL AI fine-tune has not yet been trained or deployed.
+
 The default hosted tutor is Google Gemma 4 26B A4B on Cloudflare Workers AI:
 
 `@cf/google/gemma-4-26b-a4b-it`
