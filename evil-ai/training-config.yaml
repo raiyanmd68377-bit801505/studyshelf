@@ -1,0 +1,88 @@
+# EVIL AI first-pass training configuration
+# This is an experiment baseline. Validate on held-out examples; do not assume it is optimal.
+
+base_model: "Qwen/Qwen3.5-4B"   # Post-trained/instruct checkpoint; do not use the -Base checkpoint for this SFT plan.
+method: "supervised_fine_tuning"
+framework:
+  trainer: "TRL SFTTrainer"
+  adapter: "PEFT LoRA"
+  acceleration: "Unsloth"
+  transformers_major: 5
+
+precision:
+  dtype: "bfloat16"
+  load_in_4bit: false           # Qwen3.5 Unsloth guide advises against QLoRA 4-bit.
+  full_finetuning: false
+
+sequence:
+  max_seq_length: 2048          # Pilot length; increase only after a successful VRAM test.
+  packing: true                 # Confirm the installed trainer/model compatibility.
+
+lora:
+  r: 16
+  alpha: 16
+  dropout: 0.0
+  bias: "none"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  gradient_checkpointing: "unsloth"
+
+training:
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 4
+  effective_batch_size_per_device: 4
+  learning_rate: 0.0001        # Starting experiment value; tune by validation loss and answer quality.
+  warmup_steps: 10
+  num_train_epochs: 1          # Start with one pass; compare before adding another.
+  optimizer: "adamw_8bit"
+  seed: 3407
+  logging_steps: 5
+  evaluation_strategy: "steps"
+  save_strategy: "steps"
+  early_stopping: true
+
+data:
+  pilot_target_examples: 1500
+  train_split: 0.80
+  validation_split: 0.10
+  test_split: 0.10
+  include_languages:
+    - "English"
+    - "Hindi"
+    - "Hinglish"
+  example_categories:
+    - "simple_explanations"
+    - "step_by_step_teaching"
+    - "real_world_examples"
+    - "follow_up_questions"
+    - "adapting_to_student_level"
+    - "source_grounding_and_uncertainty"
+    - "safe_refusals_and_boundaries"
+  rules:
+    - "Use original or properly licensed examples only."
+    - "Do not use third-party textbook scans unless the licence explicitly permits model training."
+    - "Keep the held-out test split untouched during training."
+    - "Deduplicate near-identical examples before splitting."
+    - "Do not train the model to invent sources or pretend to browse."
+
+outputs:
+  adapter_dir: "evil_ai_lora"
+  tokenizer_with_adapter: true
+  merge_into_base: false         # Preserve adapter separately for reproducibility.
+  save_training_metrics: true
+
+hardware:
+  expected_vram_gb_approx: 10    # Unsloth's current published estimate for Qwen3.5-4B bf16 LoRA.
+  local_laptop_recommended: false
+  note: "Use a compatible cloud GPU session; free GPU availability and session duration are not guaranteed."
+
+references:
+  qwen_model: "https://huggingface.co/Qwen/Qwen3.5-4B"
+  unsloth_guide: "https://unsloth.ai/docs/models/qwen3.5/fine-tune"
+  trl_peft: "https://huggingface.co/docs/trl/peft_integration"
