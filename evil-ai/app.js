@@ -209,6 +209,8 @@
     promptInput.disabled = value;
     sendLabel.textContent = value ? "Thinking…" : "Send";
     sendButton.setAttribute("aria-label", value ? "Waiting for response" : "Send message");
+    $("#new-chat").disabled = value;
+    chatList.querySelectorAll("button").forEach((button) => { button.disabled = value; });
   }
 
   function addThinking() {
@@ -389,6 +391,10 @@
   document.querySelectorAll("[data-prompt]").forEach((button) => {
     button.addEventListener("click", () => {
       if (!activeChat()) createChat();
+      if (button.dataset.document) sourceContext.value = button.dataset.document;
+      $("#context-hint").textContent = sourceContext.value
+        ? "Class 9 Science PDF selected."
+        : "PDF page questions work after the document is indexed.";
       promptInput.value = button.dataset.prompt || "";
       resizeInput();
       promptInput.focus();
