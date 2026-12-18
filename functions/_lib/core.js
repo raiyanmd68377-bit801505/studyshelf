@@ -133,44 +133,80 @@ export async function retrieveDocuments(env, query, options = {}) {
 }
 
 export async function searchWeb(env, query) {
-  if (!env.BRAVE_SEARCH_API_KEY) {
-    return {
-      results: [],
-      warning: "Web search is not configured. Add BRAVE_SEARCH_API_KEY to enable live research."
-    };
-  }
+  const safeQuery = cleanText(query, 600);
+  if (!safeQuery) return { results: [], warning: "Enter a topic to search." };
 
-  const url = new URL("https://api.search.brave.com/res/v1/web/search");
-  url.searchParams.set("q", query.slice(0, 600));
-  url.searchParams.set("country", "IN");
-  url.searchParams.set("search_lang", "en");
-  url.searchParams.set("ui_lang", "en-IN");
-  url.searchParams.set("count", "5");
-  url.searchParams.set("safesearch", "strict");
+  // Prefer Cloudflare's native Web Search API. It uses the account's default
+  // AI Gateway and needs credits or a provider key configured on that gateway.
+  if (env.AI && typeof env.AI.websearch === "function") {
+    try {
+      const response = await env.AI.websearch({
+        gatewayId: cleanText(env.AI_GATEWAY_ID || "default", 64),
+        query: safeQuery,
+        provider: "ceramic",
+        limit: 5
+      });
+      if (!response.ok) {
+        return {
+          results: [],
+          warning: "Live web research is enabled, but Cloudflare AI Gateway needs credits or a search-provider key."
+        };
+      }
 
-  const response = await fetch(url, {
-    headers: {
-      "Accept": "application/json",
-      "X-Subscription-Token": env.BRAVE_SEARCH_API_KEY
+      const payload = await response.json();
+      const rows = Array.isArray(payload?.items) ? payload.items : [];
+      return {
+        results: rows.slice(0, 5).map((row) => ({
+          title: cleanText(row.title, 240),
+          url: cleanText(row.url, 1200),
+          description: cleanText(row.description, 1200),
+          age: cleanText(row.age || row.published_date || "", 100)
+        })).filter((row) => row.title && /^https?:\/\//i.test(row.url))
+      };
+    } catch {
+      return {
+        results: [],
+        warning: "Cloudflare Web Search could not complete. Check AI Gateway credits or its provider key."
+      };
     }
-  });
+  }
 
-  if (!response.ok) {
+  // Backwards-compatible option for an existing Brave key.
+  if (env.BRAVE_SEARCH_API_KEY) {
+    const url = new URL("https://api.search.brave.com/res/v1/web/search");
+    url.searchParams.set("q", safeQuery);
+    url.searchParams.set("country", "IN");
+    url.searchParams.set("search_lang", "en");
+    url.searchParams.set("ui_lang", "en-IN");
+    url.searchParams.set("count", "5");
+    url.searchParams.set("safesearch", "strict");
+
+    const response = await fetch(url, {
+      headers: {
+        "Accept": "application/json",
+        "X-Subscription-Token": env.BRAVE_SEARCH_API_KEY
+      }
+    });
+
+    if (!response.ok) {
+      return { results: [], warning: "The web search provider returned an error. Try again later." };
+    }
+
+    const payload = await response.json();
+    const rows = payload?.web?.results || [];
     return {
-      results: [],
-      warning: "The web search provider returned an error. Try again later."
+      results: rows.slice(0, 5).map((row) => ({
+        title: cleanText(row.title, 240),
+        url: cleanText(row.url, 1200),
+        description: cleanText(row.description, 1200),
+        age: cleanText(row.age || row.page_age || "", 100)
+      })).filter((row) => row.title && /^https?:\/\//i.test(row.url))
     };
   }
 
-  const payload = await response.json();
-  const rows = payload?.web?.results || [];
   return {
-    results: rows.slice(0, 5).map((row) => ({
-      title: cleanText(row.title, 240),
-      url: cleanText(row.url, 1200),
-      description: cleanText(row.description, 1200),
-      age: cleanText(row.age || row.page_age || "", 100)
-    })).filter((row) => row.title && /^https?:\/\//i.test(row.url))
+    results: [],
+    warning: "Live web research needs the Cloudflare AI binding and AI Gateway credits or a search-provider key."
   };
 }
 
@@ -188,54 +224,79 @@ function buildSystemPrompt() {
 }
 
 export async function generateAnswer(env, messages, context) {
-  if (!env.EVIL_AI_BASE_URL || !env.EVIL_AI_MODEL || !env.EVIL_AI_API_KEY) {
-    return {
-      error: "MODEL_NOT_CONFIGURED",
-      message: "EVIL AI's trained model endpoint is not connected yet. The RAG and web-search pipeline is being prepared."
-    };
+  const systemMessage = {
+    role: "system",
+    content: buildSystemPrompt() + "\n\nRETRIEVED CONTEXT:\n" + context
+  };
+  const fullMessages = [systemMessage, ...messages];
+
+  // Use the user's fine-tuned model when a private OpenAI-compatible endpoint
+  // is configured. Until then, use a Cloudflare-hosted baseline so the tutor
+  // can answer general questions without waiting for the training project.
+  if (env.EVIL_AI_BASE_URL && env.EVIL_AI_MODEL && env.EVIL_AI_API_KEY) {
+    const base = String(env.EVIL_AI_BASE_URL).replace(/\/+$/, "");
+    const endpoint = base.endsWith("/chat/completions")
+      ? base
+      : base + "/chat/completions";
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + env.EVIL_AI_API_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        model: env.EVIL_AI_MODEL,
+        temperature: 0.45,
+        top_p: 0.85,
+        max_tokens: 1000,
+        messages: fullMessages
+      })
+    });
+
+    if (!response.ok) {
+      return {
+        error: "MODEL_REQUEST_FAILED",
+        message: "The custom EVIL AI model server could not complete this request. Please try again."
+      };
+    }
+
+    const payload = await response.json();
+    const answer = payload?.choices?.[0]?.message?.content;
+    if (typeof answer !== "string" || !answer.trim()) {
+      return {
+        error: "EMPTY_MODEL_RESPONSE",
+        message: "The custom model returned an empty response. Please retry."
+      };
+    }
+    return { answer: answer.trim(), model: env.EVIL_AI_MODEL, backend: "custom" };
   }
 
-  const base = String(env.EVIL_AI_BASE_URL).replace(/\/+$/, "");
-  const endpoint = base.endsWith("/chat/completions")
-    ? base
-    : base + "/chat/completions";
-
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: {
-      "Authorization": "Bearer " + env.EVIL_AI_API_KEY,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      model: env.EVIL_AI_MODEL,
-      temperature: 0.5,
+  if (env.AI && typeof env.AI.run === "function") {
+    const model = cleanText(env.EVIL_AI_FALLBACK_MODEL || "@cf/google/gemma-4-26b-a4b-it", 160);
+    const result = await env.AI.run(model, {
+      messages: fullMessages,
+      temperature: 0.45,
       top_p: 0.85,
-      max_tokens: 1000,
-      messages: [
-        {
-          role: "system",
-          content: buildSystemPrompt() + "\n\nRETRIEVED CONTEXT:\n" + context
-        },
-        ...messages
-      ]
-    })
-  });
+      max_tokens: 1000
+    });
 
-  if (!response.ok) {
-    return {
-      error: "MODEL_REQUEST_FAILED",
-      message: "The EVIL AI model server could not complete this request. Please try again."
-    };
+    const answer = result?.choices?.[0]?.message?.content
+      ?? result?.response
+      ?? result?.output_text;
+
+    if (typeof answer !== "string" || !answer.trim()) {
+      return {
+        error: "EMPTY_MODEL_RESPONSE",
+        message: "The hosted AI model returned an empty response. Please retry."
+      };
+    }
+
+    return { answer: answer.trim(), model, backend: "cloudflare" };
   }
 
-  const payload = await response.json();
-  const answer = payload?.choices?.[0]?.message?.content;
-  if (typeof answer !== "string" || !answer.trim()) {
-    return {
-      error: "EMPTY_MODEL_RESPONSE",
-      message: "The model returned an empty response. Please retry."
-    };
-  }
-
-  return { answer: answer.trim() };
+  return {
+    error: "MODEL_NOT_CONFIGURED",
+    message: "The AI service is not connected yet. Add the Cloudflare Workers AI binding named AI to enable the tutor."
+  };
 }
