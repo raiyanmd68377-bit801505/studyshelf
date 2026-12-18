@@ -26,8 +26,8 @@
   const voiceButton = $("#voice-input");
   const voiceStatus = $("#voice-status");
   const PDFJS_VERSION = "6.5.438";
-  const PDFJS_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.min.mjs";
-  const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.worker.min.mjs";
+  const PDFJS_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.mjs";
+  const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.worker.mjs";
   let speechRecognition = null;
   let uploadedPdf = null;
   const toast = $("#toast");
@@ -74,9 +74,9 @@
       id: chat.id,
       title: chat.title,
       pinned: true,
-      messages: chat.messages.slice(-50).map((message) => ({
+      messages: chat.messages.slice(-40).map((message) => ({
         role: message.role,
-        content: String(message.content || "").slice(0, 7000),
+        content: String(message.content || "").slice(0, 3500),
         sources: Array.isArray(message.sources) ? message.sources.slice(0, 8) : [],
         feedback: message.feedback || null
       }))
@@ -98,11 +98,11 @@
           id: chat.id,
           title: String(chat.title || "Pinned chat").slice(0, 80),
           pinned: true,
-          messages: chat.messages.slice(-50).filter((message) =>
+          messages: chat.messages.slice(-40).filter((message) =>
             message && ["user", "assistant"].includes(message.role) && typeof message.content === "string"
           ).map((message) => ({
             role: message.role,
-            content: message.content.slice(0, 7000),
+            content: message.content.slice(0, 3500),
             sources: Array.isArray(message.sources) ? message.sources.slice(0, 8) : [],
             feedback: ["like", "dislike"].includes(message.feedback) ? message.feedback : null
           }))
@@ -487,7 +487,10 @@
     const chat = activeChat();
     const addUserMessage = options.addUserMessage !== false;
     const historySource = addUserMessage ? chat.messages : chat.messages.slice(0, -1);
-    const history = historySource.slice(-8).map((item) => ({ role: item.role, content: item.content }));
+    const history = historySource.slice(-6).map((item) => ({
+      role: item.role,
+      content: String(item.content || "").slice(0, 1500)
+    }));
     if (addUserMessage) addMessage("user", message);
     promptInput.value = "";
     resizeInput();
