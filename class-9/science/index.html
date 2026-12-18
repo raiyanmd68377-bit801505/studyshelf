@@ -97,7 +97,20 @@
           </div>
         </div>
         <div class="science-reader-body">
-          <iframe id="science-chapter-frame" class="science-reader-frame" title="StudyShelf Science PDF" loading="eager" allow="fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+          <div id="science-chapter-frame" class="science-reader-frame science-pdf-viewer" role="region" aria-label="Selected Science chapter pages only">
+            <div class="science-pdf-controls">
+              <span class="science-pdf-lock">THIS CHAPTER ONLY</span>
+              <div class="science-pdf-page-controls">
+                <button id="science-pdf-prev" type="button" aria-label="Previous chapter page" disabled>←</button>
+                <span id="science-pdf-page-label">Loading chapter…</span>
+                <button id="science-pdf-next" type="button" aria-label="Next chapter page" disabled>→</button>
+              </div>
+            </div>
+            <div id="science-pdf-stage" class="science-pdf-stage">
+              <div id="science-pdf-loading" class="science-pdf-loading" role="status">Loading selected chapter…</div>
+              <canvas id="science-pdf-canvas" hidden aria-label="Current page of selected Science chapter"></canvas>
+            </div>
+          </div>
           <aside id="evil-ai-panel" class="evil-ai-panel" hidden aria-label="EVIL AI personal study tutor">
             <div class="evil-ai-panel-head">
               <div class="evil-ai-brand">
@@ -109,7 +122,7 @@
             </div>
             <div class="evil-ai-setup" id="evil-ai-status" role="status">Checking EVIL AI setup…</div>
             <label class="evil-ai-page-label" for="evil-ai-page">PDF page number <span>(optional)</span></label>
-            <input id="evil-ai-page" class="evil-ai-page-input" type="number" min="1" max="44" placeholder="Search the whole document">
+            <input id="evil-ai-page" class="evil-ai-page-input" type="number" placeholder="Only this chapter’s pages">
             <label class="evil-ai-web-label"><input id="evil-ai-web" type="checkbox"> Also research the web</label>
             <div id="evil-ai-messages" class="evil-ai-messages" aria-live="polite">
               <div class="evil-ai-welcome">
@@ -139,7 +152,9 @@
 
   <script>
     (() => {
-      const pdfBase = "https://uce8658b96f5d0c443db81895ef1.dl.dropboxusercontent.com/cd/0/inline2/DODGFTWOEDu2K8Q0ntyLqhx7UtH1XFKB6Xr5Kk5oyiZGCgFwmQzSZupipnsPKpU_41u4IwYrw8tiAT64VuXgqPGkUM5pxmA59qBo-NknI23jKFUUAB8HYqbvjVe1WYhTVopkyWCEULKB0jKLXRMIBo7eG5a-GKbN13nBQYayoxPpkZMbmqWocJCXg11sHPbFBrrqT8X7Mr9RoVSiGgcP13qNbwkSbaw4wYP6S0gDZH0By1aMHbZX_KWGUZImP-hZDwucXkHeg3b7BJ8_BZtZdwTtWFFmpRk3Yvn546VHGgg0AETiRmADH81MoTwFVkaRibMkRAZCL_eixv8DJmCOiKX_xY_qiqAM0-MLyxoLOzIkMBy8LvPsu33aVJ0HEuvFw0k/file";
+      const PDFJS_VERSION = "6.5.438";
+      const PDFJS_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.mjs";
+      const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.worker.mjs";
       const chapters = [
         { id:"cell", number:"02", title:"Cell: The Building Block of Life", start:1, end:6, printed:"Printed pages 8–13" },
         { id:"tissues", number:"03", title:"Tissues", start:7, end:12, printed:"Printed pages 14–19" },
@@ -159,14 +174,106 @@
 
       const chapter = chapters[selectedIndex];
       const reader = document.getElementById("chapter-reader");
-      const frame = document.getElementById("science-chapter-frame");
+      const pdfStage = document.getElementById("science-pdf-stage");
+      const pdfCanvas = document.getElementById("science-pdf-canvas");
+      const pdfLoading = document.getElementById("science-pdf-loading");
+      const pdfPageLabel = document.getElementById("science-pdf-page-label");
+      const pdfPrev = document.getElementById("science-pdf-prev");
+      const pdfNext = document.getElementById("science-pdf-next");
       const fullscreenButton = document.getElementById("reader-fullscreen");
+      let sciencePdf = null;
+      let currentPdfPage = chapter.start;
+      let activeRenderTask = null;
+      let resizeTimer = null;
 
       document.body.classList.add("science-reader-active");
       reader.hidden = false;
       document.getElementById("selected-chapter-title").textContent =
         chapter.number + " · " + chapter.title;
-      frame.src = pdfBase + "#page=" + chapter.start;
+
+      function updateChapterPageControls() {
+        pdfPrev.disabled = currentPdfPage <= chapter.start;
+        pdfNext.disabled = currentPdfPage >= chapter.end;
+        pdfPageLabel.textContent =
+          "PDF page " + currentPdfPage + " · " +
+          (currentPdfPage - chapter.start + 1) + " of " + (chapter.end - chapter.start + 1);
+      }
+
+      async function renderSciencePage(pageNumber) {
+        if (!sciencePdf || pageNumber < chapter.start || pageNumber > chapter.end) return;
+        currentPdfPage = pageNumber;
+        updateChapterPageControls();
+        pdfCanvas.hidden = true;
+        pdfLoading.hidden = false;
+        pdfLoading.textContent = "Loading PDF page " + pageNumber + "…";
+        if (activeRenderTask) {
+          try { activeRenderTask.cancel(); } catch {}
+          activeRenderTask = null;
+        }
+
+        try {
+          const page = await sciencePdf.getPage(pageNumber);
+          const baseViewport = page.getViewport({ scale: 1 });
+          const availableWidth = Math.max(280, pdfStage.clientWidth - 36);
+          const scale = Math.min(2.2, availableWidth / baseViewport.width);
+          const viewport = page.getViewport({ scale });
+          const outputScale = Math.min(window.devicePixelRatio || 1, 2);
+          const context = pdfCanvas.getContext("2d", { alpha: false });
+
+          pdfCanvas.width = Math.floor(viewport.width * outputScale);
+          pdfCanvas.height = Math.floor(viewport.height * outputScale);
+          pdfCanvas.style.width = Math.floor(viewport.width) + "px";
+          pdfCanvas.style.height = Math.floor(viewport.height) + "px";
+
+          activeRenderTask = page.render({
+            canvasContext: context,
+            viewport,
+            transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0]
+          });
+          await activeRenderTask.promise;
+          pdfCanvas.hidden = false;
+          pdfLoading.hidden = true;
+          activeRenderTask = null;
+          updateChapterPageControls();
+        } catch (error) {
+          if (error && error.name === "RenderingCancelledException") return;
+          pdfCanvas.hidden = true;
+          pdfLoading.hidden = false;
+          pdfLoading.textContent = "This chapter page could not load. Please refresh and try again.";
+          console.error("Science PDF page render failed", error);
+        }
+      }
+
+      async function loadSciencePdf() {
+        try {
+          pdfLoading.hidden = false;
+          pdfLoading.textContent = "Opening the Science PDF…";
+          const pdfjs = await import(PDFJS_MODULE);
+          pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+          sciencePdf = await pdfjs.getDocument({
+            url: "/api/science-pdf",
+            rangeChunkSize: 65536
+          }).promise;
+
+          if (chapter.end > sciencePdf.numPages) {
+            throw new Error("The selected chapter range is outside the available PDF.");
+          }
+          await renderSciencePage(chapter.start);
+        } catch (error) {
+          pdfLoading.hidden = false;
+          pdfLoading.textContent = "The Science PDF could not be loaded. Please refresh the page.";
+          console.error("Science PDF load failed", error);
+        }
+      }
+
+      pdfPrev.addEventListener("click", () => renderSciencePage(currentPdfPage - 1));
+      pdfNext.addEventListener("click", () => renderSciencePage(currentPdfPage + 1));
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => renderSciencePage(currentPdfPage), 180);
+      });
+      updateChapterPageControls();
+      loadSciencePdf();
 
       const aiPanel = document.getElementById("evil-ai-panel");
       const aiToggle = document.getElementById("evil-ai-toggle");
@@ -177,6 +284,10 @@
       const aiSend = document.getElementById("evil-ai-send");
       const aiPage = document.getElementById("evil-ai-page");
       const aiWeb = document.getElementById("evil-ai-web");
+      aiPage.min = String(chapter.start);
+      aiPage.max = String(chapter.end);
+      aiPage.placeholder = chapter.start + "–" + chapter.end + " only";
+      aiPage.title = "This AI panel can only use pages " + chapter.start + "–" + chapter.end + " from this chapter.";
       const aiMessages = document.getElementById("evil-ai-messages");
       const aiHistory = [];
 
@@ -228,10 +339,10 @@
           if (!response.ok) throw new Error("Health endpoint unavailable");
           const state = await response.json();
           const configured = state.configured || {};
-          const ready = Boolean(configured.workersAI && configured.vectorize && configured.modelEndpoint);
+          const ready = Boolean(configured.workersAI && configured.vectorize);
           aiStatus.textContent = ready
-            ? "EVIL AI is connected. Ask a question below."
-            : "EVIL AI setup in progress — model hosting and/or retrieval services still need connecting.";
+            ? "EVIL AI is ready. This panel searches only PDF pages " + chapter.start + "–" + chapter.end + "."
+            : "This chapter tutor is waiting for the AI model and Science PDF index to be connected.";
           aiStatus.classList.toggle("evil-ai-ready", ready);
           aiQuestion.disabled = !ready;
           aiSend.disabled = !ready;
@@ -253,8 +364,8 @@
 
         const pageValue = aiPage.value.trim();
         const pdfPage = pageValue ? Number(pageValue) : null;
-        if (pdfPage !== null && (!Number.isInteger(pdfPage) || pdfPage < 1 || pdfPage > 44)) {
-          addAiMessage("assistant", "PDF page number 1 se 44 ke beech hona chahiye.");
+        if (pdfPage !== null && (!Number.isInteger(pdfPage) || pdfPage < chapter.start || pdfPage > chapter.end)) {
+          addAiMessage("assistant", "Is chapter ke liye sirf PDF pages " + chapter.start + "–" + chapter.end + " available hain.");
           return;
         }
 
@@ -271,6 +382,7 @@
             body: JSON.stringify({
               message,
               documentId: "studyshelf-science-scan-v1",
+              chapterId: chapter.id,
               pdfPage,
               useWebSearch: aiWeb.checked,
               history: aiHistory.slice(-8, -1)
