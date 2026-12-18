@@ -31,7 +31,11 @@
         <kbd>Ctrl / ⌘ K</kbd>
       </button>
 
-      <div class="sidebar-section-label">RECENT CHATS</div>
+      <div class="sidebar-section-label">YOUR CONVERSATIONS</div>
+      <label class="chat-search-wrap" for="chat-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="chat-search" type="search" placeholder="Search chats…" autocomplete="off" aria-label="Search conversations">
+      </label>
       <div class="chat-list" id="chat-list" aria-label="Recent chats">
         <div class="chat-list-empty">Your recent chats will appear here.</div>
       </div>
@@ -65,6 +69,9 @@
         </div>
         <div class="topbar-actions">
           <div class="connection-pill" id="connection-pill"><span class="connection-dot"></span><span id="connection-text">Checking systems</span></div>
+          <button class="top-action" id="pin-active-chat" type="button" disabled aria-pressed="false">＋ Pin chat</button>
+          <button class="top-action" id="export-chat" type="button" disabled>Export TXT</button>
+          <button class="top-action" id="print-chat" type="button" disabled>Save PDF</button>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme">
             <span class="theme-icon" id="theme-icon" aria-hidden="true">☼</span>
             <span id="theme-label">Light mode</span>
@@ -124,17 +131,37 @@
                 <span class="web-toggle-track"><span></span></span>
                 <span>Live web research</span>
               </label>
+              <label class="upload-pdf-button" for="pdf-file">
+                <span>＋ Upload PDF</span>
+                <input id="pdf-file" type="file" accept="application/pdf,.pdf">
+              </label>
+              <span class="pdf-status" id="pdf-status" hidden></span>
+              <button class="pdf-clear" id="pdf-clear" type="button" hidden aria-label="Remove uploaded PDF">×</button>
               <span class="context-hint" id="context-hint">Current topics can trigger web research automatically.</span>
+            </div>
+            <div class="study-tools" aria-label="Study tools">
+              <span class="study-tools-label">STUDY TOOLS</span>
+              <button type="button" data-study-tool="quiz">✳ Quiz me</button>
+              <button type="button" data-study-tool="flashcards">▤ Flashcards</button>
+              <button type="button" data-study-tool="summary">≡ Summary</button>
             </div>
             <form class="composer" id="chat-form">
               <textarea id="prompt-input" rows="1" maxlength="1200" placeholder="Ask EVIL AI anything…" aria-label="Message EVIL AI"></textarea>
               <div class="composer-bottom">
                 <div class="composer-hints"><span>↵ to send</span><span>·</span><span>Shift + ↵ for new line</span></div>
+                <div class="composer-controls">
+                  <select id="voice-language" class="voice-language" aria-label="Voice input language">
+                    <option value="hi-IN">Hindi / Hinglish</option>
+                    <option value="en-IN">English</option>
+                  </select>
+                  <button class="voice-input" id="voice-input" type="button" aria-label="Start voice input" title="Speak your question">🎙</button>
                 <button class="send-button" id="send-button" type="submit" aria-label="Send message" disabled>
                   <span id="send-label">Send</span>
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
                 </button>
+                </div>
               </div>
+              <p class="voice-status" id="voice-status" hidden></p>
             </form>
             <p class="disclaimer" id="disclaimer">AI answers may be wrong. Check cited sources for important facts.</p>
           </div>
