@@ -293,3 +293,8 @@ button{cursor:pointer}
  .chapter-state{font-size:7px}
  .maths-chapter-heading h2{font-size:24px}
 }
+
+/* Make the complete 36 Days card a single, easy-to-tap link on touch screens. */
+.resource-card-link{display:block;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.resource-card-link:focus-visible{outline:3px solid #7773e8;outline-offset:4px}
+.resource-card-link:active{transform:scale(.99);box-shadow:0 8px 24px #22244914}
