@@ -7,6 +7,30 @@ import {
   searchWeb
 } from "../_lib/core.js";
 
+
+const rateLimitBuckets = new Map();
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX_REQUESTS = 8;
+
+function isWithinRateLimit(request) {
+  const address = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  let bucket = rateLimitBuckets.get(address);
+  if (!bucket || now - bucket.startedAt >= RATE_LIMIT_WINDOW_MS) {
+    bucket = { startedAt: now, count: 0 };
+    rateLimitBuckets.set(address, bucket);
+  }
+  if (bucket.count >= RATE_LIMIT_MAX_REQUESTS) return false;
+  bucket.count += 1;
+
+  if (rateLimitBuckets.size > 1000) {
+    for (const [ip, value] of rateLimitBuckets) {
+      if (now - value.startedAt >= RATE_LIMIT_WINDOW_MS) rateLimitBuckets.delete(ip);
+    }
+  }
+  return true;
+}
+
 function wantsWebSearch(message, explicit) {
   if (explicit === true) return true;
   return /\b(search|web|internet|latest|today|current|recent|news|research online)\b|\b(aaj|abhi|latest|recent)\b/i.test(message);
@@ -45,6 +69,10 @@ function validHistory(history) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!isWithinRateLimit(request)) {
+    return json({ error: "RATE_LIMITED", message: "Too many requests from this connection. Please wait one minute and try again." }, 429);
+  }
+
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 20000) {
     return json({ error: "PAYLOAD_TOO_LARGE" }, 413);
