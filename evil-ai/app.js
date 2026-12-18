@@ -489,7 +489,7 @@
     const historySource = addUserMessage ? chat.messages : chat.messages.slice(0, -1);
     const history = historySource.slice(-6).map((item) => ({
       role: item.role,
-      content: String(item.content || "").slice(0, 1500)
+      content: String(item.content || "").slice(0, 900)
     }));
     if (addUserMessage) addMessage("user", message);
     promptInput.value = "";
@@ -558,7 +558,7 @@
     const exactPage = requestedPdfPage(message);
     if (exactPage !== null) {
       const found = uploadedPdf.pages.find((page) => page.pdfPage === exactPage);
-      return { title: uploadedPdf.title, pages: found ? [{ pdfPage: found.pdfPage, text: found.text.slice(0, 4500) }] : [] };
+      return { title: uploadedPdf.title, pages: found ? [{ pdfPage: found.pdfPage, text: found.text.slice(0, 3500) }] : [] };
     }
     const stopWords = new Set(["the","and","with","from","that","this","what","when","where","which","your","about","explain","please","make","give","simple","easy","mujhe","isko","kya","hai","aur","mein","kaise"]);
     const terms = Array.from(new Set((message.toLowerCase().match(/[a-z0-9]{2,}|[\u0900-\u097f]{2,}/g) || []).filter((term) => !stopWords.has(term))));
@@ -571,7 +571,7 @@
       : scored.slice(0, 3);
     return {
       title: uploadedPdf.title,
-      pages: chosen.map((item) => ({ pdfPage: item.page.pdfPage, text: item.page.text.slice(0, 4500) }))
+      pages: chosen.map((item) => ({ pdfPage: item.page.pdfPage, text: item.page.text.slice(0, 3500) }))
     };
   }
 
@@ -653,7 +653,7 @@
         const page = await pdf.getPage(pageNumber);
         const textContent = await page.getTextContent();
         const pageText = textContent.items.map((item) => typeof item.str === "string" ? item.str : "")
-          .filter(Boolean).join(" ").replace(/\s+/g, " ").trim().slice(0, 4500);
+          .filter(Boolean).join(" ").replace(/\s+/g, " ").trim().slice(0, 3500);
         pages.push({ pdfPage: pageNumber, text: pageText });
         extractedCharacters += pageText.length;
       }
