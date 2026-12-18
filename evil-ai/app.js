@@ -328,25 +328,25 @@
       const modelReady = Boolean(config.modelReady || config.modelEndpoint || config.workersAI);
       const pdfReady = Boolean(config.pdfReady || (config.workersAI && config.vectorize));
       setRow("frontend", true, "Ready");
-      setRow("retrieval", pdfReady, pdfReady ? "Ready" : "Needs index");
+      setRow("retrieval", pdfReady, pdfReady ? "Index linked" : "Needs index");
       setRow("model", modelReady, modelReady ? (config.modelEndpoint ? "Custom model" : "Gemma 4") : "Needs AI binding");
       setRow("web", config.webSearch, config.webSearchApi ? "Gateway needed" : (config.webSearch ? "Ready" : "Not connected"));
 
       connectionPill.classList.toggle("is-ready", modelReady);
-      connectionText.textContent = modelReady ? "Tutor model ready" : "Setup in progress";
+      connectionText.textContent = modelReady ? "Model configured" : "Setup in progress";
       $("#status-pulse").style.background = modelReady ? "var(--good)" : "var(--warning)";
-      $("#rail-status-title").textContent = modelReady ? "Tutor model is available" : "AI model connection needed";
+      $("#rail-status-title").textContent = modelReady ? "Hosted model configured" : "AI model connection needed";
 
       if (modelReady) {
         const modelName = config.generationModel || "the configured model";
         $("#rail-status-copy").textContent =
           "Chat runs on " + modelName + ". " +
-          (pdfReady ? "PDF retrieval is connected." : "PDF answers need the Vectorize index.") + " " +
+          (pdfReady ? "Vectorize is linked; Science pages still need indexing." : "PDF answers need the Vectorize index.") + " " +
           (config.webSearchApi
             ? "Live web research needs AI Gateway credits or a search-provider key."
             : "Live web research still needs its search connection.");
         $("#disclaimer").textContent =
-          "AI can make mistakes. Check sources. PDF answers are grounded only when the document is indexed.";
+          "AI can make mistakes. Check sources. PDF answers require an indexed document.";
       } else {
         $("#rail-status-copy").textContent =
           "The interface is ready, but the Cloudflare Workers AI binding named AI must be connected before chat can answer.";
