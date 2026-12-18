@@ -9,6 +9,18 @@ import {
 } from "../_lib/core.js";
 
 
+const SCIENCE_CHAPTER_RANGES = Object.freeze({
+  "cell": { start: 1, end: 6 },
+  "tissues": { start: 7, end: 12 },
+  "motion": { start: 13, end: 18 },
+  "mixtures": { start: 19, end: 22 },
+  "forces": { start: 23, end: 25 },
+  "work-energy": { start: 26, end: 29 },
+  "atom": { start: 30, end: 33 },
+  "reproduction": { start: 34, end: 40 },
+  "atomic-foundations": { start: 41, end: 44 }
+});
+
 const rateLimitBuckets = new Map();
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 8;
@@ -92,6 +104,14 @@ export async function onRequestPost({ request, env }) {
   }
 
   const documentId = cleanText(body.documentId || "", 80);
+  const chapterId = cleanText(body.chapterId || "", 40);
+  const chapterRange = documentId === "studyshelf-science-scan-v1"
+    ? SCIENCE_CHAPTER_RANGES[chapterId] || null
+    : null;
+  if (chapterId && documentId === "studyshelf-science-scan-v1" && !chapterRange) {
+    return json({ error: "INVALID_CHAPTER", message: "That Science chapter is not available." }, 400);
+  }
+
   const suppliedPage = body.pdfPage === undefined || body.pdfPage === null || body.pdfPage === ""
     ? null
     : Number(body.pdfPage);
@@ -99,6 +119,12 @@ export async function onRequestPost({ request, env }) {
 
   if (pdfPage !== null && (!Number.isInteger(pdfPage) || pdfPage < 1 || pdfPage > 1000)) {
     return json({ error: "INVALID_PAGE", message: "PDF page must be between 1 and 1000." }, 400);
+  }
+  if (chapterRange && pdfPage !== null && (pdfPage < chapterRange.start || pdfPage > chapterRange.end)) {
+    return json({
+      error: "PAGE_OUTSIDE_CHAPTER",
+      message: "This EVIL AI panel is limited to this chapter's PDF pages " + chapterRange.start + "–" + chapterRange.end + ". Choose a page inside this chapter."
+    }, 400);
   }
 
   const sources = [];
@@ -154,7 +180,8 @@ export async function onRequestPost({ request, env }) {
     try {
       const retrieved = await retrieveDocuments(env, message, {
         documentId: documentId || undefined,
-        pdfPage: Number.isInteger(pdfPage) ? pdfPage : undefined
+        pdfPage: Number.isInteger(pdfPage) ? pdfPage : undefined,
+        pdfRange: chapterRange || undefined
       });
 
       if (retrieved.warning) warnings.push(retrieved.warning);
