@@ -1,0 +1,56 @@
+# EVIL AI RAG starting configuration
+# Tune only after evaluating with real StudyShelf questions.
+
+embeddings:
+  model: "Qwen/Qwen3-Embedding-0.6B"
+  dimensions: 1024
+  languages: ["English", "Hindi", "Hinglish"]
+  normalize_embeddings: true
+
+reranker:
+  model: "Qwen/Qwen3-Reranker-0.6B"
+  enabled_for_hybrid_retrieval: true
+  keep_top_n: 6
+
+vector_store:
+  provider: "Cloudflare Vectorize"
+  index_name: "evil-ai-library"
+  dimensions: 1024
+  metric: "cosine"
+
+chunking:
+  target_tokens: 450
+  overlap_tokens: 80
+  preserve_page_boundaries: true
+  keep_page_level_records: true
+
+retrieval:
+  vector_candidates: 30
+  keyword_candidates: 30
+  merge: "reciprocal_rank_fusion"
+  rrf_k: 60
+  rerank_candidates: 30
+  final_context_chunks: 6
+  exact_page_requests_bypass_semantic_search: true
+
+answer_generation:
+  temperature: 0.5
+  top_p: 0.8
+  top_k: 20
+  presence_penalty: 0.2
+  repetition_penalty: 1.05
+  max_new_tokens: 1024
+  cite_web_sources: true
+  cite_pdf_page: true
+  admit_insufficient_evidence: true
+
+web_search:
+  provider: "TBD - choose and configure before launch"
+  server_side_only: true
+  include_title_url_publication_date: true
+  never_expose_api_keys_to_browser: true
+
+privacy:
+  store_chat_history_by_default: false
+  collect_unneeded_personal_data: false
+  require_source_permission_before_ingestion: true
