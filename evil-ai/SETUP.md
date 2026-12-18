@@ -1,122 +1,68 @@
-# EVIL AI — Backend setup
+# EVIL AI — Current backend and launch state
 
-Status: a full dark/light chat workspace, Science PDF side panel, and first backend routes are committed. Cloudflare deployment must still be checked for the current commit. **Chat inference is not live until the Cloudflare bindings/secrets below are configured, Science PDF text is ingested, and the trained model endpoint is connected.**
+EVIL AI has a responsive chat workspace with dark/light mode, session-only chat history, Science PDF context selection, source links, and a persistent Live web research control.
 
-## What is now in the repository
+## What the backend now supports
 
-- `functions/api/health.js` — checks backend configuration without exposing secrets.
-- `functions/api/ingest.js` — protected page-text ingestion endpoint. Creates chunks, generates embeddings and upserts them into Vectorize.
-- `functions/api/chat.js` — chat orchestration, PDF retrieval, optional Brave web search and model-server call.
-- `class-9/science/index.html` + `styles.css` — EVIL AI panel beside the Science PDF, plus a link to the full tutor workspace.
-- `evil-ai/index.html`, `evil-ai/app.css`, `evil-ai/app.js` — full chat interface with dark/light mode, session-only recent chats, PDF context selector, web-search toggle, source cards, mobile sidebar and responsive layout.
-- `_routes.json` — routes only `/api/*` through Pages Functions so static pages/assets remain on the static delivery path.
-- `functions/_lib/core.js` — shared embeddings, chunking, retrieval, web-search and generation helpers.
+- `POST /api/chat` — tutor orchestration, optional PDF retrieval, optional live web research, and answer generation.
+- `GET /api/health` — reports whether the AI, PDF retrieval, model and web-search connections are configured. It reports configuration only; it does not replace a real inference test.
+- `POST /api/ingest` — protected endpoint for extracted PDF page text.
+- `functions/_lib/core.js` — multilingual BGE-M3 embeddings, Vectorize retrieval, Cloudflare Web Search API, and model generation.
 
-Cloudflare Pages automatically turns files under `functions/` into server-side routes. `_routes.json` limits Function execution to `/api/*`; the chat UI, stylesheet, scripts and other static pages are served as static assets.
+## Model choice
 
-## Endpoints
+The default hosted tutor is Google Gemma 4 26B A4B on Cloudflare Workers AI:
 
-### GET /api/health
+`@cf/google/gemma-4-26b-a4b-it`
 
-Returns booleans for configured bindings/secrets. It does not reveal key values.
+It is a hosted baseline so general tutoring can work before the user's own EVIL AI fine-tune is trained and deployed. It does **not** mean the custom EVIL AI adapter has already been trained. If all three custom endpoint values are supplied, the server prefers that custom model:
 
-### POST /api/ingest
+- `EVIL_AI_BASE_URL`
+- `EVIL_AI_API_KEY`
+- `EVIL_AI_MODEL`
 
-Requires:
+Without them, generation uses the Cloudflare AI binding named `AI` and the default Gemma 4 model. The optional `EVIL_AI_FALLBACK_MODEL` variable can override the default model ID.
 
-`Authorization: Bearer <INGEST_SECRET>`
+## Live web research vs connecting a personal browser
 
-JSON shape:
+The UI has a **Live web research** toggle. It remembers the user's choice in local browser storage. The backend also attempts web research for clearly current/latest/search requests. Search results are returned as source links so the user can inspect the original pages.
 
-```json
-{
-  "documentId": "studyshelf-science-scan-v1",
-  "title": "Class 9 Science — StudyShelf scan",
-  "subject": "Science",
-  "chapter": "Cell: The Building Block of Life",
-  "sourceUrl": "https://example.org/authorised-source",
-  "pages": [
-    {
-      "pdfPage": 1,
-      "printedPage": 8,
-      "text": "Extracted page text..."
-    }
-  ]
-}
-```
+This is server-side web search; it does not connect to or control the user's personal Chrome session, read private tabs, cookies, passwords, or browsing history.
 
-Send at most 40 pages per request. The ingestion endpoint receives **extracted page text**, not the PDF binary. Scanned/image-only PDF pages still need OCR or visual transcription before ingestion; unreadable text must not be guessed.
+The default provider is Cloudflare Web Search API through `env.AI.websearch()`, using the account's `default` AI Gateway. Cloudflare requires AI Gateway credits or a search-provider API key stored on that gateway. The optional `BRAVE_SEARCH_API_KEY` remains as a compatibility fallback, but is not required when the Cloudflare Web Search API is available.
 
-### POST /api/chat
+## Required Cloudflare account bindings
 
-Example:
+The project is still hosted as Cloudflare Pages. In the Cloudflare dashboard, open the StudyShelf Pages project and configure bindings for both Production and Preview environments as appropriate:
 
-```json
-{
-  "message": "Explain page 2 in easy Hinglish",
-  "documentId": "studyshelf-science-scan-v1",
-  "pdfPage": 2,
-  "useWebSearch": false,
-  "history": []
-}
-```
+1. Add a **Workers AI** binding named `AI`.
+2. Create a Vectorize index named `evil-ai-library` with 1024 dimensions and cosine metric.
+3. Add Vectorize metadata indexes:
+   - `document_id` as string
+   - `pdf_page` as number
+4. Add a Vectorize binding named `VECTORIZE` that points to `evil-ai-library`.
+5. Redeploy after adding bindings.
 
-The chat route uses exact document/page filters when `documentId` and `pdfPage` are supplied. It also detects common page-number phrasing (for example, “explain page 2”). If the question asks for latest/current information or explicitly requests web research, it tries web search and passes retrieved source titles, snippets and URLs to the model. The full chat UI sends the last eight session messages as context; it does not persist chat content after the browser session.
+The `AI` binding enables hosted chat generation and embeddings. Cloudflare Web Search also uses `AI`, but actual searches require AI Gateway credits or a provider key on the default gateway. Search can therefore be available in code but still report a billing/provider configuration warning at runtime.
 
-## Cloudflare setup required
+Cloudflare Pages Functions bindings are attached in the project dashboard and only take effect after redeployment. This repository connection can update source files, but it does not grant access to the user's Cloudflare account settings.
 
-In the StudyShelf Pages project, open **Settings → Functions → Bindings** (or the project's bindings settings) and configure:
+## PDF indexing
 
-1. Workers AI binding named `AI`.
-2. Vectorize index binding named `VECTORIZE`, pointing to an index named `evil-ai-library`.
+The Science PDF selector in the UI is `studyshelf-science-scan-v1`. It will produce grounded PDF-page answers only after its extracted page text is sent to `POST /api/ingest` and Vectorize has indexed the chunks.
 
-Create the Vectorize index with **1024 dimensions** and **cosine** metric, then create metadata indexes:
+The ingestion endpoint accepts extracted text, not raw PDF bytes. Scanned/image-only pages need OCR or human transcription and a quality check before indexing. Do not guess unreadable text. Only index content for which the user has permission to process and use in this way.
 
-```bash
-npx wrangler vectorize create evil-ai-library --dimensions=1024 --metric=cosine
-npx wrangler vectorize create-metadata-index evil-ai-library --property-name=document_id --type=string
-npx wrangler vectorize create-metadata-index evil-ai-library --property-name=pdf_page --type=number
-```
+Ingestion requires the encrypted Cloudflare secret:
 
-Use the same index for the production and preview bindings only if that is intentional. Prefer separate preview data for testing.
+- `INGEST_SECRET` — a long random secret used by the ingestion owner.
 
-Add these as encrypted secrets or variables in Cloudflare Pages **Settings → Variables and Secrets**:
+Request authentication uses `Authorization: Bearer <INGEST_SECRET>`. Never put secrets in browser JavaScript, GitHub, screenshots or chat messages.
 
-- `INGEST_SECRET` — long random secret used only by the ingestion owner.
-- `EVIL_AI_BASE_URL` — base URL of the private OpenAI-compatible model server, normally ending in `/v1`.
-- `EVIL_AI_API_KEY` — private model-server API key.
-- `EVIL_AI_MODEL` — model identifier served by the endpoint.
-- `BRAVE_SEARCH_API_KEY` — optional secret for live web research.
+## Operational safeguards and current limitations
 
-Do not put any of these values in HTML, JavaScript served to the browser, GitHub, screenshots, or chat messages. Never commit real credentials.
-
-The base model and future trained adapter are not hosted by this repository. Once the user trains the EVIL AI adapter, it must be deployed to a compatible inference server. Configure the server's OpenAI-compatible base URL, key and model ID above.
-
-## Current model/service choices
-
-- Embeddings: Cloudflare Workers AI `@cf/baai/bge-m3`, for multilingual English/Hindi/Hinglish retrieval.
-- Vector storage: Cloudflare Vectorize, 1024 dimensions, cosine.
-- Generation: private OpenAI-compatible endpoint reserved for the fine-tuned EVIL AI model.
-- Web search: Brave Search API, optional until a key is configured.
-- Initial candidate reranking: lightweight lexical score over vector candidates. A dedicated cross-encoder reranker is a later measured upgrade; it is not implemented in this first backend commit.
-
-Workers AI embedding pricing is usage-based. Check Cloudflare's current plan and usage before enabling it for public traffic. Brave Search may also require a paid plan/key. Do not promise unlimited free usage.
-
-## Performance and interface notes
-
-- The dedicated tutor page is `/evil-ai/` and is linked from the main StudyShelf navigation.
-- Dark/light theme preference is saved locally; chat messages and recent-chat entries are held in page memory only.
-- The frontend uses plain HTML, CSS and JavaScript, with no remote UI framework or external icon/font package.
-- `_routes.json` includes only `/api/*`, keeping static page and asset requests away from Functions execution.
-- The current API waits for a complete model response; streaming output is a future optimization once the final model server is selected.
-
-## Important limitation
-
-This implementation does not yet include:
-- PDF binary upload/OCR,
-- a configured Vectorize index or Workers AI binding,
-- a configured web-search key,
-- a deployed trained language-model endpoint,
-- rate limiting or user authentication for public chat.
-
-Do not advertise EVIL AI as live until those items are configured and tested. Keep ingestion protected by `INGEST_SECRET`. Add rate limiting and abuse controls before public student use.
+- Recent chats are kept in the current tab session only; they are not yet synced across devices.
+- The model API currently waits for a complete answer; token-by-token streaming is not enabled.
+- Add Cloudflare rate limiting and abuse controls before making the public chat widely available.
+- Verify every live response and citation; model output can still be wrong.
+- A custom trained EVIL AI model will replace the hosted Gemma 4 baseline only after the adapter is trained, evaluated and deployed to a compatible private inference endpoint.
