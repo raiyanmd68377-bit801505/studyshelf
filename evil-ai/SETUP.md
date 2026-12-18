@@ -1,16 +1,18 @@
 # EVIL AI — Backend setup
 
-Status: first backend routes and Science PDF side panel are committed, and Cloudflare reported a successful build for the latest code. **Chat inference is not live until the Cloudflare bindings/secrets below are configured and the trained model endpoint is connected.**
+Status: a full dark/light chat workspace, Science PDF side panel, and first backend routes are committed. Cloudflare deployment must still be checked for the current commit. **Chat inference is not live until the Cloudflare bindings/secrets below are configured, Science PDF text is ingested, and the trained model endpoint is connected.**
 
 ## What is now in the repository
 
 - `functions/api/health.js` — checks backend configuration without exposing secrets.
 - `functions/api/ingest.js` — protected page-text ingestion endpoint. Creates chunks, generates embeddings and upserts them into Vectorize.
 - `functions/api/chat.js` — chat orchestration, PDF retrieval, optional Brave web search and model-server call.
-- `class-9/science/index.html` + `styles.css` — EVIL AI side panel beside the Science PDF, with page selector, optional web-search toggle and session-only chat history.
+- `class-9/science/index.html` + `styles.css` — EVIL AI panel beside the Science PDF, plus a link to the full tutor workspace.
+- `evil-ai/index.html`, `evil-ai/app.css`, `evil-ai/app.js` — full chat interface with dark/light mode, session-only recent chats, PDF context selector, web-search toggle, source cards, mobile sidebar and responsive layout.
+- `_routes.json` — routes only `/api/*` through Pages Functions so static pages/assets remain on the static delivery path.
 - `functions/_lib/core.js` — shared embeddings, chunking, retrieval, web-search and generation helpers.
 
-Cloudflare Pages automatically turns files under `functions/` into server-side routes. The current project is static HTML, so Pages Functions are used without changing the main site's build output.
+Cloudflare Pages automatically turns files under `functions/` into server-side routes. `_routes.json` limits Function execution to `/api/*`; the chat UI, stylesheet, scripts and other static pages are served as static assets.
 
 ## Endpoints
 
@@ -59,7 +61,7 @@ Example:
 }
 ```
 
-The chat route uses exact document/page filters when `documentId` and `pdfPage` are supplied. If the question asks for latest/current information or explicitly requests web research, it tries web search and passes the retrieved source titles, snippets and URLs to the model.
+The chat route uses exact document/page filters when `documentId` and `pdfPage` are supplied. It also detects common page-number phrasing (for example, “explain page 2”). If the question asks for latest/current information or explicitly requests web research, it tries web search and passes retrieved source titles, snippets and URLs to the model. The full chat UI sends the last eight session messages as context; it does not persist chat content after the browser session.
 
 ## Cloudflare setup required
 
@@ -99,6 +101,14 @@ The base model and future trained adapter are not hosted by this repository. Onc
 - Initial candidate reranking: lightweight lexical score over vector candidates. A dedicated cross-encoder reranker is a later measured upgrade; it is not implemented in this first backend commit.
 
 Workers AI embedding pricing is usage-based. Check Cloudflare's current plan and usage before enabling it for public traffic. Brave Search may also require a paid plan/key. Do not promise unlimited free usage.
+
+## Performance and interface notes
+
+- The dedicated tutor page is `/evil-ai/` and is linked from the main StudyShelf navigation.
+- Dark/light theme preference is saved locally; chat messages and recent-chat entries are held in page memory only.
+- The frontend uses plain HTML, CSS and JavaScript, with no remote UI framework or external icon/font package.
+- `_routes.json` includes only `/api/*`, keeping static page and asset requests away from Functions execution.
+- The current API waits for a complete model response; streaming output is a future optimization once the final model server is selected.
 
 ## Important limitation
 
