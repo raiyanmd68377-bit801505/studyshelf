@@ -1,0 +1,8 @@
+name = "studyshelf"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-18"
+
+# Cloudflare Workers AI binding for Pages Functions.
+# Available in Functions as env.AI in Preview and Production.
+[ai]
+binding = "AI"
