@@ -192,8 +192,8 @@
         chapter.number + " · " + chapter.title;
 
       function updateChapterPageControls() {
-        pdfPrev.disabled = currentPdfPage <= chapter.start;
-        pdfNext.disabled = currentPdfPage >= chapter.end;
+        pdfPrev.disabled = !sciencePdf || currentPdfPage <= chapter.start;
+        pdfNext.disabled = !sciencePdf || currentPdfPage >= chapter.end;
         pdfPageLabel.textContent =
           "PDF page " + currentPdfPage + " · " +
           (currentPdfPage - chapter.start + 1) + " of " + (chapter.end - chapter.start + 1);
@@ -272,6 +272,17 @@
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => renderSciencePage(currentPdfPage), 180);
       });
+      if ("ResizeObserver" in window) {
+        let observedWidth = 0;
+        const chapterViewerObserver = new ResizeObserver(entries => {
+          const width = entries[0] && entries[0].contentRect.width;
+          if (sciencePdf && width && Math.abs(width - observedWidth) > 4) {
+            observedWidth = width;
+            renderSciencePage(currentPdfPage);
+          }
+        });
+        chapterViewerObserver.observe(pdfStage);
+      }
       updateChapterPageControls();
       loadSciencePdf();
 
