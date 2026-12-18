@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10131b">
+  <meta name="theme-color" content="#0b1020">
+  <script>try{const savedTheme=localStorage.getItem("studyshelf-evil-ai-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme;else if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches)document.documentElement.dataset.theme="light";}catch{}</script>
   <meta name="description" content="EVIL AI is the StudyShelf personal tutor. Ask questions, explore concepts and get help with your study material.">
   <meta name="robots" content="noindex, nofollow">
   <title>EVIL AI · Your Personal Tutor — StudyShelf</title>
@@ -27,7 +28,7 @@
       <button class="new-chat-button" id="new-chat" type="button">
         <span class="plus-icon">＋</span>
         <span>New chat</span>
-        <kbd>Ctrl K</kbd>
+        <kbd>Ctrl / ⌘ K</kbd>
       </button>
 
       <div class="sidebar-section-label">RECENT CHATS</div>
@@ -81,7 +82,7 @@
             </div>
             <div class="eyebrow">STUDYSHELF INTELLIGENCE</div>
             <h1>What are we <span>learning</span> today?</h1>
-            <p class="welcome-copy">Ask a question, explore a difficult idea, or get help understanding a page from your study material.</p>
+            <p class="welcome-copy">Your study companion for clearer explanations, focused practice, and better questions. Select a study PDF when you want help with a specific page.</p>
             <div class="suggestion-grid">
               <button class="suggestion-card" type="button" data-prompt="Explain diffusion in very simple Hinglish with a daily-life example.">
                 <span class="suggestion-icon icon-purple">◉</span>
@@ -162,7 +163,7 @@
 
           <div class="rail-card rail-privacy">
             <span class="privacy-icon">◇</span>
-            <div><strong>Private by default</strong><p>Chats stay in this browser tab's session. Don't enter passwords or personal details.</p></div>
+            <div><strong>Session-only history</strong><p>Chats stay in this tab for now. Avoid entering passwords or sensitive details.</p></div>
           </div>
         </aside>
       </section>
