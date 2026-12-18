@@ -1,0 +1,141 @@
+import {
+  cleanText,
+  generateAnswer,
+  json,
+  retrieveDocuments,
+  searchWeb
+} from "../_lib/core.js";
+
+function wantsWebSearch(message, explicit) {
+  if (explicit === true) return true;
+  return /\\b(search|web|internet|latest|today|current|recent|news|research online)\\b|\\b(aaj|abhi|latest|recent)\\b/i.test(message);
+}
+
+function validHistory(history) {
+  if (!Array.isArray(history)) return [];
+  return history
+    .slice(-8)
+    .filter((item) =>
+      item &&
+      ["user", "assistant"].includes(item.role) &&
+      typeof item.content === "string"
+    )
+    .map((item) => ({
+      role: item.role,
+      content: cleanText(item.content, 3000)
+    }))
+    .filter((item) => item.content);
+}
+
+export async function onRequestPost({ request, env }) {
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > 20000) {
+    return json({ error: "PAYLOAD_TOO_LARGE" }, 413);
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json({ error: "INVALID_JSON" }, 400);
+  }
+
+  const message = cleanText(body.message, 1200);
+  if (message.length < 2) {
+    return json({ error: "MESSAGE_REQUIRED", message: "Type a question first." }, 400);
+  }
+
+  const documentId = cleanText(body.documentId || "", 80);
+  const pdfPage = body.pdfPage === undefined || body.pdfPage === null || body.pdfPage === ""
+    ? null
+    : Number(body.pdfPage);
+
+  if (pdfPage !== null && (!Number.isInteger(pdfPage) || pdfPage < 1 || pdfPage > 1000)) {
+    return json({ error: "INVALID_PAGE", message: "PDF page must be between 1 and 1000." }, 400);
+  }
+
+  const sources = [];
+  const contextParts = [];
+  const warnings = [];
+
+  if (env.AI && env.VECTORIZE) {
+    try {
+      const retrieved = await retrieveDocuments(env, message, {
+        documentId: documentId || undefined,
+        pdfPage: Number.isInteger(pdfPage) ? pdfPage : undefined
+      });
+
+      if (retrieved.warning) warnings.push(retrieved.warning);
+      for (const match of retrieved.matches) {
+        const meta = match.metadata || {};
+        const pageLabel = meta.pdf_page ? "PDF page " + meta.pdf_page : "PDF source";
+        contextParts.push(
+          "[STUDYSHELF PDF: " + (meta.document_title || "Untitled") + ", " + pageLabel + "]\\n" +
+          cleanText(meta.text, 2200)
+        );
+        sources.push({
+          type: "pdf",
+          title: cleanText(meta.document_title || "StudyShelf PDF", 200),
+          page: Number(meta.pdf_page || 0) || null,
+          printedPage: Number(meta.printed_page || 0) || null,
+          url: cleanText(meta.source_url || "", 1200)
+        });
+      }
+    } catch {
+      warnings.push("PDF retrieval could not be completed for this question.");
+    }
+  } else {
+    warnings.push("PDF retrieval is not configured yet.");
+  }
+
+  let webResults = [];
+  if (wantsWebSearch(message, body.useWebSearch)) {
+    try {
+      const web = await searchWeb(env, message);
+      webResults = web.results;
+      if (web.warning) warnings.push(web.warning);
+
+      webResults.forEach((source, index) => {
+        contextParts.push(
+          "[WEB SOURCE " + (index + 1) + ": " + source.title + "]\\n" +
+          source.description + "\\nURL: " + source.url
+        );
+        sources.push({
+          type: "web",
+          title: source.title,
+          url: source.url,
+          description: source.description,
+          age: source.age
+        });
+      });
+    } catch {
+      warnings.push("Web search did not respond. Try again later.");
+    }
+  }
+
+  const history = validHistory(body.history);
+  const messages = [...history, { role: "user", content: message }];
+  const context = contextParts.length
+    ? contextParts.join("\\n\\n---\\n\\n")
+    : "No PDF or web sources were retrieved for this request. Do not invent source citations.";
+
+  const generated = await generateAnswer(env, messages, context);
+  if (generated.error) {
+    return json({
+      error: generated.error,
+      message: generated.message,
+      sources,
+      warnings
+    }, 503);
+  }
+
+  return json({
+    answer: generated.answer,
+    sources,
+    warnings,
+    mode: {
+      pdf: sources.some((source) => source.type === "pdf"),
+      web: webResults.length > 0
+    }
+  });
+}
