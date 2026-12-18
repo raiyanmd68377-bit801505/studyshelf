@@ -3,6 +3,7 @@
 
   const root = document.documentElement;
   const THEME_KEY = "studyshelf-evil-ai-theme";
+  const WEB_SEARCH_KEY = "studyshelf-evil-ai-websearch";
   const chats = [];
   let activeChatId = null;
   let pending = false;
@@ -319,26 +320,39 @@
       if (!response.ok) throw new Error("Health endpoint unavailable");
       const result = await response.json();
       const config = result.configured || {};
-      const setRow = (key, ready) => {
+      const setRow = (key, ready, label) => {
         $("#status-" + key).classList.toggle("ready", Boolean(ready));
-        $("#status-" + key + "-text").textContent = ready ? "Ready" : "Pending";
+        $("#status-" + key + "-text").textContent = label || (ready ? "Ready" : "Pending");
       };
-      setRow("frontend", true);
-      setRow("retrieval", config.workersAI && config.vectorize);
-      setRow("model", config.modelEndpoint);
-      setRow("web", config.webSearch);
 
-      const allReady = config.workersAI && config.vectorize && config.modelEndpoint;
-      connectionPill.classList.toggle("is-ready", allReady);
-      connectionText.textContent = allReady ? "Tutor connected" : "Setup in progress";
-      $("#status-pulse").style.background = allReady ? "var(--good)" : "var(--warning)";
-      $("#rail-status-title").textContent = allReady ? "Core systems connected" : "Still being connected";
-      $("#rail-status-copy").textContent = allReady
-        ? "The model and PDF retrieval are configured. Web search status is shown below."
-        : "The interface is ready. Model hosting and retrieval bindings still need configuration.";
-      $("#disclaimer").textContent = allReady
-        ? "AI can make mistakes. Check sources for important information."
-        : "EVIL AI is in early setup. Answers are unavailable until the model and retrieval services are connected.";
+      const modelReady = Boolean(config.modelReady || config.modelEndpoint || config.workersAI);
+      const pdfReady = Boolean(config.pdfReady || (config.workersAI && config.vectorize));
+      setRow("frontend", true, "Ready");
+      setRow("retrieval", pdfReady, pdfReady ? "Ready" : "Needs index");
+      setRow("model", modelReady, modelReady ? (config.modelEndpoint ? "Custom model" : "Gemma 4") : "Needs AI binding");
+      setRow("web", config.webSearch, config.webSearchApi ? "Gateway needed" : (config.webSearch ? "Ready" : "Not connected"));
+
+      connectionPill.classList.toggle("is-ready", modelReady);
+      connectionText.textContent = modelReady ? "Tutor model ready" : "Setup in progress";
+      $("#status-pulse").style.background = modelReady ? "var(--good)" : "var(--warning)";
+      $("#rail-status-title").textContent = modelReady ? "Tutor model is available" : "AI model connection needed";
+
+      if (modelReady) {
+        const modelName = config.generationModel || "the configured model";
+        $("#rail-status-copy").textContent =
+          "Chat runs on " + modelName + ". " +
+          (pdfReady ? "PDF retrieval is connected." : "PDF answers need the Vectorize index.") + " " +
+          (config.webSearchApi
+            ? "Live web research needs AI Gateway credits or a search-provider key."
+            : "Live web research still needs its search connection.");
+        $("#disclaimer").textContent =
+          "AI can make mistakes. Check sources. PDF answers are grounded only when the document is indexed.";
+      } else {
+        $("#rail-status-copy").textContent =
+          "The interface is ready, but the Cloudflare Workers AI binding named AI must be connected before chat can answer.";
+        $("#disclaimer").textContent =
+          "EVIL AI is waiting for its AI service connection. No answers are generated until the model is available.";
+      }
     } catch {
       connectionPill.classList.remove("is-ready");
       connectionText.textContent = "Backend not reachable";
@@ -414,6 +428,10 @@
   });
 
   initTheme();
+  try { webSearch.checked = localStorage.getItem(WEB_SEARCH_KEY) === "on"; } catch {}
+  webSearch.addEventListener("change", () => {
+    try { localStorage.setItem(WEB_SEARCH_KEY, webSearch.checked ? "on" : "off"); } catch {}
+  });
 
   const params = new URLSearchParams(window.location.search);
   if (params.get("document") === "science") {
