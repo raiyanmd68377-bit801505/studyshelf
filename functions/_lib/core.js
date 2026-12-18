@@ -278,7 +278,8 @@ export async function generateAnswer(env, messages, context) {
       messages: fullMessages,
       temperature: 0.45,
       top_p: 0.85,
-      max_tokens: 1000
+      max_completion_tokens: 900,
+      store: false
     });
 
     const answer = result?.choices?.[0]?.message?.content
