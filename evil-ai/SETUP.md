@@ -1,12 +1,13 @@
 # EVIL AI — Backend setup
 
-Status: first backend implementation added. **It is not live until the Cloudflare bindings/secrets below are configured and a successful deployment is verified.**
+Status: first backend routes and Science PDF side panel are committed, and Cloudflare reported a successful build for the latest code. **Chat inference is not live until the Cloudflare bindings/secrets below are configured and the trained model endpoint is connected.**
 
 ## What is now in the repository
 
 - `functions/api/health.js` — checks backend configuration without exposing secrets.
 - `functions/api/ingest.js` — protected page-text ingestion endpoint. Creates chunks, generates embeddings and upserts them into Vectorize.
 - `functions/api/chat.js` — chat orchestration, PDF retrieval, optional Brave web search and model-server call.
+- `class-9/science/index.html` + `styles.css` — EVIL AI side panel beside the Science PDF, with page selector, optional web-search toggle and session-only chat history.
 - `functions/_lib/core.js` — shared embeddings, chunking, retrieval, web-search and generation helpers.
 
 Cloudflare Pages automatically turns files under `functions/` into server-side routes. The current project is static HTML, so Pages Functions are used without changing the main site's build output.
@@ -102,7 +103,6 @@ Workers AI embedding pricing is usage-based. Check Cloudflare's current plan and
 ## Important limitation
 
 This implementation does not yet include:
-- a user-facing chat panel,
 - PDF binary upload/OCR,
 - a configured Vectorize index or Workers AI binding,
 - a configured web-search key,
