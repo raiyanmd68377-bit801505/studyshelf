@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="EVIL AI is the StudyShelf personal tutor. Ask questions, explore concepts and get help with your study material.">
+  <meta name="robots" content="noindex, nofollow">
+  <title>EVIL AI · Your Personal Tutor — StudyShelf</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/evil-ai/app.css">
+  <script src="/evil-ai/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <a class="brand" href="/" aria-label="StudyShelf home">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none"><path d="M5.5 10.5c5.3-2.4 11.2-1.7 14.5 1v20c-3.3-2.7-9.2-3.4-14.5-1v-20Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/><path d="M34.5 10.5c-5.3-2.4-11.2-1.7-14.5 1v20c3.3-2.7 9.2-3.4 14.5-1v-20Z" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="brand-word">Study<span>Shelf</span></span>
+        </a>
+        <button class="icon-button mobile-close" id="sidebar-close" type="button" aria-label="Close sidebar">×</button>
+      </div>
+
+      <button class="new-chat-button" id="new-chat" type="button">
+        <span class="plus-icon">＋</span>
+        <span>New chat</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+
+      <div class="sidebar-section-label">RECENT CHATS</div>
+      <div class="chat-list" id="chat-list" aria-label="Recent chats">
+        <div class="chat-list-empty">Your recent chats will appear here.</div>
+      </div>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-note">
+        <span class="note-sparkle">✦</span>
+        <div>
+          <strong>Learn at your pace.</strong>
+          <p>Ask freely. Build understanding one question at a time.</p>
+        </div>
+      </div>
+      <a class="sidebar-back" href="/"><span aria-hidden="true">←</span> Back to StudyShelf</a>
+      <div class="sidebar-footer">EVIL AI · EARLY ACCESS</div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-button mobile-menu" id="sidebar-open" type="button" aria-label="Open sidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="topbar-brand">
+            <span class="topbar-mark">✦</span>
+            <div>
+              <strong>EVIL AI</strong>
+              <span>Your personal tutor</span>
+            </div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <div class="connection-pill" id="connection-pill"><span class="connection-dot"></span><span id="connection-text">Checking systems</span></div>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme">
+            <span class="theme-icon" id="theme-icon" aria-hidden="true">☼</span>
+            <span id="theme-label">Light mode</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="EVIL AI chat workspace">
+        <div class="chat-column">
+          <div class="welcome-screen" id="welcome-screen">
+            <div class="welcome-orb" aria-hidden="true">
+              <span class="orb-core">✦</span>
+              <span class="orb-ring ring-one"></span>
+              <span class="orb-ring ring-two"></span>
+            </div>
+            <div class="eyebrow">STUDYSHELF INTELLIGENCE</div>
+            <h1>What are we <span>learning</span> today?</h1>
+            <p class="welcome-copy">Ask a question, explore a difficult idea, or get help understanding a page from your study material.</p>
+            <div class="suggestion-grid">
+              <button class="suggestion-card" type="button" data-prompt="Explain diffusion in very simple Hinglish with a daily-life example.">
+                <span class="suggestion-icon icon-purple">◉</span>
+                <span><strong>Explain a concept</strong><small>Make a difficult topic feel simple</small></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Explain PDF page 2 step by step in easy language.">
+                <span class="suggestion-icon icon-blue">▤</span>
+                <span><strong>Explain a PDF page</strong><small>Ask about a page or paragraph</small></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Search reliable sources and explain the latest developments in artificial intelligence.">
+                <span class="suggestion-icon icon-orange">⌕</span>
+                <span><strong>Research a topic</strong><small>Explore the web with sources</small></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+              <button class="suggestion-card" type="button" data-prompt="Create a short quiz to test my understanding of diffusion. Ask one question at a time.">
+                <span class="suggestion-icon icon-green">✳</span>
+                <span><strong>Test my understanding</strong><small>Practice with a quick quiz</small></span>
+                <span class="suggestion-arrow">↗</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="conversation" id="conversation" hidden aria-live="polite"></div>
+
+          <div class="composer-area">
+            <div class="context-row">
+              <label class="context-select-wrap" for="source-context">
+                <span class="context-label-icon">▤</span>
+                <select id="source-context" aria-label="Choose study document">
+                  <option value="">No specific PDF</option>
+                  <option value="studyshelf-science-scan-v1">Class 9 · Science PDF</option>
+                </select>
+                <span class="select-chevron">⌄</span>
+              </label>
+              <label class="web-search-toggle" for="web-search">
+                <input id="web-search" type="checkbox">
+                <span class="web-toggle-track"><span></span></span>
+                <span>Search the web</span>
+              </label>
+              <span class="context-hint" id="context-hint">PDF page questions work after the document is indexed.</span>
+            </div>
+            <form class="composer" id="chat-form">
+              <textarea id="prompt-input" rows="1" maxlength="1200" placeholder="Ask EVIL AI anything…" aria-label="Message EVIL AI"></textarea>
+              <div class="composer-bottom">
+                <div class="composer-hints"><span>↵ to send</span><span>·</span><span>Shift + ↵ for new line</span></div>
+                <button class="send-button" id="send-button" type="submit" aria-label="Send message" disabled>
+                  <span id="send-label">Send</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg>
+                </button>
+              </div>
+            </form>
+            <p class="disclaimer" id="disclaimer">EVIL AI is being connected. Verify important information with trusted sources.</p>
+          </div>
+        </div>
+
+        <aside class="right-rail">
+          <div class="rail-card rail-status-card">
+            <div class="rail-card-top"><span class="rail-kicker">SYSTEM STATUS</span><span class="status-pulse" id="status-pulse"></span></div>
+            <div class="rail-status-title" id="rail-status-title">Getting things ready</div>
+            <p id="rail-status-copy">The tutor interface is ready. Its model and retrieval services still need connecting.</p>
+            <div class="status-list">
+              <div><span class="status-item-dot" id="status-frontend"></span><span>Chat interface</span><b id="status-frontend-text">Ready</b></div>
+              <div><span class="status-item-dot" id="status-retrieval"></span><span>PDF retrieval</span><b id="status-retrieval-text">Pending</b></div>
+              <div><span class="status-item-dot" id="status-model"></span><span>AI model</span><b id="status-model-text">Pending</b></div>
+              <div><span class="status-item-dot" id="status-web"></span><span>Web search</span><b id="status-web-text">Pending</b></div>
+            </div>
+            <button class="refresh-status" id="refresh-status" type="button">Refresh status <span>↻</span></button>
+          </div>
+
+          <div class="rail-card">
+            <div class="rail-kicker">HOW TO USE</div>
+            <div class="rail-tip"><span>01</span><div><strong>Ask naturally</strong><p>Write the doubt exactly as you would ask a teacher.</p></div></div>
+            <div class="rail-tip"><span>02</span><div><strong>Add context</strong><p>Select a PDF when asking about its pages.</p></div></div>
+            <div class="rail-tip"><span>03</span><div><strong>Check sources</strong><p>Open references and verify important claims.</p></div></div>
+          </div>
+
+          <div class="rail-card rail-privacy">
+            <span class="privacy-icon">◇</span>
+            <div><strong>Private by default</strong><p>Chats stay in this browser tab's session. Don't enter passwords or personal details.</p></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+  </div>
+  <div class="mobile-scrim" id="mobile-scrim"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
