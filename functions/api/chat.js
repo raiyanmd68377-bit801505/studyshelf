@@ -2,6 +2,7 @@ import {
   cleanText,
   generateAnswer,
   json,
+  lexicalScore,
   retrieveDocuments,
   safeHttpUrl,
   searchWeb
@@ -74,7 +75,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   const contentLength = Number(request.headers.get("content-length") || 0);
-  if (contentLength > 20000) {
+  if (contentLength > 65000) {
     return json({ error: "PAYLOAD_TOO_LARGE" }, 413);
   }
 
@@ -103,8 +104,53 @@ export async function onRequestPost({ request, env }) {
   const sources = [];
   const contextParts = [];
   const warnings = [];
+  const uploadedDocument = body.uploadedDocument && typeof body.uploadedDocument === "object"
+    ? body.uploadedDocument
+    : null;
+  let uploadedPages = [];
+  if (uploadedDocument && Array.isArray(uploadedDocument.pages)) {
+    const title = cleanText(uploadedDocument.title || "Uploaded PDF", 160) || "Uploaded PDF";
+    const validPages = [];
+    let totalChars = 0;
+    for (const page of uploadedDocument.pages.slice(0, 12)) {
+      const pageNumber = Number(page.pdfPage);
+      const text = cleanText(page.text, 4500);
+      if (!Number.isInteger(pageNumber) || pageNumber < 1 || !text) continue;
+      if (totalChars + text.length > 20000) break;
+      totalChars += text.length;
+      validPages.push({ pdfPage: pageNumber, text });
+    }
 
-  if (env.AI && env.VECTORIZE) {
+    if (Number.isInteger(pdfPage)) {
+      const exact = validPages.find((page) => page.pdfPage === pdfPage);
+      if (exact) uploadedPages = [exact];
+      else warnings.push("That page was not available in the uploaded PDF text. Check the page number or upload the document again.");
+    } else if (validPages.length) {
+      const ranked = validPages
+        .map((page) => ({ ...page, relevance: lexicalScore(message, page.text) }))
+        .sort((a, b) => b.relevance - a.relevance || a.pdfPage - b.pdfPage);
+      uploadedPages = ranked.some((page) => page.relevance > 0)
+        ? ranked.filter((page) => page.relevance > 0).slice(0, 4)
+        : ranked.slice(0, 3);
+    }
+
+    for (const page of uploadedPages) {
+      const sourceNumber = sources.length + 1;
+      contextParts.push(
+        "[SOURCE " + sourceNumber + " | UPLOADED PDF: " + title + ", PDF page " + page.pdfPage + "]\n" +
+        page.text
+      );
+      sources.push({
+        type: "pdf_upload",
+        title,
+        page: page.pdfPage,
+        url: ""
+      });
+    }
+    if (!validPages.length) warnings.push("No selectable text was extracted from this PDF. Scanned pages need OCR.");
+  }
+
+  if (env.AI && env.VECTORIZE && !uploadedPages.length) {
     try {
       const retrieved = await retrieveDocuments(env, message, {
         documentId: documentId || undefined,
@@ -132,7 +178,7 @@ export async function onRequestPost({ request, env }) {
     } catch {
       warnings.push("PDF retrieval could not be completed for this question.");
     }
-  } else {
+  } else if (!uploadedPages.length) {
     warnings.push("PDF retrieval is not configured yet.");
   }
 
