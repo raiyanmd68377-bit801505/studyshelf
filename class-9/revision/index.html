@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1020">
-<meta name="description" content="Take timed, chapter-wise Class 9 Science tests on StudyShelf. Get instant marks, correct answers and explanations.">
-<meta property="og:title" content="Class 9 Science Chapter Tests — StudyShelf">
-<meta property="og:description" content="Nine chapter-wise tests, timed exam mode and detailed answer review.">
-<title>Class 9 Science Chapter Tests — StudyShelf</title>
+<meta name="description" content="Take timed Class 9 Science chapter tests and Mathematics DPP assessments on StudyShelf. Get marks, corrections and explanations.">
+<meta property="og:title" content="Class 9 Revision Tests — StudyShelf">
+<meta property="og:description" content="Science chapter tests and numbered Mathematics DPP tests, with timed exam mode and detailed answer review.">
+<title>Class 9 Revision Tests — StudyShelf</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/styles.css">
 <link rel="canonical" href="https://studyshelf-8el.pages.dev/class-9/revision/">
@@ -162,7 +162,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
 <header class="revision-header">
   <a class="revision-brand" href="/index.html"><span class="mark">✦</span><span>StudyShelf</span></a>
   <nav class="revision-nav" aria-label="Revision navigation">
-    <a href="/class-9/science/">Science chapters</a>
+    <a href="/class-9/mathematics/">Mathematics</a>
     <a href="/class-9/practice/">Practice DPPs</a>
     <a href="/index.html#resources">Home</a>
   </nav>
@@ -172,19 +172,19 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
   <section id="hubView">
     <div class="hero">
       <div>
-        <div class="eyebrow">CLASS 09 · SCIENCE · REVISION TESTS</div>
+        <div class="eyebrow">CLASS 09 · SCIENCE &amp; MATHEMATICS · REVISION TESTS</div>
         <h1>Know it. Apply it.<br><span>Prove it.</span></h1>
-        <p>Nine chapter-wise tests built around the Science chapters available on StudyShelf. Attempt each paper under timed exam conditions, then review every mistake with the correct answer and explanation.</p>
+        <p>Nine Science chapter tests plus numbered Mathematics DPP assessments. Maths papers keep their original labels — DPP-1, DPP-2 and so on — rather than being grouped by chapter.</p>
       </div>
-      <div class="hero-art" aria-hidden="true"><div class="hero-ring"></div><div class="hero-tile"><small>STUDYSHELF / TEST</small><strong>15</strong><span>QUESTIONS<br>PER CHAPTER</span></div></div>
+      <div class="hero-art" aria-hidden="true"><div class="hero-ring"></div><div class="hero-tile"><small>STUDYSHELF / TEST</small><strong>15</strong><span>QUESTIONS<br>PER TEST</span></div></div>
     </div>
     <div class="stats">
-      <div class="stat"><strong>09</strong><span>CHAPTER TESTS</span></div>
-      <div class="stat"><strong>135</strong><span>ORIGINAL MCQS</span></div>
+      <div class="stat"><strong>10</strong><span>AVAILABLE TESTS</span></div>
+      <div class="stat"><strong>150</strong><span>ORIGINAL MCQS</span></div>
       <div class="stat"><strong>20 MIN</strong><span>PER TEST</span></div>
     </div>
     <div class="section-head">
-      <div><div class="eyebrow">CHOOSE YOUR CHAPTER</div><h2>Science chapter tests</h2></div>
+      <div><div class="eyebrow">CHOOSE A TEST</div><h2>Science &amp; Maths tests</h2></div>
       <p>15 questions · 15 marks · 20 minutes</p>
     </div>
     <div class="rules">
@@ -194,7 +194,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     </div>
     <div class="notice" id="hubNotice" role="status"></div>
     <div class="chapter-grid" id="chapterGrid"></div>
-    <p class="note-line">Questions are written independently from the topics in the nine available StudyShelf Science chapter PDFs. The test runs in your browser; scores are stored locally on this device, not uploaded to a student account.</p>
+    <p class="note-line">Questions are written independently from the supplied Science and Mathematics topics. Maths assessments use the DPP numbering supplied with each sheet, not chapter labels. Tests run in your browser; scores stay on this device.</p>
   </section>
 
   <section id="examView" aria-label="Active chapter test">
@@ -291,7 +291,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
       const score = best[test.id];
       const bestLabel = score && Number.isFinite(score.best) ? '<span class="best-score">Best: <b>'+score.best+'/15</b> · '+(score.attempts || 1)+' attempt'+((score.attempts||1)===1?'':'s')+'</span>' : '<span class="best-score">Not attempted yet</span>';
       return '<article class="test-card">'+
-        '<div class="card-top"><span class="chapter-no">CHAPTER '+String(index+1).padStart(2,"0")+'</span><span class="card-tag">15 MARKS</span></div>'+
+        '<div class="card-top"><span class="chapter-no">'+(test.badge ? escapeHtml(test.badge) : "CHAPTER "+String(index+1).padStart(2,"0"))+'</span><span class="card-tag">'+(test.kind==="maths-dpp" ? "MATHS · 15 MARKS" : "15 MARKS")+'</span></div>'+
         '<h3>'+escapeHtml(test.title)+'</h3>'+
         '<p>'+escapeHtml(test.subtitle)+'</p>'+
         '<div class="card-meta"><span><i></i>15 questions</span><span><i></i>20 minutes</span><span><i></i>MCQ test</span></div>'+
@@ -376,7 +376,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     };
     lastViolationAt = 0;
     pendingToast = "";
-    $("examOverline").textContent = "CLASS 09 · SCIENCE · 15 MARKS";
+    $("examOverline").textContent = test.kind==="maths-dpp" ? "CLASS 09 · MATHEMATICS · DPP-1" : "CLASS 09 · SCIENCE · 15 MARKS";
     $("examTitle").textContent = test.title;
     clearToast();
     showView("exam");
