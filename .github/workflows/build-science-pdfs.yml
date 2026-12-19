@@ -1,0 +1,92 @@
+name: Build standalone Science chapter PDFs
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-science-pdfs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  split-science-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out StudyShelf
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PDF splitter
+        run: python -m pip install --disable-pip-version-check pypdf==5.9.0
+
+      - name: Download source scan and split all nine chapters
+        env:
+          SOURCE_PDF_URL: "https://www.dropbox.com/scl/fi/82w63pytnrie36d0p9oui/StudyShelf_Science_Scan_Clean.pdf?rlkey=exisneys0gy0mutf5nc3reetx&dl=1"
+        run: |
+          python - <<'PY'
+          import os
+          from io import BytesIO
+          from pathlib import Path
+          from urllib.request import Request, urlopen
+          from pypdf import PdfReader, PdfWriter
+
+          url = os.environ["SOURCE_PDF_URL"]
+          request = Request(url, headers={"User-Agent": "StudyShelf-PDF-Builder/1.0"})
+          with urlopen(request, timeout=120) as response:
+              payload = response.read()
+
+          if not payload.startswith(b"%PDF-"):
+              raise RuntimeError("Dropbox did not return a PDF file.")
+          reader = PdfReader(BytesIO(payload), strict=False)
+          if len(reader.pages) != 44:
+              raise RuntimeError(f"Expected 44 source pages, received {len(reader.pages)}.")
+
+          chapters = [
+              ("cell", "Cell: The Building Block of Life", 1, 6),
+              ("tissues", "Tissues", 7, 11),
+              ("motion", "Describing Motion Around Us", 12, 17),
+              ("mixtures", "Exploring Mixtures and Their Separation", 18, 21),
+              ("forces", "How Forces Affect Motion", 22, 25),
+              ("work-energy", "Work, Energy and Simple Machines", 26, 29),
+              ("atom", "Journey Inside the Atom", 30, 33),
+              ("reproduction", "Reproduction: How Life Continues", 34, 40),
+              ("atomic-foundations", "Atomic Foundations of Matter", 41, 44),
+          ]
+
+          output = Path("assets/pdfs/science")
+          output.mkdir(parents=True, exist_ok=True)
+          for slug, title, first, last in chapters:
+              writer = PdfWriter()
+              for page_index in range(first - 1, last):
+                  writer.add_page(reader.pages[page_index])
+              writer.add_metadata({
+                  "/Title": title,
+                  "/Subject": "Standalone Class 9 Science chapter from the supplied StudyShelf scan",
+              })
+              destination = output / f"{slug}.pdf"
+              with destination.open("wb") as file:
+                  writer.write(file)
+              check = PdfReader(str(destination), strict=False)
+              expected = last - first + 1
+              if len(check.pages) != expected:
+                  raise RuntimeError(f"{slug}: expected {expected} pages, got {len(check.pages)}")
+              print(f"{slug}.pdf: {expected} pages (source pages {first}-{last})")
+          PY
+
+      - name: Commit chapter PDFs to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/pdfs/science/*.pdf
+          if git diff --cached --quiet; then
+            echo "Chapter PDFs already match the source scan."
+          else
+            git commit -m "Add standalone Science chapter PDFs"
+            git push
+          fi
