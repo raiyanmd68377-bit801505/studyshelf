@@ -31,11 +31,11 @@ async function liveClassInfo(db, env) {
       const start = Number(row.starts_at || 0);
       const end = row.ends_at == null ? null : Number(row.ends_at);
       let status = row.status === "completed" ? "completed"
-        : row.status === "backlog" ? "backlog"
+        : row.status === "backlog" ? (safeHttpUrl(row.replay_url || "") ? "completed" : "backlog")
         : row.status === "live" ? "live" : "scheduled";
-      if (safeHttpUrl(row.replay_url || "")) status = "completed";
-      else if (row.status !== "completed" && end && end <= now) status = "backlog";
-      else if (status === "scheduled" && start <= now) status = "live";
+      if (row.status !== "completed" && end && end <= now) {
+        status = safeHttpUrl(row.replay_url || "") ? "completed" : "backlog";
+      } else if (status === "scheduled" && start <= now) status = "live";
       return { ...row, starts_at: start, status };
     });
     const selected = entries.find((item) => item.status === "live")
