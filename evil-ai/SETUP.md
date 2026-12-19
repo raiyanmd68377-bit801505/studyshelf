@@ -6,8 +6,8 @@ EVIL AI is the general-purpose StudyShelf tutor. It includes a responsive worksp
 
 - **Voice input:** microphone button uses the browser Speech Recognition API. Choose Hindi/Hinglish or English before speaking. Browser support and microphone permission are required.
 - **Speak answer:** uses built-in browser speech synthesis. Voice availability and pronunciation depend on the device and browser.
-- **Pin entire chat:** the top bar or chat-list pin button pins the whole conversation, not an individual message. Up to 10 pinned chats are stored locally in that browser (up to 40 recent messages per pinned chat). Unpinned chats remain in the current session. Pinned chats do not sync across devices.
-- **Search chats:** searches conversation titles and message text among pinned chats and recent chats still in the current session.
+- **Pin entire chat:** the top bar or chat-list pin button pins the whole conversation, not an individual message. Pinned state and conversations are saved to the signed-in user's account in D1 and are available again when that account signs in on another device.
+- **Search chats:** searches conversation titles and message text from the signed-in user's saved chats.
 - **Like / Dislike:** local feedback markers only; they are not uploaded to a server and do not train the model.
 - **Regenerate / follow-ups:** regenerate the last answer, explain it more simply, give an example, or make it step by step.
 - **Study tools:** Quiz me, Flashcards, and Summary send a guided prompt using the current conversation context.
@@ -75,6 +75,10 @@ Then configure the Vectorize binding named `VECTORIZE` to point to `evil-ai-libr
 The protected ingestion endpoint accepts extracted page text, not PDF binary. Scanned/image-only pages need OCR or careful human transcription and review before ingestion. Only ingest material that the owner has permission to process and use.
 
 Ingestion requires the encrypted secret `INGEST_SECRET`; send it as `Authorization: Bearer <INGEST_SECRET>`. Never put secrets in browser code, GitHub, screenshots or chat messages.
+
+## Live Class Manager (owner only)
+
+The class schedule is stored in the D1 database and is shown to students after their referral unlock. Class create, update and delete actions require a valid EVIL AI session whose email matches the encrypted Production secret `LIVE_CLASS_ADMIN_EMAIL`. Set this secret in the StudyShelf Pages project's Variables and Secrets settings, choose Secret/encrypt, and set its value to the owner's Google sign-in email. Do not put the email in GitHub code or a public build variable. After saving the secret, trigger a new Production deployment. The public status endpoint `GET /api/live-classes` should return `canManage: true` for the owner session and `canManage: false` for ordinary students. Never expose the manager controls to ordinary accounts; API authorization remains mandatory even when the button is hidden.
 
 ## Safety, usage and privacy
 
