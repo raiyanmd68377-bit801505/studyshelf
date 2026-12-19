@@ -1,8 +1,9 @@
 import { accountsReady, getSessionUser, sameOrigin } from "../_lib/auth.js";
 import {
   cleanText,
-  generateAnswer,
+  generateAgentTeam,
   json,
+  stableId,
   lexicalScore,
   retrieveDocuments,
   safeHttpUrl,
@@ -276,8 +277,9 @@ export async function onRequestPost({ request, env }) {
 
   let generated;
   try {
-    generated = await generateAnswer(env, messages, context, {
-      isProjectOwner: String(account.email || "").trim().toLowerCase() === "raiyanmd68377@gmail.com"
+    generated = await generateAgentTeam(env, messages, context, {
+      isProjectOwner: String(account.email || "").trim().toLowerCase() === "raiyanmd68377@gmail.com",
+      teamId: await stableId("studyshelf-agent-team-v1:" + account.id)
     });
   } catch {
     return json({
@@ -330,6 +332,7 @@ export async function onRequestPost({ request, env }) {
     answer: generated.answer,
     sources,
     warnings,
+    team: generated.team || null,
     mode: {
       pdf: sources.some((source) => source.type === "pdf" || source.type === "pdf_upload"),
       web: webResults.length > 0
