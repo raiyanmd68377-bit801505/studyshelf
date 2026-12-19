@@ -1,11 +1,20 @@
 import { accountsReady, getSessionUser, sameOrigin, expiredSessionCookie } from "../../_lib/auth.js";
-import { json } from "../../_lib/core.js";
+import { json, stableId } from "../../_lib/core.js";
 
 export async function onRequestDelete({ request, env }) {
   if (!accountsReady(env)) return json({ error: "AUTH_SETUP_REQUIRED" }, 503);
   if (!sameOrigin(request)) return json({ error: "INVALID_ORIGIN" }, 403);
   const user = await getSessionUser(request, env);
   if (!user) return json({ error: "AUTH_REQUIRED" }, 401);
+
+  // Remove privacy-minimized agent metrics before deleting the account.
+  // Older accounts may not have created the optional metrics table yet.
+  try {
+    const teamId = await stableId("studyshelf-agent-team-v1:" + user.id);
+    await env.EVIL_DB.prepare("DELETE FROM agent_team_metrics WHERE team_id = ?").bind(teamId).run();
+  } catch {
+    // No team metrics exist for this account yet.
+  }
 
   // Explicit deletes keep account cleanup reliable even if a database is imported
   // without its foreign-key enforcement settings.
