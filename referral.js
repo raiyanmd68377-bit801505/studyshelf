@@ -7,25 +7,31 @@
   const VISITOR_KEY = "studyshelf.referral.visitor.v1";
   const CODE_KEY = "studyshelf.referral.code.v1";
   const GOAL = 10;
-
-  function stored(key, create) {
-    try {
-      let value = localStorage.getItem(key);
-      if (!value) {
-        value = create();
-        localStorage.setItem(key, value);
-      }
-      return value;
-    } catch (_) {
-      throw new Error("Browser storage is unavailable. Enable site storage to use invite progress.");
-    }
-  }
+  let visitorId = "";
+  let myCode = "";
+  let latestData = null;
+  let refreshing = false;
 
   function randomToken() {
-    if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
     const bytes = new Uint8Array(18);
-    crypto.getRandomValues(bytes);
+    window.crypto.getRandomValues(bytes);
     return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  function getStoredIdentity() {
+    try {
+      visitorId = localStorage.getItem(VISITOR_KEY) || "";
+      if (!/^[a-f0-9-]{36}$/i.test(visitorId)) {
+        visitorId = randomToken();
+        localStorage.setItem(VISITOR_KEY, visitorId);
+      }
+      myCode = (localStorage.getItem(CODE_KEY) || "").toUpperCase();
+    } catch (_) {
+      throw new Error("This browser is blocking site storage. Allow storage for StudyShelf and reload.");
+    }
   }
 
   async function request(payload) {
@@ -33,21 +39,36 @@
       method: "POST",
       credentials: "same-origin",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      cache: "no-store"
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || "Invite progress could not be loaded.");
+    if (!response.ok) {
+      const messages = {
+        STORAGE_NOT_READY: "Invite storage is not connected on this site yet. Please try again later.",
+        INVALID_ORIGIN: "The invite request came from an unrecognised page. Reload StudyShelf.",
+        INVITE_NOT_FOUND: "This invite link is old or invalid. Ask your friend to copy a fresh invite link."
+      };
+      throw new Error(messages[data.error] || data.message || "Invite progress could not be loaded. Please try again.");
+    }
     return data;
   }
 
-  function inviteUrl(code) {
+  function inviteUrl() {
     const url = new URL("/", window.location.origin);
-    url.searchParams.set("ref", code);
+    url.searchParams.set("ref", myCode);
     url.hash = "live-access";
     return url.toString();
   }
 
+  function setFeedback(message, isError = false) {
+    const node = $("referral-feedback");
+    node.textContent = message;
+    node.classList.toggle("is-error", isError);
+  }
+
   function paint(data) {
+    latestData = data;
     const count = Math.max(0, Math.min(GOAL, Number(data.count) || 0));
     const unlocked = Boolean(data.unlocked);
     $("referral-count").innerHTML = count + ' <small>/ 10</small>';
@@ -59,13 +80,15 @@
     $("live-class-unlocked").hidden = !unlocked;
 
     if (!unlocked) {
-      $("referral-feedback").textContent = count === 0
-        ? "Your invite link is ready. Share it to begin."
-        : (GOAL - count) + " more unique invite open" + (GOAL - count === 1 ? "" : "s") + " to unlock.";
+      if (!latestData.visitStatus) {
+        setFeedback(count === 0
+          ? "Your personal invite link is ready. Share that link—not the plain homepage URL."
+          : (GOAL - count) + " more unique invite open" + (GOAL - count === 1 ? "" : "s") + " to unlock.");
+      }
       return;
     }
 
-    $("referral-feedback").textContent = "Live Class access unlocked on this browser.";
+    if (!latestData.visitStatus) setFeedback("Live Class access unlocked on this browser.");
     const live = data.liveClass || {};
     const isLive = live.status === "live" && /^https:\/\//i.test(live.watchUrl || "");
     $("live-class-state").textContent = isLive ? "LIVE NOW" : "COMING SOON";
@@ -80,21 +103,50 @@
     else watch.removeAttribute("href");
   }
 
+  async function refreshCount(showMessage = false) {
+    if (refreshing || !visitorId || document.visibilityState !== "visible") return;
+    refreshing = true;
+    try {
+      const latest = await request({ action: "summary", visitorId });
+      latest.visitStatus = null;
+      paint(latest);
+      if (showMessage) setFeedback("Progress refreshed just now.");
+    } catch (error) {
+      if (showMessage) setFeedback(error.message, true);
+    } finally {
+      refreshing = false;
+    }
+  }
+
   async function boot() {
     try {
-      const visitorId = stored(VISITOR_KEY, randomToken);
-      let proposedCode = stored(CODE_KEY, () => randomToken().replace(/-/g, "").slice(0, 12).toUpperCase());
+      getStoredIdentity();
+      const proposedCode = /^[A-Z0-9]{12}$/.test(myCode)
+        ? myCode
+        : randomToken().replace(/-/g, "").slice(0, 12).toUpperCase();
+
       let data = await request({ action: "profile", visitorId, proposedCode });
-      if (data.code && data.code !== proposedCode) {
-        proposedCode = data.code;
-        localStorage.setItem(CODE_KEY, proposedCode);
-      }
+      myCode = data.code || proposedCode;
+      localStorage.setItem(CODE_KEY, myCode);
+      $("referral-url").value = inviteUrl();
 
       const params = new URLSearchParams(window.location.search);
       const incomingCode = (params.get("ref") || "").trim().toUpperCase();
       if (incomingCode && /^[A-Z0-9]{12}$/.test(incomingCode)) {
-        if (incomingCode !== proposedCode) {
+        if (incomingCode !== myCode) {
           data = await request({ action: "visit", visitorId, referralCode: incomingCode });
+          const status = data.visitStatus;
+          if (status === "counted") {
+            setFeedback("Invite recorded successfully. Thanks for checking out StudyShelf!");
+          } else if (status === "already_counted") {
+            setFeedback("This browser has already been counted for this invite.");
+          } else if (status === "counted_elsewhere") {
+            setFeedback("This browser has already helped with another invite, so it cannot be counted twice.");
+          } else if (status === "self_visit") {
+            setFeedback("Your own invite link does not count toward your progress.");
+          }
+        } else {
+          setFeedback("Opening your own invite link does not count toward your progress.");
         }
         params.delete("ref");
         const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
@@ -102,43 +154,53 @@
       }
 
       $("share-invite").addEventListener("click", async () => {
-        const url = inviteUrl(data.code || proposedCode);
+        const url = inviteUrl();
         try {
           if (navigator.share) {
-            await navigator.share({ title: "StudyShelf Live Classes", text: "Explore StudyShelf and unlock the Live Class space with me.", url });
-            $("referral-feedback").textContent = "Invite sheet opened. Your progress increases when a new browser opens the link.";
+            await navigator.share({
+              title: "StudyShelf Live Classes",
+              text: "Explore StudyShelf. Open my personal invite link to help unlock the Live Class space.",
+              url
+            });
+            setFeedback("Share completed. Your progress increases after a new browser opens your personal link.");
           } else {
             await navigator.clipboard.writeText(url);
-            $("referral-feedback").textContent = "Invite link copied. Send it to your friends.";
+            setFeedback("Personal invite link copied. Send this link to your friends.");
           }
         } catch (error) {
           if (error && error.name === "AbortError") return;
-          $("referral-feedback").textContent = "Could not share automatically. Use Copy invite link instead.";
-        }
-      });
-      $("copy-invite").addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(inviteUrl(data.code || proposedCode));
-          $("referral-feedback").textContent = "Invite link copied. Send it to your friends.";
-        } catch (_) {
-          $("referral-feedback").textContent = "Copy is unavailable in this browser. Use Share with friends.";
+          setFeedback("Could not open sharing. Use Copy personal link instead.", true);
         }
       });
 
-      paint(data);
-      window.setInterval(async () => {
-        if (document.visibilityState !== "visible") return;
+      $("copy-invite").addEventListener("click", async () => {
+        const url = inviteUrl();
         try {
-          const latest = await request({ action: "summary", visitorId });
-          data = latest;
-          paint(latest);
-        } catch (_) {}
-      }, 60000);
+          await navigator.clipboard.writeText(url);
+          setFeedback("Personal invite link copied. Send this link—not the plain homepage URL.");
+        } catch (_) {
+          $("referral-url").focus();
+          $("referral-url").select();
+          setFeedback("Your personal link is selected. Copy it using Ctrl+C or your phone's Copy option.");
+        }
+      });
+
+      $("refresh-invite").addEventListener("click", () => refreshCount(true));
+      paint(data);
+      if (data.visitStatus === "counted") setFeedback("Invite recorded successfully. Thanks for checking out StudyShelf!");
+
+      window.setInterval(() => refreshCount(false), 5000);
+      window.addEventListener("focus", () => refreshCount(false));
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") refreshCount(false);
+      });
     } catch (error) {
       $("referral-count").innerHTML = '— <small>/ 10</small>';
-      $("referral-feedback").textContent = error.message || "Invite progress is temporarily unavailable.";
+      $("referral-url").value = "";
+      setFeedback(error.message || "Invite progress is temporarily unavailable.", true);
       $("share-invite").disabled = true;
       $("copy-invite").disabled = true;
+      $("refresh-invite").disabled = true;
     }
   }
 

@@ -1341,3 +1341,14 @@ body.science-reader-active main.maths-page {
 .live-watch-button{margin-top:18px;text-decoration:none;width:max-content}
 .live-watch-button[hidden],[hidden]{display:none!important}
 @media(max-width:720px){.live-access-section{padding:55px 16px}.live-access-grid{grid-template-columns:1fr}.live-invite-card,.live-class-card{padding:19px}.live-class-card{min-height:260px}.live-access-heading h2{font-size:35px}}
+
+
+/* Clear personal invite link and live progress refresh controls */
+.live-invite-link-label{display:block;margin:18px 0 7px;color:#b7c2d8;font:800 8px "DM Mono",monospace;letter-spacing:.1em}
+.live-invite-url{display:block;width:100%;min-width:0;height:41px;padding:0 11px;border:1px solid #ffffff2b;border-radius:9px;background:#0d172b;color:#e1e8f7;font:10px "DM Mono",monospace;outline:none}
+.live-invite-url:focus{border-color:#aaa5ff;box-shadow:0 0 0 3px #8b86fa2a}
+.live-refresh-button{min-height:43px;padding:0 13px;border:1px solid #ffffff31;border-radius:11px;background:#ffffff0d;color:#dbe4f5;font:800 9px "Manrope",sans-serif;cursor:pointer}
+.live-refresh-button:hover{border-color:#aaa5ff;background:#ffffff16}
+.live-invite-feedback.is-error{color:#ffc0c4}
+.live-invite-actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:480px){.live-invite-actions>*{flex:1 1 100%}.live-invite-url{font-size:9px}}

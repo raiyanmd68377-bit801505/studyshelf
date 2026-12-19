@@ -109,12 +109,15 @@
             <div class="live-progress-track" role="progressbar" aria-label="Live Class invite progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="referral-progress">
               <span id="referral-progress-fill"></span>
             </div>
+            <label class="live-invite-link-label" for="referral-url">YOUR PERSONAL INVITE LINK</label>
+            <input class="live-invite-url" id="referral-url" type="text" readonly aria-label="Your personal StudyShelf invite link" value="Creating your invite link…" spellcheck="false">
             <div class="live-invite-actions">
               <button class="live-share-button" id="share-invite" type="button">Share with friends <span aria-hidden="true">↗</span></button>
-              <button class="live-copy-button" id="copy-invite" type="button">Copy invite link</button>
+              <button class="live-copy-button" id="copy-invite" type="button">Copy personal link</button>
+              <button class="live-refresh-button" id="refresh-invite" type="button">↻ Refresh count</button>
             </div>
             <p class="live-invite-feedback" id="referral-feedback" role="status" aria-live="polite">Preparing your personal invite link…</p>
-            <p class="live-small-print">Sharing alone does not count. Each browser profile can count once. This counts browser opens, not verified identities. No contacts or address book are accessed.</p>
+            <p class="live-small-print">Important: send the personal invite link above, not the plain homepage link. A visit is counted once per browser profile when the link opens. Sharing alone does not count. No contacts or address book are accessed.</p>
           </article>
           <article class="live-class-card" id="live-class-card" aria-live="polite">
             <div class="live-card-topline"><span>STUDYSHELF LIVE CLASS</span><span class="live-status-pill" id="live-access-status">LOCKED</span></div>

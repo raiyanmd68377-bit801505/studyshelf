@@ -49,12 +49,12 @@ async function ownCode(db, visitorHash, proposedCode) {
   return created?.code || "";
 }
 
-async function summary(db, code, liveClass) {
+async function summary(db, code, liveClass, visitStatus = null) {
   const row = await db.prepare(
     "SELECT COUNT(*) AS total FROM referral_visits WHERE referral_code = ?"
   ).bind(code).first();
   const count = Number(row?.total || 0);
-  return { code, count, goal: GOAL, unlocked: count >= GOAL, liveClass };
+  return { code, count, goal: GOAL, unlocked: count >= GOAL, liveClass, visitStatus };
 }
 
 export async function onRequestPost({ request, env }) {
@@ -80,27 +80,49 @@ export async function onRequestPost({ request, env }) {
   try {
     await ensureTables(env.EVIL_DB);
     const visitorHash = await stableId("studyshelf-referral-v1:" + visitorId);
-    let code = await ownCode(env.EVIL_DB, visitorHash, CODE_RE.test(proposedCode) ? proposedCode : crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase());
+    const code = await ownCode(
+      env.EVIL_DB,
+      visitorHash,
+      CODE_RE.test(proposedCode)
+        ? proposedCode
+        : crypto.randomUUID().replace(/-/g, "").slice(0, 12).toUpperCase()
+    );
     if (!code) return json({ error: "CODE_CREATE_FAILED", message: "Could not create your invite link. Please refresh." }, 500);
 
+    let visitStatus = null;
     if (action === "visit") {
       const referralCode = cleanText(input?.referralCode, 20).toUpperCase();
-      if (!CODE_RE.test(referralCode)) return json({ error: "INVALID_CODE" }, 400);
+      if (!CODE_RE.test(referralCode)) return json({ error: "INVALID_CODE", message: "This invite link is not valid." }, 400);
       const owner = await env.EVIL_DB.prepare(
         "SELECT creator_hash FROM referral_codes WHERE code = ?"
       ).bind(referralCode).first();
       if (!owner) return json({ error: "INVITE_NOT_FOUND", message: "This invite link is not valid." }, 404);
-      if (owner.creator_hash !== visitorHash) {
-        await env.EVIL_DB.prepare(
-          "INSERT OR IGNORE INTO referral_visits (visitor_hash, referral_code, created_at) VALUES (?, ?, unixepoch())"
-        ).bind(visitorHash, referralCode).run();
+
+      if (owner.creator_hash === visitorHash) {
+        visitStatus = "self_visit";
+      } else {
+        const existing = await env.EVIL_DB.prepare(
+          "SELECT referral_code FROM referral_visits WHERE visitor_hash = ?"
+        ).bind(visitorHash).first();
+        if (existing) {
+          visitStatus = existing.referral_code === referralCode
+            ? "already_counted"
+            : "counted_elsewhere";
+        } else {
+          const inserted = await env.EVIL_DB.prepare(
+            "INSERT OR IGNORE INTO referral_visits (visitor_hash, referral_code, created_at) VALUES (?, ?, unixepoch())"
+          ).bind(visitorHash, referralCode).run();
+          visitStatus = Number(inserted?.meta?.changes || 0) > 0
+            ? "counted"
+            : "already_counted";
+        }
       }
     } else if (action !== "profile" && action !== "summary") {
-      return json({ error: "UNKNOWN_ACTION" }, 400);
+      return json({ error: "UNKNOWN_ACTION", message: "Unknown invite request." }, 400);
     }
 
-    return json(await summary(env.EVIL_DB, code, liveClassInfo(env)));
+    return json(await summary(env.EVIL_DB, code, liveClassInfo(env), visitStatus));
   } catch {
-    return json({ error: "REFERRAL_SERVICE_ERROR", message: "Invite progress is temporarily unavailable. Please try again later." }, 503);
+    return json({ error: "REFERRAL_SERVICE_ERROR", message: "Invite service could not save this visit. Please try again shortly." }, 503);
   }
 }
