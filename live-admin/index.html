@@ -152,7 +152,7 @@
         if (item.replayUrl) addText(main,"div","Replay saved: " + item.replayUrl,"class-meta");
         const actions = document.createElement("div"); actions.className = "row-actions";
         actionButton(actions,"Edit","edit");
-        if (item.status !== "live" && item.status !== "completed") actionButton(actions,"Set Live","live","primary");
+        if (item.status === "scheduled") actionButton(actions,"Set Live","live","primary");
         if (item.status !== "backlog" && item.status !== "completed") actionButton(actions,"Move to Backlog","backlog");
         actionButton(actions,"Delete","delete","danger");
         actions.dataset.id = item.id;
