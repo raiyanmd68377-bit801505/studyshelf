@@ -36,6 +36,60 @@
   const connectionPill = $("#connection-pill");
   const connectionText = $("#connection-text");
 
+  function setAgentTeamState(team, phase = "ready") {
+    const status = $("#agent-team-status");
+    const note = $("#agent-team-note");
+    const cards = Array.from(document.querySelectorAll("[data-agent-id]"));
+    const labels = {
+      commander: "Commander",
+      research: "Research",
+      builder: "Builder",
+      critic: "Critic",
+      memory: "Memory"
+    };
+    const fallbackStates = {
+      commander: phase === "working" ? "Planning" : "Ready",
+      research: phase === "working" ? "Running" : "Ready",
+      builder: phase === "working" ? "Running" : "Ready",
+      critic: phase === "working" ? "Queued" : "Ready",
+      memory: phase === "working" ? "Optimizing" : "Ready"
+    };
+
+    if (team && Array.isArray(team.agents)) {
+      const byId = new Map(team.agents.map((agent) => [agent.id, agent]));
+      cards.forEach((card) => {
+        const agent = byId.get(card.dataset.agentId);
+        const state = agent?.status || "unavailable";
+        card.dataset.state = state === "fallback" ? "completed" : state;
+        const stateLabel = state === "completed" ? "Done" : state === "fallback" ? "Fallback" : state === "unavailable" ? "Offline" : "Ready";
+        const meta = card.querySelector("em");
+        if (meta) meta.textContent = stateLabel;
+      });
+      const seconds = Math.max(0, Number(team.elapsedMs || 0)) / 1000;
+      status.textContent = team.completed + "/5 agents · " + seconds.toFixed(1) + "s";
+      const optimization = team.optimization || {};
+      note.textContent = "Team " + String(team.id || "").toUpperCase()
+        + " · " + (team.reviewCycles || 0) + " review cycle"
+        + " · " + (optimization.historicalRuns || 0) + " prior run metrics"
+        + " · prompt pack " + (team.promptVersion || "team-v1")
+        + ". Self-improvement uses bounded review and context tuning; no silent code or safety-rule rewrites.";
+      return;
+    }
+
+    cards.forEach((card) => {
+      const id = card.dataset.agentId;
+      card.dataset.state = phase === "working" && ["commander", "research", "builder", "memory"].includes(id) ? "working" : "ready";
+      const meta = card.querySelector("em");
+      if (meta) meta.textContent = fallbackStates[id] || labels[id] || "Ready";
+    });
+    status.textContent = phase === "working" ? "Squad running…" : phase === "error" ? "Retry needed" : "Ready · 5 agents";
+    note.textContent = phase === "working"
+      ? "Commander is routing the request. Research and Builder run in parallel; Critic reviews their work before final synthesis."
+      : phase === "error"
+        ? "This run did not return team telemetry. Check the connection and try again."
+        : "Your account gets its own team identity. Specialists coordinate on each request; privacy-safe performance metrics tune future context compression.";
+  }
+
   function applyTheme(theme) {
     root.dataset.theme = theme;
     localStorage.setItem(THEME_KEY, theme);
@@ -472,7 +526,7 @@
     text.className = "message-content";
     const name = document.createElement("div");
     name.className = "message-name";
-    name.textContent = "EVIL AI IS THINKING";
+    name.textContent = "YOUR AGENT SQUAD IS WORKING";
     const dots = document.createElement("div");
     dots.className = "thinking-dots";
     for (let i = 0; i < 3; i++) {
@@ -501,6 +555,7 @@
     resizeInput();
     setPending(true);
     addThinking();
+    setAgentTeamState(null, "working");
     requestController = new AbortController();
     const timeout = setTimeout(() => requestController?.abort(), 45000);
 
@@ -521,6 +576,7 @@
       });
       const result = await response.json().catch(() => ({}));
       removeThinking();
+      setAgentTeamState(result.team || null, response.ok ? "completed" : "error");
       if (!response.ok) {
         const detail = result.message || (response.status === 503
           ? "EVIL AI's model service is not connected yet. Check the system status."
@@ -533,6 +589,7 @@
       }
     } catch (error) {
       removeThinking();
+      setAgentTeamState(null, "error");
       const detail = error.name === "AbortError"
         ? "This request took too long or was cancelled. Please try again."
         : "Connection issue. Check your internet and try again.";
