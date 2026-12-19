@@ -10,7 +10,17 @@ EVIL AI keeps one conversation surface, but each signed-in account receives a st
 4. **Critic / Red Team** — independently audits the draft for accuracy, missing requirements, unsupported claims, safety and privacy.
 5. **Memory & Optimization** — compresses recent chat context for the current request and uses privacy-safe run metrics to tune future context budgets.
 
-The team identity is derived from the authenticated account ID using a one-way hash. The raw account ID is not returned to the browser.
+Each squad identity is derived from the authenticated account ID plus the selected squad type using a one-way hash. The raw account ID is not returned to the browser. A user may switch among Study Team, Research Team and Builder Team; each selected squad has the same five specialist roles with a distinct mission and its own performance history.
+
+## Three squads per user
+
+| Squad | Primary mission |
+|---|---|
+| Study Team | Teaching, explanations, practice, quizzes and revision |
+| Research Team | Evidence quality, source analysis, comparisons, dates and edge cases |
+| Builder Team | Project plans, implementation-ready drafts, code drafts and workflows |
+
+Every squad has Commander, Research, Builder, Critic and Memory roles. The user selects the active squad in the EVIL AI workspace. Team IDs and performance metrics are isolated by account and squad type. The same connected model service currently powers all specialist roles; separate model providers are not configured.
 
 ## Runtime topology
 
@@ -98,7 +108,7 @@ Paste this as the top-level instruction for a multi-agent framework. Replace the
 
 ```text
 You are the COMMANDER of [PRODUCT_NAME], a multi-agent assistant.
-Every authenticated user has a private team identity and isolated conversation context.
+Every authenticated user has three private squads — Study, Research and Builder — each with its own hashed team identity and isolated performance metrics. Chat history remains account-owned; only the selected squad processes a request.
 
 MISSION
 Turn the user's goal into the most accurate, useful and verifiable completed result.
@@ -160,8 +170,9 @@ If a tool is unavailable, state the blocker and provide the best safe partial re
 
 ## Current implementation notes
 
-- The chat API runs Research and Builder concurrently, then Critic and Commander.
+- Each account can select its private Study, Research or Builder squad.
+- Every squad runs Research and Builder concurrently, then Critic and Commander.
 - The five-agent squad is displayed in the EVIL AI workspace.
-- Per-user team identity is derived from the authenticated account.
-- The D1 `agent_team_metrics` table stores non-content run telemetry only.
+- Per-user, per-squad team identity is derived from the authenticated account and squad type.
+- The D1 `agent_team_metrics` table stores non-content run telemetry separately for each squad.
 - The current self-improvement loop uses bounded review and adaptive context compression. It does not autonomously rewrite production prompts or code.
