@@ -171,17 +171,13 @@
         <div class="science-reader-body">
           <div id="science-chapter-frame" class="science-reader-frame science-pdf-viewer" role="region" aria-label="Selected Science chapter pages only">
             <div class="science-pdf-controls">
-              <span class="science-pdf-lock">THIS CHAPTER ONLY</span>
+              <span class="science-pdf-lock">FULL CHAPTER · ALL PAGES</span>
+              <span id="science-pdf-page-label" class="science-pdf-page-label">Loading chapter…</span>
               <a id="science-pdf-download" class="science-pdf-download" href="#" download>Download PDF ↓</a>
-              <div class="science-pdf-page-controls">
-                <button id="science-pdf-prev" type="button" aria-label="Previous chapter page" disabled>←</button>
-                <span id="science-pdf-page-label">Loading chapter…</span>
-                <button id="science-pdf-next" type="button" aria-label="Next chapter page" disabled>→</button>
-              </div>
             </div>
             <div id="science-pdf-stage" class="science-pdf-stage">
-              <div id="science-pdf-loading" class="science-pdf-loading" role="status">Loading selected chapter…</div>
-              <canvas id="science-pdf-canvas" hidden aria-label="Current page of selected Science chapter"></canvas>
+              <div id="science-pdf-loading" class="science-pdf-loading" role="status">Loading all chapter pages…</div>
+              <div id="science-pdf-pages" class="science-pdf-pages" aria-label="All pages of selected Science chapter"></div>
               <a id="science-pdf-fallback-link" class="science-pdf-fallback-link" hidden href="#" download>Open or download this chapter PDF ↗</a>
             </div>
           </div>
@@ -249,7 +245,7 @@
       const chapter = chapters[selectedIndex];
       const reader = document.getElementById("chapter-reader");
       const pdfStage = document.getElementById("science-pdf-stage");
-      const pdfCanvas = document.getElementById("science-pdf-canvas");
+      const pdfPages = document.getElementById("science-pdf-pages");
       const pdfFallbackLink = document.getElementById("science-pdf-fallback-link");
       const pdfDownloadLink = document.getElementById("science-pdf-download");
       const chapterPdfUrl = "/assets/pdfs/science/" + chapter.file;
@@ -259,69 +255,77 @@
       pdfDownloadLink.download = chapter.file;
       const pdfLoading = document.getElementById("science-pdf-loading");
       const pdfPageLabel = document.getElementById("science-pdf-page-label");
-      const pdfPrev = document.getElementById("science-pdf-prev");
-      const pdfNext = document.getElementById("science-pdf-next");
       const fullscreenButton = document.getElementById("reader-fullscreen");
       let sciencePdf = null;
-      let currentPdfPage = 1;
-      let activeRenderTask = null;
+      let renderGeneration = 0;
       let resizeTimer = null;
+      let lastRenderedWidth = 0;
 
       document.body.classList.add("science-reader-active");
       reader.hidden = false;
       document.getElementById("selected-chapter-title").textContent =
         chapter.number + " · " + chapter.title;
 
-      function updateChapterPageControls() {
-        pdfPrev.disabled = !sciencePdf || currentPdfPage <= 1;
-        pdfNext.disabled = !sciencePdf || currentPdfPage >= chapter.pages;
-        pdfPageLabel.textContent = "Page " + currentPdfPage + " of " + chapter.pages;
-      }
-
-      async function renderSciencePage(pageNumber) {
-        if (!sciencePdf || pageNumber < 1 || pageNumber > chapter.pages) return;
-        currentPdfPage = pageNumber;
-        updateChapterPageControls();
-        pdfCanvas.hidden = true;
+      async function renderScienceDocument() {
+        if (!sciencePdf) return;
+        const generation = ++renderGeneration;
+        const availableWidth = Math.max(260, Math.min(920, pdfStage.clientWidth - 28));
+        lastRenderedWidth = pdfStage.clientWidth;
+        pdfPages.replaceChildren();
+        pdfFallbackLink.hidden = true;
         pdfLoading.hidden = false;
-        pdfLoading.textContent = "Loading page " + pageNumber + " of " + chapter.pages + "…";
-        if (activeRenderTask) {
-          try { activeRenderTask.cancel(); } catch {}
-          activeRenderTask = null;
-        }
+        pdfLoading.textContent = "Preparing all " + chapter.pages + " pages…";
+        pdfPageLabel.textContent = chapter.pages + " pages · Scroll down to read the full chapter";
 
         try {
-          const page = await sciencePdf.getPage(pageNumber);
-          const baseViewport = page.getViewport({ scale: 1 });
-          const availableWidth = Math.max(280, pdfStage.clientWidth - 36);
-          const scale = Math.min(2.2, availableWidth / baseViewport.width);
-          const viewport = page.getViewport({ scale });
-          const outputScale = Math.min(window.devicePixelRatio || 1, 2);
-          const context = pdfCanvas.getContext("2d", { alpha: false });
+          for (let pageNumber = 1; pageNumber <= chapter.pages; pageNumber += 1) {
+            if (generation !== renderGeneration) return;
+            const page = await sciencePdf.getPage(pageNumber);
+            const baseViewport = page.getViewport({ scale: 1 });
+            const scale = Math.min(1.55, availableWidth / baseViewport.width);
+            const viewport = page.getViewport({ scale });
+            const outputScale = Math.min(window.devicePixelRatio || 1, 1.35);
 
-          pdfCanvas.width = Math.floor(viewport.width * outputScale);
-          pdfCanvas.height = Math.floor(viewport.height * outputScale);
-          pdfCanvas.style.width = Math.floor(viewport.width) + "px";
-          pdfCanvas.style.height = Math.floor(viewport.height) + "px";
+            const pageCard = document.createElement("section");
+            pageCard.className = "science-pdf-page";
+            pageCard.setAttribute("aria-label", "Page " + pageNumber + " of " + chapter.pages);
 
-          activeRenderTask = page.render({
-            canvasContext: context,
-            viewport,
-            transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0]
-          });
-          await activeRenderTask.promise;
-          pdfCanvas.hidden = false;
+            const canvas = document.createElement("canvas");
+            canvas.className = "science-pdf-page-canvas";
+            canvas.width = Math.floor(viewport.width * outputScale);
+            canvas.height = Math.floor(viewport.height * outputScale);
+            canvas.style.width = Math.floor(viewport.width) + "px";
+            canvas.style.height = Math.floor(viewport.height) + "px";
+            canvas.setAttribute("role", "img");
+            canvas.setAttribute("aria-label", chapter.title + ", page " + pageNumber + " of " + chapter.pages);
+
+            const pageCaption = document.createElement("div");
+            pageCaption.className = "science-pdf-page-caption";
+            pageCaption.textContent = "PAGE " + pageNumber + " OF " + chapter.pages;
+
+            pageCard.append(canvas, pageCaption);
+            pdfPages.appendChild(pageCard);
+
+            const context = canvas.getContext("2d", { alpha: false });
+            await page.render({
+              canvasContext: context,
+              viewport,
+              transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0]
+            }).promise;
+            page.cleanup();
+
+            if (generation !== renderGeneration) return;
+            pdfLoading.hidden = true;
+          }
+
           pdfLoading.hidden = true;
           pdfFallbackLink.hidden = true;
-          activeRenderTask = null;
-          updateChapterPageControls();
         } catch (error) {
-          if (error && error.name === "RenderingCancelledException") return;
-          pdfCanvas.hidden = true;
+          if (generation !== renderGeneration) return;
           pdfLoading.hidden = false;
-          pdfLoading.textContent = "This chapter page could not load in the in-page viewer.";
+          pdfLoading.textContent = "Some pages could not be displayed. Use the download button to open the complete chapter PDF.";
           pdfFallbackLink.hidden = false;
-          console.error("Science PDF page render failed", error);
+          console.error("Science PDF document render failed", error);
         }
       }
 
@@ -339,33 +343,24 @@
           if (sciencePdf.numPages !== chapter.pages) {
             throw new Error("This chapter PDF has " + sciencePdf.numPages + " pages; expected " + chapter.pages + ".");
           }
-          await renderSciencePage(1);
+          await renderScienceDocument();
         } catch (error) {
           pdfLoading.hidden = false;
-          pdfLoading.textContent = "The in-page PDF reader could not connect. Open the source PDF using the link below.";
+          pdfLoading.textContent = "The in-page PDF reader could not connect. Open or download the complete chapter PDF below.";
           pdfFallbackLink.hidden = false;
           console.error("Science PDF load failed", error);
         }
       }
 
-      pdfPrev.addEventListener("click", () => renderSciencePage(currentPdfPage - 1));
-      pdfNext.addEventListener("click", () => renderSciencePage(currentPdfPage + 1));
       window.addEventListener("resize", () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => renderSciencePage(currentPdfPage), 180);
-      });
-      if ("ResizeObserver" in window) {
-        let observedWidth = 0;
-        const chapterViewerObserver = new ResizeObserver(entries => {
-          const width = entries[0] && entries[0].contentRect.width;
-          if (sciencePdf && width && Math.abs(width - observedWidth) > 4) {
-            observedWidth = width;
-            renderSciencePage(currentPdfPage);
+        resizeTimer = setTimeout(() => {
+          if (sciencePdf && Math.abs(pdfStage.clientWidth - lastRenderedWidth) > 24) {
+            renderScienceDocument();
           }
-        });
-        chapterViewerObserver.observe(pdfStage);
-      }
-      updateChapterPageControls();
+        }, 220);
+      });
+      pdfPageLabel.textContent = chapter.pages + " pages · Scroll down to read the full chapter";
       loadSciencePdf();
 
       const aiPanel = document.getElementById("evil-ai-panel");
