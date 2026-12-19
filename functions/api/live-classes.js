@@ -140,6 +140,27 @@ export async function onRequestGet({ request, env }) {
   try {
     await ensureTable(env.EVIL_DB);
     const auth = await isAdmin(request, env);
+    // One-time import of the existing environment-configured live class.
+    // It only runs for the verified owner and only when the new class table is empty.
+    if (auth.allowed && String(env.LIVE_CLASS_STATUS || "").toLowerCase() === "live") {
+      const existing = await env.EVIL_DB.prepare(
+        "SELECT COUNT(*) AS total FROM live_classes"
+      ).first();
+      const legacyUrl = httpsUrl(env.LIVE_CLASS_URL || "");
+      if (Number(existing?.total || 0) === 0 && legacyUrl) {
+        await env.EVIL_DB.prepare(
+          "INSERT OR IGNORE INTO live_classes (id, title, teacher_name, description, starts_at, ends_at, status, " +
+          "join_url, replay_url, image_url, created_at, updated_at) " +
+          "VALUES ('legacy-live-class', ?, ?, ?, unixepoch(), NULL, 'live', ?, '', ?, unixepoch(), unixepoch())"
+        ).bind(
+          cleanText(env.LIVE_CLASS_TITLE || "Prashant Bhaiya — Live Class", 120),
+          cleanText(env.LIVE_CLASS_TEACHER || "Prashant Bhaiya", 100),
+          cleanText(env.LIVE_CLASS_NOTE || "Current live class imported into the StudyShelf class library.", 700),
+          legacyUrl,
+          httpsUrl(env.LIVE_CLASS_IMAGE_URL || "https://pbs.twimg.com/profile_images/1973343202930544640/R_as1Ke9.jpg", 1000)
+        ).run();
+      }
+    }
     const unlocked = auth.allowed || await referralUnlocked(request, env.EVIL_DB);
     if (!unlocked) {
       return json({ classes: [], canManage: false, unlocked: false, adminState: auth.reason || "LOCKED" });
