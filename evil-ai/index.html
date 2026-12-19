@@ -156,6 +156,20 @@
               <div class="agent-team-agent" data-agent-id="memory"><span class="agent-team-avatar">M</span><span class="agent-team-copy"><strong>Memory</strong><small>Compresses context</small></span><em>Ready</em></div>
             </div>
             <p class="agent-team-note" id="agent-team-note">Each account has three private squads. Every squad has its own team identity, specialist roles and performance metrics.</p>
+            <div class="agent-memory-manager" id="agent-memory-manager">
+              <div class="agent-memory-heading">
+                <strong>Private team memory</strong>
+                <span id="agent-memory-count">0 / 12 saved</span>
+              </div>
+              <div class="agent-memory-entry">
+                <input id="agent-memory-input" type="text" maxlength="360" placeholder="Save a project note or preference…" aria-label="Private memory note">
+                <button id="agent-memory-save" type="button">Save</button>
+              </div>
+              <p class="agent-memory-hint">Only notes you explicitly save are remembered across chats. Do not save personal contact details, passwords or secrets.</p>
+              <div class="agent-memory-list" id="agent-memory-list" aria-live="polite">
+                <span class="agent-memory-empty">Sign in to manage private memory.</span>
+              </div>
+            </div>
           </section>
           <div class="welcome-screen" id="welcome-screen">
             <div class="welcome-orb" aria-hidden="true">
