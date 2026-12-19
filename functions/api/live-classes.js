@@ -1,7 +1,7 @@
 import { getSessionUser, sameOrigin } from "../_lib/auth.js";
 import { cleanText, json, stableId } from "../_lib/core.js";
 
-const STATUSES = new Set(["scheduled", "live", "completed"]);
+const STATUSES = new Set(["scheduled", "live", "backlog", "completed"]);
 const MAX_CLASSES = 100;
 
 async function ensureTable(db) {
@@ -27,7 +27,11 @@ function effectiveStatus(row, now) {
   const manual = STATUSES.has(row.status) ? row.status : "scheduled";
   const start = Number(row.starts_at || 0);
   const end = row.ends_at == null ? null : Number(row.ends_at);
-  if (manual === "completed" || (end && end <= now)) return "completed";
+  // A finished session is BACKLOG until a replay URL is actually supplied.
+  // A replay becomes available only when its official URL is saved.
+  if (httpsUrl(row.replay_url || "")) return "completed";
+  if (manual === "completed") return "completed";
+  if (manual === "backlog" || (end && end <= now)) return "backlog";
   if (manual === "live") return "live";
   if (start <= now && (!end || end > now)) return "live";
   return "scheduled";
@@ -50,11 +54,11 @@ function publicClass(row, now) {
 }
 
 function sortClasses(classes) {
-  const rank = { live: 0, scheduled: 1, completed: 2 };
+  const rank = { live: 0, scheduled: 1, backlog: 2, completed: 3 };
   return classes.sort((a, b) => {
     const byStatus = rank[a.status] - rank[b.status];
     if (byStatus) return byStatus;
-    return a.status === "completed"
+    return (a.status === "completed" || a.status === "backlog")
       ? b.startsAt - a.startsAt
       : a.startsAt - b.startsAt;
   });
@@ -92,7 +96,7 @@ function validatePayload(body) {
     return { error: "End time must be later than the start time." };
   }
   if (!STATUSES.has(status)) {
-    return { error: "Choose Scheduled, Live or Completed." };
+    return { error: "Choose Upcoming, Live, Backlog or Archived." };
   }
   for (const field of ["joinUrl", "replayUrl", "imageUrl"]) {
     if (body?.[field] && !({ joinUrl, replayUrl, imageUrl })[field]) {
