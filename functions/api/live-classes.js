@@ -92,8 +92,8 @@ function validatePayload(body) {
   if (!Number.isSafeInteger(startsAt) || startsAt <= 0) {
     return { error: "Please choose a valid class date and start time." };
   }
-  if (endsAt !== null && (!Number.isSafeInteger(endsAt) || endsAt <= startsAt)) {
-    return { error: "End time must be later than the start time." };
+  if (endsAt === null || !Number.isSafeInteger(endsAt) || endsAt <= startsAt) {
+    return { error: "Please choose an end time later than the start time. This lets StudyShelf move the class into Backlog automatically." };
   }
   if (!STATUSES.has(status)) {
     return { error: "Choose Upcoming, Live, Backlog or Archived." };
