@@ -30,8 +30,11 @@ async function liveClassInfo(db, env) {
     const entries = (result.results || []).map((row) => {
       const start = Number(row.starts_at || 0);
       const end = row.ends_at == null ? null : Number(row.ends_at);
-      let status = row.status === "completed" ? "completed" : row.status === "live" ? "live" : "scheduled";
-      if (end && end <= now) status = "completed";
+      let status = row.status === "completed" ? "completed"
+        : row.status === "backlog" ? "backlog"
+        : row.status === "live" ? "live" : "scheduled";
+      if (safeHttpUrl(row.replay_url || "")) status = "completed";
+      else if (row.status !== "completed" && end && end <= now) status = "backlog";
       else if (status === "scheduled" && start <= now) status = "live";
       return { ...row, starts_at: start, status };
     });
@@ -52,11 +55,11 @@ async function liveClassInfo(db, env) {
         watchUrl: isLive ? safeHttpUrl(selected.join_url || "") : ""
       };
     }
-    if (entries.some((item) => item.status === "completed")) {
+    if (entries.some((item) => item.status === "backlog" || item.status === "completed")) {
       return {
         status: "coming_soon",
         title: "Next Live Class Coming Soon",
-        note: "Past classes are saved in the StudyShelf class library. Check the saved classes below.",
+        note: "Missed and past classes remain in the StudyShelf class library. Open the class page for catch-up access, or watch the replay when an official recording is added.",
         watchUrl: ""
       };
     }
