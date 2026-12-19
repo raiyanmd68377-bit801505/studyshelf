@@ -48,8 +48,8 @@
           <div class="field"><label for="title">Class title *</label><input id="title" name="title" maxlength="120" placeholder="e.g. Class 9 Science — Motion" required></div>
           <div class="field"><label for="teacherName">Teacher name *</label><input id="teacherName" name="teacherName" maxlength="100" value="Prashant Bhaiya" required></div>
           <div class="field"><label for="startsAt">Start date & time (IST) *</label><input id="startsAt" name="startsAt" type="datetime-local" required><span class="hint">Schedule is stored and displayed in India Standard Time.</span></div>
-          <div class="field"><label for="endsAt">End date & time (IST)</label><input id="endsAt" name="endsAt" type="datetime-local"><span class="hint">Optional. When the end time passes, a scheduled/live class moves to Saved.</span></div>
-          <div class="field"><label for="status">Class status</label><select id="status" name="status"><option value="scheduled">Upcoming / Scheduled</option><option value="live">Live now</option><option value="completed">Completed / Save to archive</option></select></div>
+          <div class="field"><label for="endsAt">End date & time (IST)</label><input id="endsAt" name="endsAt" type="datetime-local"><span class="hint">Optional. When the end time passes, the class moves to Backlog. It stays accessible until an official replay is added.</span></div>
+          <div class="field"><label for="status">Class status</label><select id="status" name="status"><option value="scheduled">Upcoming / Scheduled</option><option value="live">Live now</option><option value="backlog">Backlog / Catch up</option><option value="completed">Class details saved (not a replay)</option></select></div>
           <div class="field"><label for="joinUrl">Official class / join link</label><input id="joinUrl" name="joinUrl" type="url" placeholder="https://…"></div>
           <div class="field full"><label for="description">Details for students</label><textarea id="description" name="description" maxlength="700" placeholder="Chapter, subject, what students should prepare…"></textarea></div>
           <div class="field"><label for="replayUrl">Replay / recording link (after it is published)</label><input id="replayUrl" name="replayUrl" type="url" placeholder="Official replay URL, if available"></div>
@@ -60,9 +60,9 @@
       </form>
     </section>
     <section class="panel hidden" id="classes-panel">
-      <div class="list-head"><h2>Upcoming & saved classes</h2><button class="btn" id="refresh" type="button">↻ Refresh</button></div>
+      <div class="list-head"><h2>Upcoming, backlog &amp; replay archive</h2><button class="btn" id="refresh" type="button">↻ Refresh</button></div>
       <div id="class-list" class="class-list" aria-live="polite"><p class="muted">Loading…</p></div>
-      <p class="foot">Completed class details stay in StudyShelf. A replay appears only after you add an official replay URL. StudyShelf does not capture, download or re-host another platform’s livestream.</p>
+      <p class="foot">Ended classes automatically move to Backlog and keep their original class-page link. Only an official replay URL changes the student label to Replay Available. StudyShelf does not capture, download or re-host another platform’s livestream.</p>
     </section>
   </main>
   <script>
@@ -136,7 +136,11 @@
       for (const item of classes) {
         const row = document.createElement("article"); row.className = "class-row";
         const main = document.createElement("div");
-        const status = item.status === "live" ? "LIVE NOW" : item.status === "completed" ? "SAVED" : "UPCOMING";
+        const status = item.status === "live" ? "LIVE NOW"
+          : item.status === "backlog" ? "BACKLOG"
+          : item.status === "completed" && item.replayUrl ? "REPLAY AVAILABLE"
+          : item.status === "completed" ? "CLASS DETAILS SAVED"
+          : "UPCOMING";
         addText(main,"span",status,"pill " + (item.status === "live" ? "live" : item.status === "completed" ? "done" : ""));
         addText(main,"h3",item.title,"class-title");
         addText(main,"div",item.teacherName + " · " + indiaDisplay(item.startsAt),"class-meta");
@@ -146,7 +150,7 @@
         const actions = document.createElement("div"); actions.className = "row-actions";
         actionButton(actions,"Edit","edit");
         if (item.status !== "live" && item.status !== "completed") actionButton(actions,"Set Live","live","primary");
-        if (item.status !== "completed") actionButton(actions,"Mark Saved","complete");
+        if (item.status !== "backlog" && item.status !== "completed") actionButton(actions,"Move to Backlog","backlog");
         actionButton(actions,"Delete","delete","danger");
         actions.dataset.id = item.id;
         row.append(main,actions); list.appendChild(row);
@@ -205,7 +209,7 @@
       try {
         if (button.dataset.action === "delete") await api("/api/live-classes",{method:"DELETE",body:JSON.stringify({id:item.id})});
         else {
-          payload.status = button.dataset.action === "live" ? "live" : "completed";
+          payload.status = button.dataset.action === "live" ? "live" : button.dataset.action === "backlog" ? "backlog" : "completed";
           if (payload.status === "live" && !payload.startsAt) payload.startsAt = Math.floor(Date.now()/1000);
           await api("/api/live-classes",{method:"PUT",body:JSON.stringify(payload)});
         }
