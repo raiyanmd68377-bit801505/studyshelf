@@ -35,6 +35,32 @@
   const webSearch = $("#web-search");
   const connectionPill = $("#connection-pill");
   const connectionText = $("#connection-text");
+  const TEAM_PREF_KEY = "studyshelf-evil-ai-team";
+  const TEAM_PROFILES = {
+    study: { name: "Study Team", description: "Learning, tutoring, practice and revision" },
+    research: { name: "Research Team", description: "Evidence, source analysis and deeper research" },
+    builder: { name: "Builder Team", description: "Project plans, code drafts and workflows" }
+  };
+  let activeTeamType = "study";
+  try {
+    const savedTeam = localStorage.getItem(TEAM_PREF_KEY);
+    if (Object.prototype.hasOwnProperty.call(TEAM_PROFILES, savedTeam)) activeTeamType = savedTeam;
+  } catch {}
+
+  function applyAgentTeamType(teamType) {
+    if (!Object.prototype.hasOwnProperty.call(TEAM_PROFILES, teamType)) return;
+    activeTeamType = teamType;
+    try { localStorage.setItem(TEAM_PREF_KEY, teamType); } catch {}
+    const profile = TEAM_PROFILES[teamType];
+    $("#agent-team-title").textContent = profile.name;
+    $("#agent-team-description").textContent = profile.description;
+    document.querySelectorAll("[data-team-type]").forEach((button) => {
+      const selected = button.dataset.teamType === teamType;
+      button.classList.toggle("is-active", selected);
+      button.setAttribute("aria-pressed", selected ? "true" : "false");
+    });
+    setAgentTeamState(null, "ready");
+  }
 
   function setAgentTeamState(team, phase = "ready") {
     const status = $("#agent-team-status");
@@ -66,13 +92,16 @@
         if (meta) meta.textContent = stateLabel;
       });
       const seconds = Math.max(0, Number(team.elapsedMs || 0)) / 1000;
+      const profile = TEAM_PROFILES[team.type] || TEAM_PROFILES[activeTeamType];
+      $("#agent-team-title").textContent = team.name || profile.name;
+      $("#agent-team-description").textContent = profile.description;
       status.textContent = team.completed + "/5 agents · " + seconds.toFixed(1) + "s";
       const optimization = team.optimization || {};
-      note.textContent = "Team " + String(team.id || "").toUpperCase()
+      note.textContent = "Private " + profile.name + " · team " + String(team.id || "").toUpperCase()
         + " · " + (team.reviewCycles || 0) + " review cycle"
         + " · " + (optimization.historicalRuns || 0) + " prior run metrics"
-        + " · prompt pack " + (team.promptVersion || "team-v1")
-        + ". Self-improvement uses bounded review and context tuning; no silent code or safety-rule rewrites.";
+        + " · prompt pack " + (team.promptVersion || "team-v2")
+        + ". Bounded review and context tuning improve future runs; production code and safety rules are not silently rewritten.";
       return;
     }
 
@@ -570,6 +599,7 @@
           pdfPage: null,
           uploadedDocument: selectUploadedPdfPages(message),
           useWebSearch: webSearch.checked,
+          teamType: activeTeamType,
           chatId: chat.id,
           regenerate: options.regenerate === true
         })
@@ -1119,6 +1149,15 @@
     button.addEventListener("click", () => runStudyTool(button.dataset.studyTool));
   });
   $("#refresh-status").addEventListener("click", refreshStatus);
+  document.querySelectorAll("[data-team-type]").forEach((button) => {
+    button.addEventListener("click", () => {
+      if (pending) {
+        showToast("Wait until the current team finishes its run.");
+        return;
+      }
+      applyAgentTeamType(button.dataset.teamType);
+    });
+  });
   $("#sidebar-open").addEventListener("click", openMobileSidebar);
   $("#sidebar-close").addEventListener("click", closeMobileSidebar);
   $("#mobile-scrim").addEventListener("click", closeMobileSidebar);
@@ -1164,6 +1203,7 @@
   });
 
   initTheme();
+  applyAgentTeamType(activeTeamType);
   try { webSearch.checked = localStorage.getItem(WEB_SEARCH_KEY) === "on"; } catch {}
   webSearch.addEventListener("change", () => {
     try { localStorage.setItem(WEB_SEARCH_KEY, webSearch.checked ? "on" : "off"); } catch {}
