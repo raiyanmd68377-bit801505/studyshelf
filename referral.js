@@ -71,7 +71,9 @@
   }
 
   function inviteUrl() {
-    const url = new URL("/invite", window.location.origin);\n    url.searchParams.set("code", myCode);\n    return url.toString();
+    const url = new URL("/invite", window.location.origin);
+    url.searchParams.set("code", myCode);
+    return url.toString();
   }
 
   function setFeedback(message, isError = false) {
