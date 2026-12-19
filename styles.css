@@ -1302,3 +1302,42 @@ body.science-reader-active main.maths-page {
  .practice-section-heading h2{font-size:22px}
  .practice-howto{margin-top:42px}
 }
+
+
+/* StudyShelf invite unlock and live-class panel */
+.live-access-section{position:relative;overflow:hidden;padding:78px max(5.5vw,24px);background:radial-gradient(circle at 12% 8%,#4a4b8c55,transparent 34%),radial-gradient(circle at 92% 88%,#276f6b44,transparent 33%),linear-gradient(125deg,#11182d,#1b2440 60%,#182c3c);color:#f7f8ff}
+.live-access-section:before{content:"";position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(90deg,black,transparent 85%)}
+.live-access-inner{position:relative;z-index:1;max-width:1160px;margin:0 auto}
+.live-access-heading{max-width:690px;margin:0 0 27px}
+.live-access-eyebrow{display:flex;align-items:center;gap:9px;color:#b9b6ff;font:800 9px "DM Mono",monospace;letter-spacing:.17em}
+.live-access-eyebrow span{width:24px;height:1px;background:#a7a1ff}
+.live-access-heading h2{margin:15px 0 12px;font:800 clamp(32px,4.3vw,48px)/1.06 "Manrope",sans-serif;letter-spacing:-.055em}
+.live-access-heading h2 em{font-family:"Playfair Display",serif;font-weight:600;color:#bdbaff}
+.live-access-heading>p{max-width:620px;margin:0;color:#bdc7dc;font-size:13px;line-height:1.75}
+.live-access-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+.live-invite-card,.live-class-card{min-width:0;border:1px solid #ffffff21;border-radius:20px;background:linear-gradient(145deg,#ffffff12,#ffffff08);box-shadow:0 18px 55px #050a1d33;backdrop-filter:blur(10px);padding:23px}
+.live-card-topline{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#aebbd2;font:800 8px "DM Mono",monospace;letter-spacing:.13em}
+.live-lock-icon{display:grid;place-items:center;width:29px;height:29px;border:1px solid #ffffff2b;border-radius:9px;color:#c2bfff;font-size:15px}
+.live-progress-number{margin-top:24px;color:#fff;font:850 48px/1 "Manrope",sans-serif;letter-spacing:-.06em}
+.live-progress-number small{font-size:19px;color:#aebbd0;letter-spacing:0}
+.live-progress-caption{margin:8px 0 13px;color:#aab7cc;font-size:11px}
+.live-progress-track{height:9px;overflow:hidden;border-radius:99px;background:#ffffff1a}
+.live-progress-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#8985ff,#65d6af);transition:width .35s ease}
+.live-invite-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:21px}
+.live-share-button,.live-copy-button,.live-watch-button{min-height:43px;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:11px;padding:0 16px;background:linear-gradient(130deg,#8b86fa,#6d68d5);color:#fff;font:800 10px "Manrope",sans-serif;cursor:pointer;transition:filter .15s,transform .15s}
+.live-share-button:hover,.live-watch-button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.live-copy-button{border:1px solid #ffffff31;background:#ffffff0d;color:#e5eaff}
+.live-invite-feedback{min-height:17px;margin:13px 0 0;color:#9fe7c8;font-size:10px;line-height:1.5}
+.live-small-print{margin:15px 0 0;padding-top:13px;border-top:1px solid #ffffff1a;color:#91a1bb;font-size:9px;line-height:1.7}
+.live-class-card{position:relative;display:flex;flex-direction:column;min-height:300px;background:radial-gradient(circle at 85% 8%,#7770d733,transparent 33%),linear-gradient(145deg,#182642,#111c31)}
+.live-status-pill{padding:6px 9px;border:1px solid #7d7044;border-radius:100px;background:#3a301d;color:#f4d99b;font:800 8px "DM Mono",monospace;letter-spacing:.08em}
+.live-status-pill.is-unlocked{border-color:#337b69;background:#193c38;color:#a8f0d3}
+.live-class-symbol{width:54px;height:54px;display:grid;place-items:center;margin:24px 0 16px;border:1px solid #ffffff24;border-radius:16px;background:#ffffff0c;color:#c3c0ff;font-size:22px}
+.live-class-card h3{margin:0 0 9px;color:#f7f8ff;font:800 22px/1.2 "Manrope",sans-serif;letter-spacing:-.035em}
+.live-class-card p{margin:0;color:#b5c2d7;font-size:11px;line-height:1.75}
+.live-class-footnote{display:block;margin-top:auto;padding-top:21px;color:#8e9db6;font:8px "DM Mono",monospace;letter-spacing:.04em;line-height:1.6}
+.live-now-label{display:inline-flex;margin:0 0 11px;padding:6px 9px;border:1px solid #8b7842;border-radius:100px;background:#382f1e;color:#f6d99b;font:800 8px "DM Mono",monospace;letter-spacing:.1em}
+.live-now-label.is-live{border-color:#338c70;background:#183d35;color:#a9f1d2}
+.live-watch-button{margin-top:18px;text-decoration:none;width:max-content}
+.live-watch-button[hidden],[hidden]{display:none!important}
+@media(max-width:720px){.live-access-section{padding:55px 16px}.live-access-grid{grid-template-columns:1fr}.live-invite-card,.live-class-card{padding:19px}.live-class-card{min-height:260px}.live-access-heading h2{font-size:35px}}

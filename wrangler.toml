@@ -18,3 +18,8 @@ migrations_dir = "migrations"
 [vars]
 GOOGLE_CLIENT_ID = "700733395453-mrb3q1d5offsbmiuifr5mcfhf6ithok5.apps.googleusercontent.com"
 ACCOUNTS_ENABLED = "true"
+# Live class settings. Keep in coming_soon until an official class link and schedule are confirmed.
+LIVE_CLASS_STATUS = "coming_soon"
+LIVE_CLASS_TITLE = "Live SST Class"
+LIVE_CLASS_NOTE = "Chapter-wise SST live sessions will appear here when an official class is scheduled. Check back soon."
+LIVE_CLASS_URL = ""

@@ -18,6 +18,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%236c78f5'/%3E%3Cpath d='M15 18c7-3 15-2 17 1v29c-4-4-11-4-17-1zm34 0c-7-3-15-2-17 1v29c4-4 11-4 17-1z' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="referral.js" defer></script>
   <link rel="canonical" href="https://studyshelf-8el.pages.dev/">
   <script type="application/ld+json">
   {
@@ -52,6 +53,7 @@
     <nav class="nav-links" id="primary-nav" aria-label="Main navigation">
       <a href="#resources">Explore</a>
       <a href="/evil-ai/">EVIL AI</a>
+      <a href="#live-access">Live Classes</a>
       <a href="#how-it-works">How it works</a>
       <a href="about.html">About</a>
     </nav>
@@ -90,6 +92,48 @@
         <div class="art-base"></div>
       </div>
       <div class="hero-bottom-line"><span>01 — LEARN</span><span>02 — PRACTISE</span><span>03 — GROW</span></div>
+    </section>
+
+    <section class="live-access-section" id="live-access" aria-labelledby="live-access-title">
+      <div class="live-access-inner">
+        <div class="live-access-heading">
+          <div class="live-access-eyebrow"><span></span> STUDYSHELF · LIVE LEARNING</div>
+          <h2 id="live-access-title">Learn together.<br><em>Unlock Live Classes.</em></h2>
+          <p>Share StudyShelf with friends. When 10 different browser profiles open your invite link, your Live Class area unlocks.</p>
+        </div>
+        <div class="live-access-grid">
+          <article class="live-invite-card">
+            <div class="live-card-topline"><span>YOUR INVITE PROGRESS</span><span class="live-lock-icon" aria-hidden="true">↗</span></div>
+            <div class="live-progress-number" id="referral-count">— <small>/ 10</small></div>
+            <p class="live-progress-caption">Unique invite opens</p>
+            <div class="live-progress-track" role="progressbar" aria-label="Live Class invite progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="referral-progress">
+              <span id="referral-progress-fill"></span>
+            </div>
+            <div class="live-invite-actions">
+              <button class="live-share-button" id="share-invite" type="button">Share with friends <span aria-hidden="true">↗</span></button>
+              <button class="live-copy-button" id="copy-invite" type="button">Copy invite link</button>
+            </div>
+            <p class="live-invite-feedback" id="referral-feedback" role="status" aria-live="polite">Preparing your personal invite link…</p>
+            <p class="live-small-print">Sharing alone does not count. Each browser profile can count once. This counts browser opens, not verified identities. No contacts or address book are accessed.</p>
+          </article>
+          <article class="live-class-card" id="live-class-card" aria-live="polite">
+            <div class="live-card-topline"><span>STUDYSHELF LIVE CLASS</span><span class="live-status-pill" id="live-access-status">LOCKED</span></div>
+            <div class="live-class-symbol" aria-hidden="true">▶</div>
+            <div id="live-class-locked">
+              <h3>One more step to your Live Class space.</h3>
+              <p>Complete 10 unique invite opens to unlock the class status and official join link when a session is live.</p>
+              <span class="live-class-footnote">Your progress is saved on StudyShelf.</span>
+            </div>
+            <div id="live-class-unlocked" hidden>
+              <span class="live-now-label" id="live-class-state">COMING SOON</span>
+              <h3 id="live-class-title">Live SST Class</h3>
+              <p id="live-class-note">Chapter-wise SST live sessions will appear here when an official class is scheduled.</p>
+              <a class="live-watch-button" id="live-watch-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Watch Live Class <span aria-hidden="true">↗</span></a>
+              <span class="live-class-footnote" id="live-refresh-note">Class status refreshes every minute while this page is open.</span>
+            </div>
+          </article>
+        </div>
+      </div>
     </section>
 
     <section class="trust-strip" aria-label="StudyShelf principles">
