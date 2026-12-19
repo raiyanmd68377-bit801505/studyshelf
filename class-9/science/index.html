@@ -177,6 +177,7 @@
       const reader = document.getElementById("chapter-reader");
       const pdfStage = document.getElementById("science-pdf-stage");
       const pdfCanvas = document.getElementById("science-pdf-canvas");
+      const pdfFallbackLink = document.getElementById("science-pdf-fallback-link");
       const pdfLoading = document.getElementById("science-pdf-loading");
       const pdfPageLabel = document.getElementById("science-pdf-page-label");
       const pdfPrev = document.getElementById("science-pdf-prev");
@@ -234,13 +235,15 @@
           await activeRenderTask.promise;
           pdfCanvas.hidden = false;
           pdfLoading.hidden = true;
+          pdfFallbackLink.hidden = true;
           activeRenderTask = null;
           updateChapterPageControls();
         } catch (error) {
           if (error && error.name === "RenderingCancelledException") return;
           pdfCanvas.hidden = true;
           pdfLoading.hidden = false;
-          pdfLoading.textContent = "This chapter page could not load. Please refresh and try again.";
+          pdfLoading.textContent = "This chapter page could not load in the in-page viewer.";
+          pdfFallbackLink.hidden = false;
           console.error("Science PDF page render failed", error);
         }
       }
@@ -262,7 +265,8 @@
           await renderSciencePage(chapter.start);
         } catch (error) {
           pdfLoading.hidden = false;
-          pdfLoading.textContent = "The Science PDF could not be loaded. Please refresh the page.";
+          pdfLoading.textContent = "The in-page PDF reader could not connect. Open the source PDF using the link below.";
+          pdfFallbackLink.hidden = false;
           console.error("Science PDF load failed", error);
         }
       }
