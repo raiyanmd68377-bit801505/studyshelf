@@ -1,7 +1,7 @@
 import { accountStoreReady, accountsReady } from "../../_lib/auth.js";
 import { json } from "../../_lib/core.js";
 
-export async function onRequestGet({ env }) {
+export async function onRequestGet({ request, env }) {
   const storeReady = accountStoreReady(env);
   const providers = {
     google: Boolean(env.GOOGLE_CLIENT_ID),
