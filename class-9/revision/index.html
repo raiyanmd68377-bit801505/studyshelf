@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0b1020">
-<meta name="description" content="Take timed Class 9 Science chapter tests and Mathematics DPP assessments on StudyShelf. Get marks, corrections and explanations.">
+<meta name="description" content="Choose separate Class 9 Mathematics, Science and Social Science revision test spaces on StudyShelf.">
 <meta property="og:title" content="Class 9 Revision Tests — StudyShelf">
-<meta property="og:description" content="Science chapter tests and numbered Mathematics DPP tests, with timed exam mode and detailed answer review.">
+<meta property="og:description" content="Choose a subject, attempt timed tests and review your answers on StudyShelf.">
 <title>Class 9 Revision Tests — StudyShelf</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/styles.css">
@@ -46,6 +46,34 @@ body{margin:0;background:var(--navy);color:var(--white);font-family:Inter,Manrop
 .rule b{display:block;color:#f4f6ff;font-size:11px;margin-bottom:4px}
 .rule .rule-no{color:#a6a2ff;font:800 8px "DM Mono",monospace;letter-spacing:.12em}
 .chapter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.subject-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 30px}
+.subject-choice-card{min-width:0;display:flex;flex-direction:column;text-align:left;gap:0;padding:0;overflow:hidden;border:1px solid #31496a;border-radius:18px;background:linear-gradient(150deg,#182b48,#101a2d 78%);color:#f4f7ff;cursor:pointer;box-shadow:0 12px 32px #0002;transition:transform .2s,border-color .2s,box-shadow .2s}
+.subject-choice-card:hover{transform:translateY(-4px);border-color:#8582f2;box-shadow:0 18px 42px #0004}
+.subject-choice-card:focus-visible{outline:3px solid #9b97ff;outline-offset:3px}
+.subject-choice-top{min-height:42px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;color:#aebbd1;font:800 8px "DM Mono",monospace;letter-spacing:.08em}
+.subject-choice-status{padding:5px 7px;border:1px solid #465b7a;border-radius:100px;color:#c5d4ed;white-space:nowrap}
+.subject-status-soon{border-color:#78643f;background:#302719;color:#f1d493}
+.subject-choice-art{height:137px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 75% 20%,#6575d555,transparent 35%),linear-gradient(135deg,#233e67,#172542 78%)}
+.science-choice-art{background:radial-gradient(circle at 25% 25%,#39a4d255,transparent 35%),linear-gradient(135deg,#174765,#172844 78%)}
+.sst-choice-art{background:radial-gradient(circle at 80% 22%,#6a72d955,transparent 36%),linear-gradient(135deg,#28396d,#1a2445 78%)}
+.subject-choice-symbol{position:relative;z-index:1;color:#f0f4ff;font:800 56px/1 "Manrope",sans-serif;text-shadow:0 12px 35px #03091888}
+.subject-choice-orbit{position:absolute;width:180px;height:112px;border:1px solid #ffffff32;border-radius:50%;transform:rotate(-25deg);box-shadow:0 0 0 18px #ffffff08,0 0 0 36px #ffffff06}
+.subject-choice-kicker{position:absolute;left:13px;bottom:11px;color:#d1ddf0;font:7px "DM Mono",monospace;letter-spacing:.12em}
+.subject-choice-copy{display:flex;flex-direction:column;gap:6px;padding:16px 15px 13px}
+.subject-choice-copy strong{font:800 16px "Manrope",sans-serif;letter-spacing:-.03em}
+.subject-choice-copy>span{min-height:44px;color:#aab7cb;font-size:10px;line-height:1.65}
+.subject-choice-footer{display:flex;justify-content:space-between;align-items:center;margin:0 15px;padding:12px 0 13px;border-top:1px solid #ffffff18;color:#b9c5ff;font:800 9px "Manrope",sans-serif}
+.subject-choice-footer b{font-size:16px}
+.subject-tests-panel{margin-top:12px;padding:22px;border:1px solid #2b3d5c;border-radius:18px;background:linear-gradient(160deg,#121e33,#0d1628)}
+.subject-panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:18px}
+.subject-panel-heading h2{font-size:26px;letter-spacing:-.045em;margin:8px 0 6px}
+.subject-panel-heading p{color:#aab7cc;font-size:11px;line-height:1.65;margin:0 0 10px}
+.subject-shelf-link{display:inline-flex;color:#b6b2ff;font-size:10px;font-weight:750;text-decoration:none}
+.subject-shelf-link:hover{text-decoration:underline}
+.back-subjects-btn{flex:none;min-height:36px}
+.subject-empty{margin:0;padding:25px;border:1px dashed #465677;border-radius:13px;background:#15233a;color:#b9c7dc;text-align:center;font-size:12px;line-height:1.7}
+.subject-tests-panel .note-line{margin-bottom:0}
+
 .test-card{position:relative;display:flex;flex-direction:column;min-height:222px;padding:19px;border:1px solid #293754;border-radius:17px;background:linear-gradient(145deg,#151f34,#111a2c);transition:transform .2s,border-color .2s,box-shadow .2s}
 .test-card:hover{transform:translateY(-3px);border-color:#7773df;box-shadow:0 16px 38px #0003}
 .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -140,7 +168,7 @@ body{margin:0;background:var(--navy);color:var(--white);font-family:Inter,Manrop
 .result-empty{padding:16px;border:1px solid #35425c;border-radius:12px;color:#aab7cc;font-size:11px;line-height:1.7;background:#111a2d}
 footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px solid #ffffff10}
 [hidden]{display:none!important}
-@media(max-width:850px){.chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr .5fr}.exam-layout{grid-template-columns:170px minmax(0,1fr)}.nav-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:850px){.chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.subject-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:1fr .5fr}.exam-layout{grid-template-columns:170px minmax(0,1fr)}.nav-grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:620px){
  .revision-header{height:62px;padding:0 16px}.revision-brand{font-size:18px}.revision-brand .mark{width:32px;height:32px}.revision-nav{gap:12px}.revision-nav a{font-size:10px}
  .revision-wrap{padding:25px 14px 55px}.hero{grid-template-columns:1fr;padding:23px 20px;gap:0}.hero-art{min-height:125px}.hero-ring{width:105px;height:105px}.hero-tile{width:82px;height:98px;padding:10px}.hero-tile strong{font-size:23px}
@@ -174,7 +202,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
       <div>
         <div class="eyebrow">CLASS 09 · SCIENCE &amp; MATHEMATICS · REVISION TESTS</div>
         <h1>Know it. Apply it.<br><span>Prove it.</span></h1>
-        <p>Nine Science chapter tests plus numbered Mathematics DPP assessments. Maths papers keep their original labels — DPP-1, DPP-2 and so on — rather than being grouped by chapter.</p>
+        <p>Choose Mathematics, Science or Social Science. Each subject has its own test space, with the same focused blue test-card design and clear availability labels.</p>
       </div>
       <div class="hero-art" aria-hidden="true"><div class="hero-ring"></div><div class="hero-tile"><small>STUDYSHELF / TEST</small><strong>15</strong><span>QUESTIONS<br>PER TEST</span></div></div>
     </div>
@@ -184,17 +212,50 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
       <div class="stat"><strong>20 MIN</strong><span>PER TEST</span></div>
     </div>
     <div class="section-head">
-      <div><div class="eyebrow">CHOOSE A TEST</div><h2>Science &amp; Maths tests</h2></div>
-      <p>15 questions · 15 marks · 20 minutes</p>
+      <div><div class="eyebrow">CHOOSE YOUR SUBJECT</div><h2>Pick your test desk.</h2></div>
+      <p>Three separate subject spaces</p>
     </div>
-    <div class="rules">
-      <div class="rule"><span class="rule-no">01 · SCORING</span><b>One mark per correct answer</b>No negative marking. Unanswered and incorrect questions score zero.</div>
-      <div class="rule"><span class="rule-no">02 · STRICT MODE</span><b>Fullscreen and tab monitoring</b>Browsers cannot be fully locked. Tab switches and fullscreen exits are monitored; three detected violations auto-submit the paper.</div>
-      <div class="rule"><span class="rule-no">03 · REVIEW</span><b>Every mistake is explained</b>Results show your answer, the correct answer and a short reason. Best scores are saved on this device only.</div>
+    <div class="subject-choice-grid" id="subjectChoiceGrid">
+      <button class="subject-choice-card" type="button" data-subject="maths">
+        <span class="subject-choice-top"><span>CLASS 09 · MATHEMATICS</span><span class="subject-choice-status">01 TIMED TEST</span></span>
+        <span class="subject-choice-art maths-choice-art"><span class="subject-choice-symbol">∑</span><span class="subject-choice-orbit"></span><span class="subject-choice-kicker">THINK · CALCULATE · SOLVE</span></span>
+        <span class="subject-choice-copy"><strong>Mathematics</strong><span>DPP-1 timed test and the separate numbered Maths DPP library.</span></span>
+        <span class="subject-choice-footer">Open Maths tests <b>↗</b></span>
+      </button>
+      <button class="subject-choice-card" type="button" data-subject="science">
+        <span class="subject-choice-top"><span>CLASS 09 · SCIENCE</span><span class="subject-choice-status">09 CHAPTER TESTS</span></span>
+        <span class="subject-choice-art science-choice-art"><span class="subject-choice-symbol">⚛</span><span class="subject-choice-orbit"></span><span class="subject-choice-kicker">OBSERVE · APPLY · UNDERSTAND</span></span>
+        <span class="subject-choice-copy"><strong>Science</strong><span>Nine chapter-wise tests with timed attempts, marks and answer explanations.</span></span>
+        <span class="subject-choice-footer">Open Science tests <b>↗</b></span>
+      </button>
+      <button class="subject-choice-card" type="button" data-subject="sst">
+        <span class="subject-choice-top"><span>CLASS 09 · SOCIAL SCIENCE</span><span class="subject-choice-status subject-status-soon">COMING SOON</span></span>
+        <span class="subject-choice-art sst-choice-art"><span class="subject-choice-symbol">◎</span><span class="subject-choice-orbit"></span><span class="subject-choice-kicker">PEOPLE · PLACES · IDEAS</span></span>
+        <span class="subject-choice-copy"><strong>Social Science</strong><span>A separate SST test space. Tests will appear after their questions are prepared and checked.</span></span>
+        <span class="subject-choice-footer">View SST test desk <b>↗</b></span>
+      </button>
     </div>
-    <div class="notice" id="hubNotice" role="status"></div>
-    <div class="chapter-grid" id="chapterGrid"></div>
-    <p class="note-line">Questions are written independently from the supplied Science and Mathematics topics. Maths assessments use the DPP numbering supplied with each sheet, not chapter labels. Tests run in your browser; scores stay on this device.</p>
+
+    <section class="subject-tests-panel" id="subjectTestsPanel" hidden>
+      <div class="subject-panel-heading">
+        <div>
+          <div class="eyebrow" id="selectedSubjectEyebrow">CLASS 09 · SCIENCE</div>
+          <h2 id="selectedSubjectTitle">Science tests</h2>
+          <p id="selectedSubjectDescription"></p>
+          <a class="subject-shelf-link" id="subjectShelfLink" href="/class-9/practice/">Open subject DPP library ↗</a>
+        </div>
+        <button class="secondary-btn back-subjects-btn" id="backToSubjects" type="button">← All subjects</button>
+      </div>
+      <div class="rules" id="testRules">
+        <div class="rule"><span class="rule-no">01 · SCORING</span><b>One mark per correct answer</b>No negative marking. Unanswered and incorrect questions score zero.</div>
+        <div class="rule"><span class="rule-no">02 · TEST MODE</span><b>20 minutes · 15 questions</b>Each test is timed. You can move between questions before submitting.</div>
+        <div class="rule"><span class="rule-no">03 · REVIEW</span><b>Every mistake is explained</b>Results show your answer, the correct answer and a short reason. Best scores are saved on this device only.</div>
+      </div>
+      <div class="notice" id="hubNotice" role="status"></div>
+      <div class="chapter-grid" id="chapterGrid"></div>
+      <p class="subject-empty" id="subjectEmpty" hidden></p>
+      <p class="note-line">Questions are written independently from the supplied study topics. Tests run in your browser; scores stay on this device.</p>
+    </section>
   </section>
 
   <section id="examView" aria-label="Active chapter test">
@@ -273,6 +334,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
   let lastViolationAt = 0;
   let pendingToast = "";
   let showAllReview = false;
+  let selectedSubject = null;
 
   function readBest(){
     try { return JSON.parse(localStorage.getItem(BEST_KEY) || "{}"); }
@@ -285,19 +347,64 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     $("hubNotice").textContent = message;
     $("hubNotice").classList.add("show");
   }
-  function renderHub(){
+  function renderHub(subjectKey = null){
+    selectedSubject = subjectKey;
+    $("subjectChoiceGrid").hidden = Boolean(subjectKey);
+    $("subjectTestsPanel").hidden = !subjectKey;
+    if (!subjectKey) return;
+
+    const subjectInfo = {
+      maths: {
+        eyebrow: "CLASS 09 · MATHEMATICS",
+        title: "Mathematics tests",
+        description: "One timed DPP test is ready now. The separate Maths DPP shelf contains DPP-1 through DPP-9 PDF links.",
+        shelf: "/class-9/practice/mathematics/",
+        shelfText: "Open Maths DPP library ↗"
+      },
+      science: {
+        eyebrow: "CLASS 09 · SCIENCE",
+        title: "Science chapter tests",
+        description: "Nine chapter-wise tests. Each test has 15 questions, a 20-minute timer and a review of your answers.",
+        shelf: "/class-9/practice/science/",
+        shelfText: "Open Science DPP library ↗"
+      },
+      sst: {
+        eyebrow: "CLASS 09 · SOCIAL SCIENCE",
+        title: "Social Science tests",
+        description: "The SST test desk is being prepared as a separate subject space.",
+        shelf: "/class-9/practice/social-science/",
+        shelfText: "Open SST DPP library ↗"
+      }
+    }[subjectKey];
+
+    $("selectedSubjectEyebrow").textContent = subjectInfo.eyebrow;
+    $("selectedSubjectTitle").textContent = subjectInfo.title;
+    $("selectedSubjectDescription").textContent = subjectInfo.description;
+    $("subjectShelfLink").href = subjectInfo.shelf;
+    $("subjectShelfLink").textContent = subjectInfo.shelfText;
+    $("testRules").hidden = subjectKey === "sst";
+
+    const subjectTests = tests.filter(test => subjectKey === "maths"
+      ? test.kind === "maths-dpp"
+      : subjectKey === "science"
+        ? test.kind !== "maths-dpp"
+        : false);
     const best = readBest();
-    $("chapterGrid").innerHTML = tests.map((test,index) => {
+    $("chapterGrid").innerHTML = subjectTests.map((test,index) => {
       const score = best[test.id];
       const bestLabel = score && Number.isFinite(score.best) ? '<span class="best-score">Best: <b>'+score.best+'/15</b> · '+(score.attempts || 1)+' attempt'+((score.attempts||1)===1?'':'s')+'</span>' : '<span class="best-score">Not attempted yet</span>';
       return '<article class="test-card">'+
-        '<div class="card-top"><span class="chapter-no">'+(test.badge ? escapeHtml(test.badge) : "CHAPTER "+String(index+1).padStart(2,"0"))+'</span><span class="card-tag">'+(test.kind==="maths-dpp" ? "MATHS · 15 MARKS" : "15 MARKS")+'</span></div>'+
+        '<div class="card-top"><span class="chapter-no">'+(test.badge ? escapeHtml(test.badge) : "CHAPTER "+String(index+1).padStart(2,"0"))+'</span><span class="card-tag">'+(test.kind==="maths-dpp" ? "MATHS · 15 MARKS" : "SCIENCE · 15 MARKS")+'</span></div>'+
         '<h3>'+escapeHtml(test.title)+'</h3>'+
         '<p>'+escapeHtml(test.subtitle)+'</p>'+
         '<div class="card-meta"><span><i></i>15 questions</span><span><i></i>20 minutes</span><span><i></i>MCQ test</span></div>'+
         '<div class="card-bottom">'+bestLabel+'<button class="start-btn" type="button" data-start="'+escapeHtml(test.id)+'">Start test →</button></div>'+
       '</article>';
     }).join("");
+    $("subjectEmpty").hidden = subjectTests.length > 0;
+    $("subjectEmpty").textContent = subjectKey === "sst"
+      ? "Social Science tests are coming soon. This subject has its own space; its tests will appear here after they are prepared and checked."
+      : "No tests are available in this subject yet. Check back when new assessments are published.";
   }
   function showView(name){
     $("hubView").style.display = name==="hub" ? "block" : "none";
@@ -518,7 +625,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     $("retakeBtn").onclick=()=>beginTest(result.testId);
     $("backHubBtn").onclick=()=>{
       attempt=null;
-      renderHub();
+      renderHub(selectedSubject);
       showView("hub");
     };
     $("reviewAllBtn").onclick=()=>{
@@ -548,6 +655,16 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     }).join("");
   }
 
+  $("subjectChoiceGrid").addEventListener("click",event=>{
+    const card = event.target.closest("[data-subject]");
+    if (!card) return;
+    renderHub(card.getAttribute("data-subject"));
+    $("subjectTestsPanel").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("backToSubjects").addEventListener("click",()=>{
+    renderHub(null);
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
   $("chapterGrid").addEventListener("click",event=>{
     const button=event.target.closest("[data-start]");
     if(button) beginTest(button.getAttribute("data-start"));

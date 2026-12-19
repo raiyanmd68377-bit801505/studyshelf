@@ -276,7 +276,9 @@ export async function onRequestPost({ request, env }) {
 
   let generated;
   try {
-    generated = await generateAnswer(env, messages, context);
+    generated = await generateAnswer(env, messages, context, {
+      isProjectOwner: String(account.email || "").trim().toLowerCase() === "raiyanmd68377@gmail.com"
+    });
   } catch {
     return json({
       error: "MODEL_SERVER_UNAVAILABLE",
