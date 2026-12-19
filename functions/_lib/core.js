@@ -552,12 +552,34 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
     }
   }
 
-  const modelBenchmarks = Object.entries(roleRuns).map(([agentRole, stats]) => ({
-    agentRole,
-    model: stats.model,
-    lastLatencyMs: stats.elapsedMs,
-    success: stats.success
-  }));
+  let modelHistory = [];
+  if (env.EVIL_DB) {
+    try {
+      const history = await env.EVIL_DB.prepare(
+        "SELECT agent_role, model_id, COUNT(*) AS runs, AVG(duration_ms) AS average_ms, SUM(success) AS successes FROM agent_model_metrics WHERE team_id = ? AND created_at >= ? GROUP BY agent_role, model_id ORDER BY agent_role"
+      ).bind(teamId, Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60).all();
+      modelHistory = history.results || [];
+    } catch {
+      modelHistory = [];
+    }
+  }
+
+  const modelBenchmarks = Object.entries(roleRuns).map(([agentRole, stats]) => {
+    const historical = modelHistory.find((item) =>
+      item.agent_role === agentRole && item.model_id === stats.model
+    );
+    return {
+      agentRole,
+      model: stats.model,
+      lastLatencyMs: stats.elapsedMs,
+      averageLatencyMs: Math.round(Number(historical?.average_ms || stats.elapsedMs)),
+      sampleRuns: Number(historical?.runs || 1),
+      successRate: historical?.runs
+        ? Math.round((Number(historical.successes || 0) / Number(historical.runs)) * 100)
+        : (stats.success ? 100 : 0),
+      success: stats.success
+    };
+  });
 
   const agents = [
     { id: "commander", name: "Commander", task: "Orchestration & final synthesis", status: commander?.answer ? "completed" : "fallback" },
