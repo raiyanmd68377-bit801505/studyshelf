@@ -27,11 +27,11 @@ function effectiveStatus(row, now) {
   const manual = STATUSES.has(row.status) ? row.status : "scheduled";
   const start = Number(row.starts_at || 0);
   const end = row.ends_at == null ? null : Number(row.ends_at);
-  // A finished session is BACKLOG until a replay URL is actually supplied.
-  // A replay becomes available only when its official URL is saved.
-  if (httpsUrl(row.replay_url || "")) return "completed";
+  // Only a finished/archived session can become REPLAY AVAILABLE.
+  // If no official replay exists, keep it in BACKLOG with its class-page link.
   if (manual === "completed") return "completed";
-  if (manual === "backlog" || (end && end <= now)) return "backlog";
+  if (manual === "backlog") return httpsUrl(row.replay_url || "") ? "completed" : "backlog";
+  if (end && end <= now) return httpsUrl(row.replay_url || "") ? "completed" : "backlog";
   if (manual === "live") return "live";
   if (start <= now && (!end || end > now)) return "live";
   return "scheduled";
