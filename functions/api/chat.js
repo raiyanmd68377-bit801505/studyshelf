@@ -285,6 +285,9 @@ export async function onRequestPost({ request, env }) {
       isProjectOwner: String(account.email || "").trim().toLowerCase() === "raiyanmd68377@gmail.com",
       teamType,
       savedMemory: savedMemories.map((item) => "- " + item.content).join("\n"),
+      enableSearchTool: (teamType === "research" || wantsWebSearch(message, body.useWebSearch)) && webResults.length === 0,
+      sourceOffset: sources.length,
+      maxSearchResults: Math.max(0, 8 - sources.length),
       teamId: await stableId("studyshelf-agent-team-v2:" + account.id + ":" + teamType)
     });
   } catch {
@@ -303,6 +306,10 @@ export async function onRequestPost({ request, env }) {
       sources,
       warnings
     }, 503);
+  }
+
+  if (Array.isArray(generated.toolSources) && generated.toolSources.length) {
+    sources.push(...generated.toolSources.slice(0, Math.max(0, 8 - sources.length)));
   }
 
   const now = Math.floor(Date.now() / 1000);
@@ -341,7 +348,7 @@ export async function onRequestPost({ request, env }) {
     team: generated.team || null,
     mode: {
       pdf: sources.some((source) => source.type === "pdf" || source.type === "pdf_upload"),
-      web: webResults.length > 0
+      web: webResults.length > 0 || (generated.toolSources || []).length > 0
     }
   });
 }
