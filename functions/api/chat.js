@@ -115,17 +115,24 @@ export async function onRequestPost({ request, env }) {
   const suppliedPage = body.pdfPage === undefined || body.pdfPage === null || body.pdfPage === ""
     ? null
     : Number(body.pdfPage);
-  const pdfPage = suppliedPage === null ? pageNumberFromMessage(message) : suppliedPage;
+  const requestedPage = suppliedPage === null ? pageNumberFromMessage(message) : suppliedPage;
 
-  if (pdfPage !== null && (!Number.isInteger(pdfPage) || pdfPage < 1 || pdfPage > 1000)) {
+  if (requestedPage !== null && (!Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > 1000)) {
     return json({ error: "INVALID_PAGE", message: "PDF page must be between 1 and 1000." }, 400);
   }
-  if (chapterRange && pdfPage !== null && (pdfPage < chapterRange.start || pdfPage > chapterRange.end)) {
+  if (chapterRange && requestedPage !== null && requestedPage > (chapterRange.end - chapterRange.start + 1)) {
+    const chapterPageCount = chapterRange.end - chapterRange.start + 1;
     return json({
       error: "PAGE_OUTSIDE_CHAPTER",
-      message: "This EVIL AI panel is limited to this chapter's PDF pages " + chapterRange.start + "–" + chapterRange.end + ". Choose a page inside this chapter."
+      message: "This standalone chapter PDF only has pages 1–" + chapterPageCount + ". Choose a page inside this chapter."
     }, 400);
   }
+
+  // The website uses chapter-local pages. Map them back to the original
+  // combined scan's absolute page numbers for existing Vectorize metadata.
+  const pdfPage = chapterRange && requestedPage !== null
+    ? chapterRange.start + requestedPage - 1
+    : requestedPage;
 
   const sources = [];
   const contextParts = [];
