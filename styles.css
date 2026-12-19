@@ -1216,3 +1216,89 @@ body.science-reader-active main.maths-page {
   .science-pdf-pages { gap: 13px; }
   .science-pdf-page { gap: 4px; }
 }
+
+
+/* Class 9 practice library */
+.resource-card-link{display:block;color:inherit;text-decoration:none}
+.practice-page{background:#fafafd;min-height:70vh;padding:68px max(8vw,28px) 90px}
+.practice-page-inner{max-width:980px;margin:0 auto}
+.practice-heading{margin-top:18px}
+.practice-mark{background:#fff0e8;color:#d77a59;font-family:'Manrope',sans-serif;font-size:43px}
+.practice-welcome{display:grid;grid-template-columns:1.2fr .8fr;min-height:250px;overflow:hidden;position:relative;border-radius:19px;background:linear-gradient(115deg,#171e36 0%,#25274b 58%,#4c477b 100%);color:#fff;padding:30px 34px}
+.practice-welcome:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:-140px;top:-185px;border:1px solid #ffffff1c;box-shadow:0 0 0 28px #ffffff08,0 0 0 58px #ffffff06}
+.practice-welcome-copy{position:relative;z-index:1;align-self:center;max-width:520px}
+.practice-kicker{font:9px 'DM Mono',monospace;letter-spacing:.14em;color:#b9b7ff}
+.practice-welcome h2{font:800 clamp(27px,3.3vw,39px)/1.12 'Manrope',sans-serif;letter-spacing:-.05em;margin:15px 0 10px}
+.practice-welcome h2 em{font-family:'Playfair Display',serif;font-weight:500;color:#c7c3ff}
+.practice-welcome-copy p{max-width:465px;color:#c4c7d8;font-size:11px;line-height:1.8;margin:0}
+.practice-welcome-art{position:relative;min-height:185px;display:grid;place-items:center}
+.practice-orbit{position:absolute;width:160px;height:160px;border:1px solid #ffffff25;border-radius:50%;box-shadow:0 0 0 17px #ffffff08}
+.practice-orbit-one{transform:rotate(25deg) scaleX(1.5)}
+.practice-orbit-two{transform:rotate(-35deg) scaleX(1.5)}
+.practice-paper{width:128px;height:162px;position:relative;z-index:1;background:linear-gradient(145deg,#fff,#eeedff);border:1px solid #ffffff8a;border-radius:9px;box-shadow:0 18px 45px #080b1c55;transform:rotate(7deg);padding:18px 14px;color:#4a4d79}
+.paper-topline{display:block;font:6px 'DM Mono',monospace;letter-spacing:.08em;margin-bottom:21px}
+.paper-rule{display:block;width:78%;height:4px;border-radius:4px;background:#deddf3;margin:10px 0}
+.paper-rule-long{width:100%;background:#b9b5f0}
+.paper-rule-short{width:55%}
+.paper-check{position:absolute;right:13px;bottom:14px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#7773e8;color:#fff;font-size:14px}
+.practice-spark{position:absolute;color:#d8d3ff;font-size:21px}
+.practice-spark-one{top:18px;right:23%}
+.practice-spark-two{bottom:23px;left:16%}
+.practice-section-heading{margin-top:43px}
+.dpp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:15px}
+.dpp-card{display:grid;grid-template-columns:205px minmax(0,1fr);background:#fff;border:1px solid #e9e9f0;border-radius:16px;overflow:hidden;box-shadow:0 9px 28px #24274b08}
+.dpp-cover{min-height:258px;position:relative;overflow:hidden;padding:20px 19px;background:radial-gradient(circle at 86% 15%,#ffcfad 0 7%,transparent 7.5%),linear-gradient(145deg,#efaa85 0%,#e38a72 50%,#c96e71 100%);color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.dpp-cover:before{content:"";position:absolute;width:210px;height:210px;right:-115px;bottom:-110px;border:1px solid #ffffff55;border-radius:50%;box-shadow:0 0 0 17px #ffffff12,0 0 0 34px #ffffff0d}
+.dpp-cover-top,.dpp-cover-bottom{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;font:8px 'DM Mono',monospace;letter-spacing:.1em}
+.dpp-cover-symbol{position:absolute;right:17px;top:54px;color:#ffffff50;font-size:66px}
+.dpp-cover-title{position:relative;z-index:1;font:800 24px/1.08 'Manrope',sans-serif;letter-spacing:-.055em}
+.dpp-cover-title em{font-family:'Playfair Display',serif;font-weight:500}
+.dpp-cover-bottom{font-size:6px;letter-spacing:.07em}
+.dpp-details{padding:23px 25px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.dpp-tags{display:flex;flex-wrap:wrap;gap:6px}
+.dpp-tag{padding:6px 8px;border-radius:100px;background:#f2f0ff;color:#6e69cc;font:8px 'DM Mono',monospace;letter-spacing:.05em}
+.dpp-tag-science{background:#eef6f1;color:#54866b}
+.dpp-tag-live{background:#fff3e9;color:#b36c49}
+.dpp-details h3{font:800 20px/1.25 'Manrope',sans-serif;letter-spacing:-.035em;color:#20263c;margin:15px 0 7px}
+.dpp-description{max-width:610px;color:#747b8d;font-size:11px;line-height:1.75;margin:0}
+.dpp-meta{width:100%;display:flex;gap:18px;flex-wrap:wrap;margin:15px 0;color:#989daf;font:8px 'DM Mono',monospace}
+.dpp-meta span{display:inline-flex;align-items:center;gap:6px}
+.dpp-meta i{width:6px;height:6px;border-radius:50%;background:#70aa87}
+.dpp-open-link{display:inline-flex;align-items:center;justify-content:space-between;gap:25px;min-height:42px;padding:0 16px;border-radius:9px;background:#171e36;color:#fff;text-decoration:none;font:700 10px 'Manrope',sans-serif;transition:background .2s,transform .2s}
+.dpp-open-link:hover{background:#6f6bdc;transform:translateY(-1px)}
+.dpp-open-link span:last-child{font-size:15px}
+.dpp-source{margin:11px 0 0;color:#a0a4b1;font-size:8px;line-height:1.6}
+.practice-howto{margin-top:54px}
+.practice-howto-heading h2{font:800 clamp(22px,3vw,29px) 'Manrope',sans-serif;letter-spacing:-.045em;margin:12px 0 20px;color:#222840}
+.practice-tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.practice-tips article{display:flex;gap:12px;align-items:flex-start;padding:17px 15px;background:#fff;border:1px solid #ebebf1;border-radius:12px}
+.practice-tips article>span{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:8px;background:#f0efff;color:#706bd4;font:9px 'DM Mono',monospace}
+.practice-tips h3{font:700 10px 'Manrope',sans-serif;color:#333951;margin:1px 0 6px}
+.practice-tips p{font-size:9px;line-height:1.7;color:#858b9c;margin:0}
+.practice-footnote{display:flex;align-items:flex-start;gap:10px;margin-top:25px;padding-top:17px;border-top:1px solid #e9e9ef;color:#858b9d}
+.practice-footnote-icon{color:#7975e9;font-size:17px}
+.practice-footnote p{font-size:9px;line-height:1.7;margin:0}
+@media(max-width:760px){
+ .practice-welcome{grid-template-columns:1fr;padding:25px 24px 12px}
+ .practice-welcome-art{min-height:165px}
+ .dpp-card{grid-template-columns:165px minmax(0,1fr)}
+ .dpp-cover{min-height:250px;padding:16px 14px}
+ .dpp-cover-title{font-size:20px}
+ .dpp-details{padding:18px}
+ .practice-tips{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+ .practice-page{padding:52px 20px 70px}
+ .practice-page .maths-page-heading{gap:10px}
+ .practice-mark{width:62px;height:62px;border-radius:18px;font-size:32px}
+ .practice-welcome{padding:23px 20px 10px}
+ .practice-welcome-art{min-height:145px}
+ .dpp-card{grid-template-columns:1fr}
+ .dpp-cover{min-height:230px}
+ .dpp-cover-title{font-size:25px}
+ .dpp-details{padding:20px}
+ .dpp-details h3{font-size:18px}
+ .practice-section-heading{align-items:flex-end}
+ .practice-section-heading h2{font-size:22px}
+ .practice-howto{margin-top:42px}
+}
