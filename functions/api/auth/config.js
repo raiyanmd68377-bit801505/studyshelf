@@ -12,13 +12,19 @@ export async function onRequestGet({ env }) {
   const csrfToken = enabled && providers.google ? crypto.randomUUID() + crypto.randomUUID() : "";
   const googleNonce = enabled && providers.google ? crypto.randomUUID() + "-" + crypto.randomUUID() : "";
 
-  const headers = {
+  const headers = new Headers({
     "content-type": "application/json; charset=utf-8",
     "cache-control": "no-store"
-  };
+  });
   if (csrfToken) {
-    headers["set-cookie"] = "ss_google_csrf=" + csrfToken + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600";
-    headers["set-cookie"] += ", ss_google_nonce=" + googleNonce + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600";
+    headers.append(
+      "set-cookie",
+      "ss_google_csrf=" + csrfToken + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600"
+    );
+    headers.append(
+      "set-cookie",
+      "ss_google_nonce=" + googleNonce + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600"
+    );
   }
 
   return new Response(JSON.stringify({

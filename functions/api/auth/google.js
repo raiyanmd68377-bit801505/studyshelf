@@ -30,7 +30,7 @@ export async function onRequestPost({ request, env }) {
   }
   if (!user) return json({ error: "ACCOUNT_CREATE_FAILED" }, 500);
 
-  return new Response(JSON.stringify({
+  const response = new Response(JSON.stringify({
     user: {
       id: user.id,
       email: user.email,
@@ -41,16 +41,16 @@ export async function onRequestPost({ request, env }) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
-      "set-cookie": [
-        await sessionCookie(user.id, env),
-        "ss_google_csrf=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0",
-        "ss_google_nonce=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0"
-      ]
+      "set-cookie": await sessionCookie(user.id, env)
     }
   });
-  response.headers.delete("set-cookie");
-  response.headers.append("set-cookie", await sessionCookie(user.id, env));
-  response.headers.append("set-cookie", "ss_google_csrf=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0");
-  response.headers.append("set-cookie", "ss_google_nonce=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0");
+  response.headers.append(
+    "set-cookie",
+    "ss_google_csrf=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0"
+  );
+  response.headers.append(
+    "set-cookie",
+    "ss_google_nonce=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0"
+  );
   return response;
 }
