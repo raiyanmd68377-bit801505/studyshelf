@@ -17,16 +17,19 @@
   <main class="info-page">
     <div class="eyebrow"><span class="eyebrow-line"></span> YOUR PRIVACY MATTERS</div>
     <h1>Privacy, in<br><span class="serif-accent">plain language.</span></h1>
-    <p class="info-lead">Last updated: 19 December 2026. This notice describes the current StudyShelf website and the planned EVIL AI account feature. Account sign-in is not available until the secure service is configured and reviewed.</p>
+    <p class="info-lead">Last updated: 19 December 2026. This notice describes the current StudyShelf website and EVIL AI. EVIL AI sign-in is enabled for controlled testing; public student onboarding remains limited pending an adult-led privacy and consent review.</p>
     <div class="info-content">
       <h2>What StudyShelf asks you for</h2>
-      <p>The public StudyShelf resource library does not require an account to browse chapters and resources. The EVIL AI account feature is being prepared separately and is not currently available.</p>
+      <p>The public StudyShelf resource library does not require an account to browse chapters and resources. EVIL AI requires sign-in for saved, account-linked chats. Sign-in availability does not mean public student onboarding or unrestricted use is approved.</p>
       <p>When EVIL AI accounts are enabled, the available sign-in providers may include Google, Apple and X, depending on which integrations the site owner has configured. StudyShelf receives a stable provider identifier and the profile details that provider shares. These may include email address, display name and profile image. X's basic user profile may not provide an email address. Do not use someone else's account.</p>
 
       <h2>EVIL AI chats and saved history</h2>
-      <p>After account sign-in is enabled, EVIL AI will save the text of questions and answers, chat titles, timestamps and source references to the account's chat history so the learner can reopen chats on another device. This includes what a learner types into the tutor. Uploaded PDF files themselves are not stored in the account database; a question or answer based on an uploaded PDF may still be saved as part of the chat. Accounts using different sign-in providers remain separate unless a future, explicit account-linking flow is completed. StudyShelf does not automatically merge accounts because two providers return matching email addresses.</p>
+      <p>When signed in, EVIL AI saves the text of questions and answers, chat titles, timestamps and source references to the account's chat history so the learner can reopen chats on another device. This includes what a learner types into the tutor. Uploaded PDF files themselves are not stored in the account database; selected PDF text sent with a question and the resulting answer may still be saved as part of the chat. To generate an answer, the message and relevant context are processed by the configured AI model service (currently Cloudflare Workers AI unless a separate model endpoint is configured). Accounts using different sign-in providers remain separate unless a future, explicit account-linking flow is completed. StudyShelf does not automatically merge accounts because two providers return matching email addresses.</p>
       <p>Chats are private to the signed-in account in the application. The site owner and authorised service operators may access stored records when needed to maintain, secure or support the service. Do not enter passwords, home addresses, phone numbers, school IDs, financial details or other sensitive personal information into EVIL AI.</p>
-      <p>Users will be able to sign out and delete their account. Deleting an account removes its stored chats and messages from the application database. This does not remove data that a user previously exported or that a service provider must retain under applicable law.</p>
+      <h2>EVIL AI agent team and performance metrics</h2>
+      <p>EVIL AI uses specialised Research, Builder, Critic and Commander model roles to prepare and review an answer. A Memory &amp; Optimization step compresses recent messages from the active chat for that request; this team feature does not create a permanent cross-chat profile. The agent outputs are combined into one answer. User messages and relevant retrieved context are processed by the configured AI model service to provide the response.</p>
+      <p>To improve reliability and response speed, EVIL AI may record a one-way hashed team identifier linked to the signed-in account, total processing time, whether each agent completed, and the time of the run. This telemetry does not include chat prompts, answers, uploaded PDF text or source content. It is used to tune context compression for later runs. These metrics are removed when the associated account is deleted.
+      <p>Users can sign out and request account deletion from EVIL AI. Deleting an account removes its stored chats, messages and associated EVIL AI team-performance metrics from the application database. This does not remove data that a user previously exported or that a service provider must retain under applicable law.</p>
 
       <h2>Website hosting and security</h2>
       <p>StudyShelf is hosted on Cloudflare Pages. Like most website providers, Cloudflare may process technical and network information needed to deliver, secure and maintain the site, such as the requested page, browser information and network address. This processing is governed by Cloudflare's own services and privacy terms. Read the <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare Privacy Policy</a>.</p>
@@ -51,7 +54,7 @@
       <h2>Changes to this notice</h2>
       <p>As StudyShelf grows, its features and this notice may change. The “Last updated” date above will show when this page was most recently revised.</p>
 
-      <div class="info-notice">This is a plain-language privacy notice, not legal advice. The account feature is not live until its database, sign-in settings, privacy review and required consent arrangements are complete.</div>
+      <div class="info-notice">This is a plain-language privacy notice, not legal advice. EVIL AI sign-in is currently limited to controlled testing. Before opening student accounts more broadly, the service owner must complete an adult-led privacy, security and applicable consent review.</div>
       <a class="back-home" href="index.html">← Back to the shelf</a>
     </div>
   </main>
