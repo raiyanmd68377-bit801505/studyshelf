@@ -1240,8 +1240,9 @@
           ? "X sign-in is not configured yet."
           : "X sign-in could not finish. Please try again.";
       }
-    } catch {
-      showGate("Could not check account setup. Please reload and try again.");
+    } catch (error) {
+      const detail = error && error.message ? error.message : "Network or Cloudflare Pages error.";
+      showGate("Could not check account setup: " + detail + " Please reload once. If it continues, share this exact message with StudyShelf support.");
     }
   }
 
