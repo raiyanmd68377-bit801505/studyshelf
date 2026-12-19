@@ -82,8 +82,11 @@
       const latency = document.createElement("span");
       latency.textContent = metric.success ? (Number(metric.lastLatencyMs || 0) / 1000).toFixed(2) + " s" : "Failed";
       const model = document.createElement("small");
-      model.textContent = String(metric.model || "model unavailable").split("/").pop();
-      model.title = String(metric.model || "");
+      const shortModel = String(metric.model || "model unavailable").split("/").pop();
+      const averageMs = Math.max(0, Number(metric.averageLatencyMs || metric.lastLatencyMs || 0));
+      const samples = Math.max(1, Number(metric.sampleRuns || 1));
+      model.textContent = shortModel + " · avg " + averageMs.toFixed(0) + "ms · n=" + samples;
+      model.title = String(metric.model || "") + " | last " + Number(metric.lastLatencyMs || 0) + "ms | rolling avg " + averageMs.toFixed(0) + "ms across " + samples + " runs";
       card.append(role, latency, model);
       holder.appendChild(card);
     });
