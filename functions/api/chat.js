@@ -109,6 +109,8 @@ export async function onRequestPost({ request, env }) {
   }
 
   const message = cleanText(body.message, 1200);
+  const requestedTeam = cleanText(body.teamType || "study", 20);
+  const teamType = ["study", "research", "builder"].includes(requestedTeam) ? requestedTeam : "study";
   const chatId = cleanText(body.chatId || "", 80);
   const regenerate = body.regenerate === true;
   if (!chatId) return json({ error: "CHAT_REQUIRED", message: "Open a saved chat before sending a message." }, 400);
@@ -279,7 +281,8 @@ export async function onRequestPost({ request, env }) {
   try {
     generated = await generateAgentTeam(env, messages, context, {
       isProjectOwner: String(account.email || "").trim().toLowerCase() === "raiyanmd68377@gmail.com",
-      teamId: await stableId("studyshelf-agent-team-v1:" + account.id)
+      teamType,
+      teamId: await stableId("studyshelf-agent-team-v2:" + account.id + ":" + teamType)
     });
   } catch {
     return json({
