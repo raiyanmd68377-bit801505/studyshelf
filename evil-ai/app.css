@@ -1032,3 +1032,109 @@ button:disabled { cursor: not-allowed; }
   .agent-team-choice { flex: 1; min-height: 29px; padding: 0 8px; font-size: 8px; }
   .agent-team-choice span { font-size: 11px; }
 }
+
+
+/* User-controlled private memory panel */
+.agent-memory-manager {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.agent-memory-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.agent-memory-heading strong {
+  color: var(--text);
+  font-size: 9.5px;
+}
+.agent-memory-heading span {
+  color: var(--subtle);
+  font-size: 8px;
+}
+.agent-memory-entry {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.agent-memory-entry input {
+  min-width: 0;
+  flex: 1;
+  height: 33px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  outline: 0;
+  color: var(--text);
+  background: var(--input);
+  font: inherit;
+  font-size: 9px;
+}
+.agent-memory-entry input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.agent-memory-entry button {
+  flex: 0 0 auto;
+  min-width: 51px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line));
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-size: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.agent-memory-entry button:disabled { opacity: .45; cursor: wait; }
+.agent-memory-hint {
+  margin: 6px 0 7px;
+  color: var(--subtle);
+  font-size: 7.5px;
+  line-height: 1.5;
+}
+.agent-memory-list {
+  display: grid;
+  gap: 5px;
+  max-height: 112px;
+  overflow-y: auto;
+}
+.agent-memory-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+}
+.agent-memory-row span {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.agent-memory-row button {
+  flex: 0 0 auto;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--danger);
+  background: transparent;
+  font-size: 8px;
+  cursor: pointer;
+}
+.agent-memory-empty {
+  color: var(--subtle);
+  font-size: 8px;
+}
+@media (max-width: 680px) {
+  .agent-memory-entry input { height: 31px; font-size: 8.5px; }
+  .agent-memory-entry button { min-width: 45px; font-size: 8px; }
+  .agent-memory-hint { font-size: 7px; }
+  .agent-memory-list { max-height: 95px; }
+}
