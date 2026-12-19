@@ -138,10 +138,15 @@
             <div class="agent-team-heading">
               <div>
                 <div class="agent-team-eyebrow">YOUR PRIVATE AI SQUAD</div>
-                <strong>EVIL AI Agent Team</strong>
-                <p>Five specialists · one coordinated result</p>
+                <strong id="agent-team-title">Study Team</strong>
+                <p id="agent-team-description">Learning, tutoring, practice and revision</p>
               </div>
               <div class="agent-team-state" id="agent-team-status">Ready · 5 agents</div>
+            </div>
+            <div class="agent-team-switcher" role="group" aria-label="Choose your private AI team">
+              <button class="agent-team-choice is-active" type="button" data-team-type="study" aria-pressed="true"><span>◈</span> Study</button>
+              <button class="agent-team-choice" type="button" data-team-type="research" aria-pressed="false"><span>⌕</span> Research</button>
+              <button class="agent-team-choice" type="button" data-team-type="builder" aria-pressed="false"><span>⚒</span> Builder</button>
             </div>
             <div class="agent-team-grid">
               <div class="agent-team-agent" data-agent-id="commander"><span class="agent-team-avatar">C</span><span class="agent-team-copy"><strong>Commander</strong><small>Plans & coordinates</small></span><em>Ready</em></div>
@@ -150,7 +155,7 @@
               <div class="agent-team-agent" data-agent-id="critic"><span class="agent-team-avatar">Q</span><span class="agent-team-copy"><strong>Critic</strong><small>Audits quality & risks</small></span><em>Ready</em></div>
               <div class="agent-team-agent" data-agent-id="memory"><span class="agent-team-avatar">M</span><span class="agent-team-copy"><strong>Memory</strong><small>Compresses context</small></span><em>Ready</em></div>
             </div>
-            <p class="agent-team-note" id="agent-team-note">Your account gets its own team identity. Specialists work together on each request; review metrics help optimize future runs.</p>
+            <p class="agent-team-note" id="agent-team-note">Each account has three private squads. Every squad has its own team identity, specialist roles and performance metrics.</p>
           </section>
           <div class="welcome-screen" id="welcome-screen">
             <div class="welcome-orb" aria-hidden="true">
