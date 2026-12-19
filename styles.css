@@ -1143,3 +1143,76 @@ body.science-reader-active main.maths-page {
     margin: 0 14px 12px 58px;
   }
 }
+
+
+/* Continuous chapter reader: render and vertically scroll through every page. */
+.science-pdf-controls {
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
+  min-height: 50px;
+}
+.science-pdf-page-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  color: #c8d0e2;
+  font: 700 10px/1.4 'Manrope',sans-serif;
+  text-align: right;
+}
+.science-pdf-stage {
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.science-pdf-pages {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 0 12px;
+}
+.science-pdf-page {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: min(100%, 920px);
+  min-width: 0;
+  margin: 0 auto;
+}
+.science-pdf-page-canvas {
+  display: block;
+  flex: 0 0 auto;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+  box-shadow: 0 14px 40px rgba(0,0,0,.30);
+}
+.science-pdf-page-caption {
+  align-self: flex-end;
+  padding: 3px 7px;
+  color: #9aa7bd;
+  font: 8px/1.4 'DM Mono',monospace;
+  letter-spacing: .08em;
+}
+@media(max-width:600px) {
+  .science-pdf-controls {
+    flex-basis: 48px;
+    min-height: 48px;
+    flex-wrap: nowrap;
+    gap: 7px;
+    padding: 6px 9px;
+  }
+  .science-pdf-lock { font-size: 7px; letter-spacing: .08em; }
+  .science-pdf-page-label { font-size: 8px; }
+  .science-pdf-download { min-height: 28px; padding: 0 8px; font-size: 8px; }
+  .science-pdf-stage { padding: 9px 7px; }
+  .science-pdf-pages { gap: 13px; }
+  .science-pdf-page { gap: 4px; }
+}
