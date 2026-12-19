@@ -1138,3 +1138,56 @@ button:disabled { cursor: not-allowed; }
   .agent-memory-hint { font-size: 7px; }
   .agent-memory-list { max-height: 95px; }
 }
+
+
+/* Observable per-role model latency plus OAuth origin help */
+.agent-model-benchmarks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  margin: 8px 0 2px;
+}
+.agent-model-metric {
+  min-width: 0;
+  padding: 6px 7px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
+}
+.agent-model-metric strong {
+  display: block;
+  color: var(--text);
+  font-size: 7.5px;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+.agent-model-metric span {
+  display: block;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 800;
+}
+.agent-model-metric small {
+  display: block;
+  overflow: hidden;
+  margin-top: 3px;
+  color: var(--subtle);
+  font-size: 7px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.google-origin-hint {
+  overflow-wrap: anywhere;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  text-align: left;
+}
+@media (max-width: 680px) {
+  .agent-model-benchmarks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .agent-model-metric { padding: 5px 6px; }
+  .agent-model-metric strong { font-size: 7px; }
+  .agent-model-metric span { font-size: 8px; }
+}
