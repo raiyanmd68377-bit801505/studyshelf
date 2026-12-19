@@ -108,6 +108,31 @@ async function readBody(request) {
   return JSON.parse(raw);
 }
 
+function getVisitorCookie(request) {
+  const cookie = request.headers.get("Cookie") || "";
+  for (const part of cookie.split(";")) {
+    const item = part.trim();
+    if (item.startsWith("ss_ref_visitor=")) {
+      try { return decodeURIComponent(item.slice("ss_ref_visitor=".length)); } catch { return ""; }
+    }
+  }
+  return "";
+}
+
+async function referralUnlocked(request, db) {
+  const visitorId = getVisitorCookie(request);
+  if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return false;
+  const visitorHash = await (await import("../_lib/core.js")).stableId("studyshelf-referral-v1:" + visitorId);
+  const own = await db.prepare(
+    "SELECT code FROM referral_codes WHERE creator_hash = ?"
+  ).bind(visitorHash).first();
+  if (!own?.code) return false;
+  const total = await db.prepare(
+    "SELECT COUNT(*) AS total FROM referral_visits WHERE referral_code = ?"
+  ).bind(own.code).first();
+  return Number(total?.total || 0) >= 10;
+}
+
 export async function onRequestGet({ request, env }) {
   if (!env.EVIL_DB) {
     return json({ error: "STORAGE_NOT_READY", message: "Class storage is not connected." }, 503);
@@ -115,6 +140,10 @@ export async function onRequestGet({ request, env }) {
   try {
     await ensureTable(env.EVIL_DB);
     const auth = await isAdmin(request, env);
+    const unlocked = auth.allowed || await referralUnlocked(request, env.EVIL_DB);
+    if (!unlocked) {
+      return json({ classes: [], canManage: false, unlocked: false, adminState: auth.reason || "LOCKED" });
+    }
     const result = await env.EVIL_DB.prepare(
       "SELECT id, title, teacher_name, description, starts_at, ends_at, status, " +
       "join_url, replay_url, image_url, updated_at FROM live_classes"
@@ -123,7 +152,7 @@ export async function onRequestGet({ request, env }) {
     const classes = sortClasses((result.results || [])
       .map((row) => publicClass(row, now)))
       .slice(0, MAX_CLASSES);
-    return json({ classes, canManage: auth.allowed, adminState: auth.allowed ? "READY" : auth.reason });
+    return json({ classes, canManage: auth.allowed, unlocked: true, adminState: auth.allowed ? "READY" : "LOCKED" });
   } catch {
     return json({ error: "LIVE_CLASSES_UNAVAILABLE", message: "Class list could not be loaded. Please try again." }, 503);
   }
