@@ -64,4 +64,4 @@ Never share Google account passwords or one-time codes. A Search Console verific
 
 ## Analytics
 
-Cloudflare Web Analytics has been enabled for this Pages project. The beacon is automatically added by Cloudflare on the next deployment. View visitors and page-view metrics from the project's Metrics tab or the account's Web Analytics dashboard.
+Cloudflare Web Analytics has been enabled for this Pages project. The beacon is automatically added by Cloudflare on the next deployment. After deployment, visit the public site and verify that visits and page views begin appearing in the Cloudflare Web Analytics dashboard.
