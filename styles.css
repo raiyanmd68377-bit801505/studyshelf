@@ -968,3 +968,29 @@ body.science-reader-active main.maths-page {
   .science-pdf-stage { padding: 10px 7px; }
   .science-pdf-loading { font-size: 10px; }
 }
+
+
+/* Explicitly respect the hidden state of the PDF canvas and show a clear fallback on mobile. */
+#science-pdf-canvas[hidden],
+#science-pdf-fallback-link[hidden] {
+  display: none !important;
+}
+.science-pdf-fallback-link:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  max-width: min(92%, 420px);
+  margin: 14px auto;
+  padding: 12px 16px;
+  border: 1px solid #7773e8;
+  border-radius: 10px;
+  color: #f4f2ff;
+  background: #36336f;
+  font: 700 11px/1.5 'Manrope', sans-serif;
+  text-align: center;
+  text-decoration: none;
+}
+.science-pdf-fallback-link:not([hidden]):hover {
+  background: #4a4594;
+}
