@@ -85,4 +85,9 @@ The account system uses Google Identity Services for sign-in and Cloudflare D1 f
    - \`ACCOUNTS_ENABLED\` — leave unset/false until the privacy and guardian review is complete; set to \`true\` only after all setup is verified.
 6. Redeploy. Test with an adult-owned test Google account first. Confirm one account cannot read another account's chats and that account deletion removes the corresponding D1 records.
 
-Never commit Google client secrets, session secrets, access tokens, or user chat data. The Google client ID is not a password, but the server must still validate every ID token. Keep public sign-up disabled until the site's adult owner has reviewed applicable child-data requirements.
+Never commit Google client secrets, session secrets, access tokens, or user chat data. The Google client ID is not a password, but the server must still validate every ID token. Keep public sign-up disabled until the adult owner has reviewed applicable child-data requirements and a suitable verifiable parental-consent process is ready.
+
+
+### Student account and child-data safeguard
+
+StudyShelf is aimed at school learners, including people under 18. Do not set \`ACCOUNTS_ENABLED=true\` for public student registration based only on a checkbox or an ordinary Google sign-in. India's Digital Personal Data Protection Rules, 2025 schedule Rule 10 (verifiable parental consent for processing a child's personal data) to take effect 18 months after publication on 13 November 2025. Before opening student accounts, the adult responsible for the service must review the current law and implement an appropriate verifiable parental-consent and age-check process. See the [official Gazette of India notification](https://egazette.gov.in/WriteReadData/2025/267650.pdf).
