@@ -838,8 +838,8 @@
     const button = provider === "google" ? $("#google-placeholder") : $("#" + provider + "-signin");
     const state = $("#" + provider + "-state");
     if (!button || !state) return;
-    button.disabled = !(configured && activated);
-    state.textContent = !configured ? "Setup needed" : !activated ? "Activation pending" : "Ready";
+    button.disabled = true;
+    state.textContent = !configured ? "Setup needed" : !activated ? "Activation pending" : "Connecting…";
   }
 
   async function initializeAuth() {
@@ -927,6 +927,7 @@
             text: "continue_with",
             width: 320
           });
+          $("#google-state").textContent = "Ready";
         };
         script.onerror = () => { status.textContent = "Google sign-in could not load. Please reload."; };
         document.head.appendChild(script);
@@ -952,21 +953,28 @@
                 clientId: appleConfig.clientId,
                 scope: "name email",
                 redirectURI: appleConfig.redirectUri,
+                state: appleConfig.state,
                 nonce: appleConfig.nonce,
                 usePopup: true
               });
+              $("#apple-signin").disabled = false;
+              $("#apple-state").textContent = "Ready";
               $("#apple-signin").addEventListener("click", async () => {
                 status.textContent = "Signing in with Apple…";
                 try {
                   const result = await window.AppleID.auth.signIn();
                   const identityToken = result?.authorization?.id_token;
                   if (!identityToken) throw new Error("Apple did not return an identity token.");
+                  if (result?.authorization?.state !== appleConfig.state) {
+                    throw new Error("Apple sign-in state could not be verified.");
+                  }
                   const response = await fetch("/api/auth/apple/verify", {
                     method: "POST",
                     credentials: "same-origin",
                     headers: { "Content-Type": "application/json", "Accept": "application/json" },
                     body: JSON.stringify({
                       identityToken,
+                      state: appleConfig.state,
                       user: result.user || null
                     })
                   });
@@ -988,6 +996,8 @@
         $("#x-signin").addEventListener("click", () => {
           window.location.assign("/api/auth/x/start");
         });
+        $("#x-signin").disabled = false;
+        $("#x-state").textContent = "Ready";
       }
 
       const loginStatus = new URLSearchParams(window.location.search).get("login");

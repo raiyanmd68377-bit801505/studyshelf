@@ -9,7 +9,7 @@ export async function onRequestGet({ env }) {
   const nonce = crypto.randomUUID() + "-" + crypto.randomUUID();
   const state = crypto.randomUUID() + "-" + crypto.randomUUID();
   const redirectUri = env.APPLE_REDIRECT_URI || "https://studyshelf-8el.pages.dev/evil-ai/";
-  return new Response(JSON.stringify({
+  const response = new Response(JSON.stringify({
     enabled: true,
     clientId: env.APPLE_CLIENT_ID,
     redirectUri,
