@@ -6,3 +6,10 @@ compatibility_date = "2026-12-18"
 # Available in Functions as env.AI in Preview and Production.
 [ai]
 binding = "AI"
+
+# Cloudflare D1 database for EVIL AI account and chat storage.
+[[d1_databases]]
+binding = "EVIL_DB"
+database_name = "studyshelf-evil-ai"
+database_id = "fe56eb42-1374-48e5-9184-0160fb4de0c5"
+migrations_dir = "migrations"
