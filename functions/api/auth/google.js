@@ -1,4 +1,4 @@
-import { accountsReady, sameOrigin, verifyGoogleCredential, sessionCookie } from "../../_lib/auth.js";
+import { accountsReady, getCookie, sameOrigin, verifyGoogleCredential, sessionCookie } from "../../_lib/auth.js";
 import { json } from "../../_lib/core.js";
 
 export async function onRequestPost({ request, env }) {
@@ -6,13 +6,9 @@ export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "INVALID_ORIGIN" }, 403);
 
   const body = await request.json().catch(() => null);
-  const cookieToken = (request.headers.get("Cookie") || "").split(";")
-    .map((item) => item.trim())
-    .find((item) => item.startsWith("g_csrf_token="))
-    ?.slice("g_csrf_token=".length) || "";
-
-  if (!body || !cookieToken || typeof body.g_csrf_token !== "string"
-      || cookieToken !== body.g_csrf_token) {
+  if (!body || typeof body.csrfToken !== "string"
+      || !body.csrfToken
+      || getCookie(request, "ss_google_csrf") !== body.csrfToken) {
     return json({ error: "CSRF_CHECK_FAILED" }, 403);
   }
 

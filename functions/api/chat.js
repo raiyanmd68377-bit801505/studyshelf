@@ -1,4 +1,4 @@
-import { accountsReady, getSessionUser } from "../_lib/auth.js";
+import { accountsReady, getSessionUser, sameOrigin } from "../_lib/auth.js";
 import {
   cleanText,
   generateAnswer,
@@ -86,6 +86,7 @@ export async function onRequestPost({ request, env }) {
   if (!accountsReady(env)) {
     return json({ error: "AUTH_SETUP_REQUIRED", message: "EVIL AI accounts are not enabled yet." }, 503);
   }
+  if (!sameOrigin(request)) return json({ error: "INVALID_ORIGIN" }, 403);
   const account = await getSessionUser(request, env);
   if (!account) {
     return json({ error: "AUTH_REQUIRED", message: "Sign in to use EVIL AI." }, 401);

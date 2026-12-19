@@ -873,16 +873,14 @@
         window.google.accounts.id.initialize({
           client_id: config.clientId,
           callback: async (response) => {
-            const csrfCookie = document.cookie.split(";").map((item) => item.trim())
-              .find((item) => item.startsWith("g_csrf_token="));
-            const csrfToken = csrfCookie ? csrfCookie.slice("g_csrf_token=".length) : "";
+            const csrfToken = config.csrfToken || "";
             status.textContent = "Signing in securely…";
             try {
               const loginResponse = await fetch("/api/auth/google", {
                 method: "POST",
                 credentials: "same-origin",
                 headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                body: JSON.stringify({ credential: response.credential, g_csrf_token: csrfToken })
+                body: JSON.stringify({ credential: response.credential, csrfToken })
               });
               const data = await loginResponse.json().catch(() => ({}));
               if (!loginResponse.ok) throw new Error(data.error || "Google sign-in failed.");
