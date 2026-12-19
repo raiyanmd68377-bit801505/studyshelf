@@ -71,7 +71,7 @@ Cloudflare Web Analytics has been enabled for this Pages project. The beacon is 
 
 EVIL AI account sign-in is prepared but remains **disabled by default**. Do not enable public student registration until a parent/guardian has reviewed the privacy notice and the child-account consent process.
 
-The account system uses Google Identity Services for sign-in and Cloudflare D1 for account-owned chat storage. Google ID tokens are verified server-side. Session cookies are HTTP-only, Secure and SameSite=Lax. Chats are stored per internal user ID; the AI endpoint checks chat ownership on every request. Users can sign out or delete their account and saved chats.
+The account system supports Google Identity Services, Sign in with Apple JS and X OAuth 2.0 Authorization Code with PKCE when each provider is configured. Provider identities are mapped to internal user IDs through the D1 `auth_identities` table. Google and Apple identity tokens are verified server-side; X codes are exchanged server-side and the X profile is fetched with a short-lived token. Session cookies are HTTP-only, Secure and SameSite=Lax. Chats are stored per internal user ID; the AI endpoint checks chat ownership on every request. Users can sign out or delete their account and saved chats.
 
 ### One-time Cloudflare setup
 
@@ -91,3 +91,14 @@ Never commit Google client secrets, session secrets, access tokens, or user chat
 ### Student account and child-data safeguard
 
 StudyShelf is aimed at school learners, including people under 18. Do not set \`ACCOUNTS_ENABLED=true\` for public student registration based only on a checkbox or an ordinary Google sign-in. India's Digital Personal Data Protection Rules, 2025 schedule Rule 10 (verifiable parental consent for processing a child's personal data) to take effect 18 months after publication on 13 November 2025. Before opening student accounts, the adult responsible for the service must review the current law and implement an appropriate verifiable parental-consent and age-check process. See the [official Gazette of India notification](https://egazette.gov.in/WriteReadData/2025/267650.pdf).
+
+
+### Social sign-in provider setup
+
+The EVIL AI sign-in screen includes Google, Apple and X options. A provider stays inactive until its credentials are configured, and all account creation remains disabled unless \`ACCOUNTS_ENABLED=true\` is set after adult/guardian privacy review.
+
+- **Google:** set \`GOOGLE_CLIENT_ID\` in Cloudflare Pages secrets/variables. Add \`https://studyshelf-8el.pages.dev\` as an authorised JavaScript origin in Google Cloud.
+- **Apple:** create a Sign in with Apple Services ID in an Apple Developer account, enable it for web authentication, register the domain \`studyshelf-8el.pages.dev\`, and register the return URL \`https://studyshelf-8el.pages.dev/evil-ai/\`. Set the Services ID as \`APPLE_CLIENT_ID\`.
+- **X:** configure OAuth 2.0 Authorization Code with PKCE in an X developer app, allow the \`users.read\` scope, and register the exact callback URL \`https://studyshelf-8el.pages.dev/api/auth/x/callback\`. Set \`X_CLIENT_ID\`; for a confidential Web App, set \`X_CLIENT_SECRET\` as a Cloudflare secret. Set \`X_REDIRECT_URI\` to the same exact callback URL.
+
+Before turning on public registration, run \`migrations/0002_social_auth_identities.sql\` against the D1 database. Never put client secrets or private keys in GitHub. Provider accounts are not automatically merged by matching email addresses.

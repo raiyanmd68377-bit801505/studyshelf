@@ -7,17 +7,21 @@ export async function onRequestGet({ env }) {
   }
 
   const nonce = crypto.randomUUID() + "-" + crypto.randomUUID();
+  const state = crypto.randomUUID() + "-" + crypto.randomUUID();
   const redirectUri = env.APPLE_REDIRECT_URI || "https://studyshelf-8el.pages.dev/evil-ai/";
   return new Response(JSON.stringify({
     enabled: true,
     clientId: env.APPLE_CLIENT_ID,
     redirectUri,
-    nonce
+    nonce,
+    state
   }), {
     headers: {
       "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "set-cookie": "ss_apple_nonce=" + nonce + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600"
+      "cache-control": "no-store"
     }
   });
+  response.headers.append("set-cookie", "ss_apple_nonce=" + nonce + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600");
+  response.headers.append("set-cookie", "ss_apple_state=" + state + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600");
+  return response;
 }

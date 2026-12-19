@@ -822,32 +822,57 @@
   }
 
 
+  async function finishProviderLogin(response, provider) {
+    const status = $("#auth-status");
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || data.error || (provider + " sign-in failed."));
+    const user = data.user || {};
+    $("#auth-gate").hidden = true;
+    $("#workspace").hidden = false;
+    $("#account-controls").hidden = false;
+    $("#account-email").textContent = user.email || user.name || (provider + " account");
+    await loadChats();
+  }
+
+  function setProviderState(provider, configured, activated) {
+    const button = provider === "google" ? $("#google-placeholder") : $("#" + provider + "-signin");
+    const state = $("#" + provider + "-state");
+    if (!button || !state) return;
+    button.disabled = !(configured && activated);
+    state.textContent = !configured ? "Setup needed" : !activated ? "Activation pending" : "Ready";
+  }
+
   async function initializeAuth() {
     const gate = $("#auth-gate");
     const workspace = $("#workspace");
     const status = $("#auth-status");
-    const signInHolder = $("#google-signin-button");
-    const controls = $("#account-controls");
+    const googleHolder = $("#google-signin-button");
+    const googlePlaceholder = $("#google-placeholder");
 
     function showGate(message) {
       gate.hidden = false;
       workspace.hidden = true;
-      controls.hidden = true;
+      $("#account-controls").hidden = true;
       status.textContent = message;
     }
 
     function showWorkspace(user) {
       gate.hidden = true;
       workspace.hidden = false;
-      controls.hidden = false;
+      $("#account-controls").hidden = false;
       $("#account-email").textContent = user.email || user.name || "Signed in";
     }
 
     try {
       const configResponse = await fetch("/api/auth/config", { cache: "no-store" });
       const config = await configResponse.json();
-      if (!config.enabled || !config.clientId) {
-        showGate("Secure sign-in is not activated yet. The database and Google sign-in need setup, and a parent/guardian must review the saved-chat privacy arrangements before student accounts open.");
+      const providers = config.providers || {};
+      setProviderState("google", Boolean(providers.google), Boolean(config.enabled));
+      setProviderState("apple", Boolean(providers.apple), Boolean(config.enabled));
+      setProviderState("x", Boolean(providers.x), Boolean(config.enabled));
+
+      if (!config.enabled) {
+        showGate("Sign-in options are prepared. Provider credentials, secure storage and parent/guardian privacy review must be completed before account registration opens.");
         return;
       }
 
@@ -859,50 +884,118 @@
         return;
       }
 
-      showGate("Sign in with Google to access your saved EVIL AI chats.");
-      status.textContent = "Choose your Google account to continue.";
-      const script = document.createElement("script");
-      script.src = "https://accounts.google.com/gsi/client";
-      script.async = true;
-      script.defer = true;
-      script.onload = () => {
-        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-          status.textContent = "Google sign-in could not load. Check your connection and reload.";
-          return;
-        }
-        window.google.accounts.id.initialize({
-          client_id: config.clientId,
-          callback: async (response) => {
-            const csrfToken = config.csrfToken || "";
-            status.textContent = "Signing in securely…";
-            try {
-              const loginResponse = await fetch("/api/auth/google", {
-                method: "POST",
-                credentials: "same-origin",
-                headers: { "Content-Type": "application/json", "Accept": "application/json" },
-                body: JSON.stringify({ credential: response.credential, csrfToken })
+      showGate("Choose a sign-in provider to access your saved EVIL AI chats.");
+
+      if (providers.google && config.clientId) {
+        const script = document.createElement("script");
+        script.src = "https://accounts.google.com/gsi/client";
+        script.async = true;
+        script.defer = true;
+        script.onload = () => {
+          if (!window.google?.accounts?.id) {
+            status.textContent = "Google sign-in could not load. Check your connection and reload.";
+            return;
+          }
+          window.google.accounts.id.initialize({
+            client_id: config.clientId,
+            callback: async (credentialResponse) => {
+              status.textContent = "Signing in with Google…";
+              try {
+                const response = await fetch("/api/auth/google", {
+                  method: "POST",
+                  credentials: "same-origin",
+                  headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                  body: JSON.stringify({
+                    credential: credentialResponse.credential,
+                    csrfToken: config.csrfToken || ""
+                  })
+                });
+                await finishProviderLogin(response, "Google");
+              } catch (error) {
+                showGate("Google sign-in failed: " + (error.message || "Please try again."));
+              }
+            },
+            auto_select: false,
+            cancel_on_tap_outside: true
+          });
+          googlePlaceholder.hidden = true;
+          googleHolder.hidden = false;
+          window.google.accounts.id.renderButton(googleHolder, {
+            theme: root.dataset.theme === "light" ? "outline" : "filled_black",
+            size: "large",
+            shape: "pill",
+            text: "continue_with",
+            width: 320
+          });
+        };
+        script.onerror = () => { status.textContent = "Google sign-in could not load. Please reload."; };
+        document.head.appendChild(script);
+      }
+
+      if (providers.apple) {
+        try {
+          const appleConfigResponse = await fetch("/api/auth/apple/config", {
+            credentials: "same-origin",
+            cache: "no-store"
+          });
+          const appleConfig = await appleConfigResponse.json();
+          if (appleConfigResponse.ok && appleConfig.enabled) {
+            const script = document.createElement("script");
+            script.src = "https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js";
+            script.async = true;
+            script.onload = () => {
+              if (!window.AppleID?.auth) {
+                status.textContent = "Apple sign-in could not load.";
+                return;
+              }
+              window.AppleID.auth.init({
+                clientId: appleConfig.clientId,
+                scope: "name email",
+                redirectURI: appleConfig.redirectUri,
+                nonce: appleConfig.nonce,
+                usePopup: true
               });
-              const data = await loginResponse.json().catch(() => ({}));
-              if (!loginResponse.ok) throw new Error(data.error || "Google sign-in failed.");
-              showWorkspace(data.user || {});
-              await loadChats();
-            } catch (error) {
-              showGate("Sign-in failed: " + (error.message || "Please try again."));
-            }
-          },
-          auto_select: false,
-          cancel_on_tap_outside: true
+              $("#apple-signin").addEventListener("click", async () => {
+                status.textContent = "Signing in with Apple…";
+                try {
+                  const result = await window.AppleID.auth.signIn();
+                  const identityToken = result?.authorization?.id_token;
+                  if (!identityToken) throw new Error("Apple did not return an identity token.");
+                  const response = await fetch("/api/auth/apple/verify", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                    body: JSON.stringify({
+                      identityToken,
+                      user: result.user || null
+                    })
+                  });
+                  await finishProviderLogin(response, "Apple");
+                } catch (error) {
+                  showGate("Apple sign-in failed: " + (error.message || "Please try again."));
+                }
+              });
+            };
+            script.onerror = () => { status.textContent = "Apple sign-in could not load."; };
+            document.head.appendChild(script);
+          }
+        } catch {
+          status.textContent = "Apple sign-in setup could not be checked.";
+        }
+      }
+
+      if (providers.x) {
+        $("#x-signin").addEventListener("click", () => {
+          window.location.assign("/api/auth/x/start");
         });
-        window.google.accounts.id.renderButton(signInHolder, {
-          theme: root.dataset.theme === "light" ? "outline" : "filled_black",
-          size: "large",
-          shape: "pill",
-          text: "signin_with",
-          width: 280
-        });
-      };
-      script.onerror = () => { status.textContent = "Google sign-in could not load. Check your connection and reload."; };
-      document.head.appendChild(script);
+      }
+
+      const loginStatus = new URLSearchParams(window.location.search).get("login");
+      if (loginStatus && loginStatus !== "success") {
+        status.textContent = loginStatus === "setup"
+          ? "X sign-in is not configured yet."
+          : "X sign-in could not finish. Please try again.";
+      }
     } catch {
       showGate("Could not check account setup. Please reload and try again.");
     }

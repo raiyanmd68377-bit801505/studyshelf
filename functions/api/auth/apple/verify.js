@@ -15,9 +15,11 @@ export async function onRequestPost({ request, env }) {
   if (!sameOrigin(request)) return json({ error: "INVALID_ORIGIN" }, 403);
 
   const nonce = getCookie(request, "ss_apple_nonce");
-  if (!nonce) return json({ error: "APPLE_NONCE_MISSING" }, 403);
+  const savedState = getCookie(request, "ss_apple_state");
+  if (!nonce || !savedState) return json({ error: "APPLE_NONCE_MISSING" }, 403);
 
   const body = await request.json().catch(() => null);
+  if (!body || body.state !== savedState) return json({ error: "APPLE_STATE_INVALID" }, 403);
   const identity = await verifyAppleIdentityToken(body?.identityToken, env, nonce);
   if (!identity) return json({ error: "APPLE_TOKEN_INVALID" }, 401);
 
@@ -44,5 +46,6 @@ export async function onRequestPost({ request, env }) {
     }
   });
   response.headers.append("set-cookie", "ss_apple_nonce=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
+  response.headers.append("set-cookie", "ss_apple_state=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0");
   return response;
 }
