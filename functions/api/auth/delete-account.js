@@ -7,11 +7,17 @@ export async function onRequestDelete({ request, env }) {
   const user = await getSessionUser(request, env);
   if (!user) return json({ error: "AUTH_REQUIRED" }, 401);
 
-  // Remove privacy-minimized agent metrics before deleting the account.
-  // Older accounts may not have created the optional metrics table yet.
+  // Remove every squad's privacy-minimized metrics before deleting the account.
+  // Also clean up legacy single-squad metrics created by the earlier team version.
   try {
-    const teamId = await stableId("studyshelf-agent-team-v1:" + user.id);
-    await env.EVIL_DB.prepare("DELETE FROM agent_team_metrics WHERE team_id = ?").bind(teamId).run();
+    const teamTypes = ["study", "research", "builder"];
+    const teamIds = await Promise.all([
+      ...teamTypes.map((teamType) => stableId("studyshelf-agent-team-v2:" + user.id + ":" + teamType)),
+      stableId("studyshelf-agent-team-v1:" + user.id)
+    ]);
+    await env.EVIL_DB.batch(teamIds.map((teamId) =>
+      env.EVIL_DB.prepare("DELETE FROM agent_team_metrics WHERE team_id = ?").bind(teamId)
+    ));
   } catch {
     // No team metrics exist for this account yet.
   }
