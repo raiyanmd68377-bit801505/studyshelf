@@ -18,8 +18,17 @@ export async function onRequestDelete({ request, env }) {
     await env.EVIL_DB.batch(teamIds.map((teamId) =>
       env.EVIL_DB.prepare("DELETE FROM agent_team_metrics WHERE team_id = ?").bind(teamId)
     ));
+    await env.EVIL_DB.batch(teamIds.map((teamId) =>
+      env.EVIL_DB.prepare("DELETE FROM agent_model_metrics WHERE team_id = ?").bind(teamId)
+    ));
   } catch {
     // No team metrics exist for this account yet.
+  }
+
+  try {
+    await env.EVIL_DB.prepare("DELETE FROM agent_memories WHERE user_id = ?").bind(user.id).run();
+  } catch {
+    // No saved memories exist for this account yet.
   }
 
   // Explicit deletes keep account cleanup reliable even if a database is imported
