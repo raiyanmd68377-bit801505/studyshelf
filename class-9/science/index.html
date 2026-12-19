@@ -50,31 +50,31 @@
 
         <div class="maths-chapter-list science-chapter-list">
           <a class="maths-chapter science-chapter-link" href="?chapter=cell">
-            <span class="chapter-number">02</span><div><h3>Cell: The Building Block of Life</h3><p>PDF pages 1–6 · 6 pages</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">02</span><div><h3>Cell: The Building Block of Life</h3><p>6 pages · Standalone chapter PDF</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=tissues">
-            <span class="chapter-number">03</span><div><h3>Tissues</h3><p>PDF pages 7–11 · 5 pages</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">03</span><div><h3>Tissues</h3><p>5 pages · Standalone chapter PDF</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=motion">
-            <span class="chapter-number">04</span><div><h3>Describing Motion Around Us</h3><p>PDF pages 12–17 · 6 pages</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">04</span><div><h3>Describing Motion Around Us</h3><p>6 pages · Standalone chapter PDF</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=mixtures">
-            <span class="chapter-number">05</span><div><h3>Exploring Mixtures and Their Separation</h3><p>PDF pages 18–21 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">05</span><div><h3>Exploring Mixtures and Their Separation</h3><p>4 pages · Standalone chapter PDF</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=forces">
-            <span class="chapter-number">06</span><div><h3>How Forces Affect Motion</h3><p>PDF pages 22–25 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">06</span><div><h3>How Forces Affect Motion</h3><p>4 pages · Standalone chapter PDF</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=work-energy">
-            <span class="chapter-number">07</span><div><h3>Work, Energy and Simple Machines</h3><p>PDF pages 26–29 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">07</span><div><h3>Work, Energy and Simple Machines</h3><p>4 pages · Standalone chapter PDF</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=atom">
-            <span class="chapter-number">08</span><div><h3>Journey Inside the Atom</h3><p>PDF pages 30–33 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">08</span><div><h3>Journey Inside the Atom</h3><p>4 pages · Standalone chapter PDF</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=reproduction">
-            <span class="chapter-number">09</span><div><h3>Reproduction: How Life Continues</h3><p>PDF pages 34–40 · 7 pages</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">09</span><div><h3>Reproduction: How Life Continues</h3><p>7 pages · Standalone chapter PDF</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=atomic-foundations">
-            <span class="chapter-number">10</span><div><h3>Atomic Foundations of Matter</h3><p>PDF pages 41–44 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">10</span><div><h3>Atomic Foundations of Matter</h3><p>4 pages · Standalone chapter PDF</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
         </div>
 
@@ -100,6 +100,7 @@
           <div id="science-chapter-frame" class="science-reader-frame science-pdf-viewer" role="region" aria-label="Selected Science chapter pages only">
             <div class="science-pdf-controls">
               <span class="science-pdf-lock">THIS CHAPTER ONLY</span>
+              <a id="science-pdf-download" class="science-pdf-download" href="#" download>Download PDF ↓</a>
               <div class="science-pdf-page-controls">
                 <button id="science-pdf-prev" type="button" aria-label="Previous chapter page" disabled>←</button>
                 <span id="science-pdf-page-label">Loading chapter…</span>
@@ -109,7 +110,7 @@
             <div id="science-pdf-stage" class="science-pdf-stage">
               <div id="science-pdf-loading" class="science-pdf-loading" role="status">Loading selected chapter…</div>
               <canvas id="science-pdf-canvas" hidden aria-label="Current page of selected Science chapter"></canvas>
-              <a id="science-pdf-fallback-link" class="science-pdf-fallback-link" hidden href="https://www.dropbox.com/scl/fi/82w63pytnrie36d0p9oui/StudyShelf_Science_Scan_Clean.pdf?rlkey=exisneys0gy0mutf5nc3reetx&dl=0" target="_blank" rel="noopener noreferrer">Open the full Science PDF on Dropbox ↗</a>
+              <a id="science-pdf-fallback-link" class="science-pdf-fallback-link" hidden href="#" download>Open or download this chapter PDF ↗</a>
             </div>
           </div>
           <aside id="evil-ai-panel" class="evil-ai-panel" hidden aria-label="EVIL AI personal study tutor">
@@ -157,15 +158,15 @@
       const PDFJS_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.mjs";
       const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.worker.mjs";
       const chapters = [
-        { id:"cell", number:"02", title:"Cell: The Building Block of Life", start:1, end:6 },
-        { id:"tissues", number:"03", title:"Tissues", start:7, end:11 },
-        { id:"motion", number:"04", title:"Describing Motion Around Us", start:12, end:17 },
-        { id:"mixtures", number:"05", title:"Exploring Mixtures and Their Separation", start:18, end:21 },
-        { id:"forces", number:"06", title:"How Forces Affect Motion", start:22, end:25 },
-        { id:"work-energy", number:"07", title:"Work, Energy and Simple Machines", start:26, end:29 },
-        { id:"atom", number:"08", title:"Journey Inside the Atom", start:30, end:33 },
-        { id:"reproduction", number:"09", title:"Reproduction: How Life Continues", start:34, end:40 },
-        { id:"atomic-foundations", number:"10", title:"Atomic Foundations of Matter", start:41, end:44 }
+        { id:"cell", number:"02", title:"Cell: The Building Block of Life", file:"cell.pdf", pages:6 },
+        { id:"tissues", number:"03", title:"Tissues", file:"tissues.pdf", pages:5 },
+        { id:"motion", number:"04", title:"Describing Motion Around Us", file:"motion.pdf", pages:6 },
+        { id:"mixtures", number:"05", title:"Exploring Mixtures and Their Separation", file:"mixtures.pdf", pages:4 },
+        { id:"forces", number:"06", title:"How Forces Affect Motion", file:"forces.pdf", pages:4 },
+        { id:"work-energy", number:"07", title:"Work, Energy and Simple Machines", file:"work-energy.pdf", pages:4 },
+        { id:"atom", number:"08", title:"Journey Inside the Atom", file:"atom.pdf", pages:4 },
+        { id:"reproduction", number:"09", title:"Reproduction: How Life Continues", file:"reproduction.pdf", pages:7 },
+        { id:"atomic-foundations", number:"10", title:"Atomic Foundations of Matter", file:"atomic-foundations.pdf", pages:4 }
       ];
 
       const params = new URLSearchParams(window.location.search);
@@ -178,13 +179,19 @@
       const pdfStage = document.getElementById("science-pdf-stage");
       const pdfCanvas = document.getElementById("science-pdf-canvas");
       const pdfFallbackLink = document.getElementById("science-pdf-fallback-link");
+      const pdfDownloadLink = document.getElementById("science-pdf-download");
+      const chapterPdfUrl = "/assets/pdfs/science/" + chapter.file;
+      pdfFallbackLink.href = chapterPdfUrl;
+      pdfFallbackLink.download = chapter.file;
+      pdfDownloadLink.href = chapterPdfUrl;
+      pdfDownloadLink.download = chapter.file;
       const pdfLoading = document.getElementById("science-pdf-loading");
       const pdfPageLabel = document.getElementById("science-pdf-page-label");
       const pdfPrev = document.getElementById("science-pdf-prev");
       const pdfNext = document.getElementById("science-pdf-next");
       const fullscreenButton = document.getElementById("reader-fullscreen");
       let sciencePdf = null;
-      let currentPdfPage = chapter.start;
+      let currentPdfPage = 1;
       let activeRenderTask = null;
       let resizeTimer = null;
 
@@ -194,20 +201,18 @@
         chapter.number + " · " + chapter.title;
 
       function updateChapterPageControls() {
-        pdfPrev.disabled = !sciencePdf || currentPdfPage <= chapter.start;
-        pdfNext.disabled = !sciencePdf || currentPdfPage >= chapter.end;
-        pdfPageLabel.textContent =
-          "PDF page " + currentPdfPage + " · " +
-          (currentPdfPage - chapter.start + 1) + " of " + (chapter.end - chapter.start + 1);
+        pdfPrev.disabled = !sciencePdf || currentPdfPage <= 1;
+        pdfNext.disabled = !sciencePdf || currentPdfPage >= chapter.pages;
+        pdfPageLabel.textContent = "Page " + currentPdfPage + " of " + chapter.pages;
       }
 
       async function renderSciencePage(pageNumber) {
-        if (!sciencePdf || pageNumber < chapter.start || pageNumber > chapter.end) return;
+        if (!sciencePdf || pageNumber < 1 || pageNumber > chapter.pages) return;
         currentPdfPage = pageNumber;
         updateChapterPageControls();
         pdfCanvas.hidden = true;
         pdfLoading.hidden = false;
-        pdfLoading.textContent = "Loading PDF page " + pageNumber + "…";
+        pdfLoading.textContent = "Loading page " + pageNumber + " of " + chapter.pages + "…";
         if (activeRenderTask) {
           try { activeRenderTask.cancel(); } catch {}
           activeRenderTask = null;
@@ -251,18 +256,18 @@
       async function loadSciencePdf() {
         try {
           pdfLoading.hidden = false;
-          pdfLoading.textContent = "Opening the Science PDF…";
+          pdfLoading.textContent = "Opening " + chapter.title + " PDF…";
           const pdfjs = await import(PDFJS_MODULE);
           pdfjs.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
           sciencePdf = await pdfjs.getDocument({
-            url: "/api/science-pdf",
+            url: chapterPdfUrl,
             rangeChunkSize: 65536
           }).promise;
 
-          if (chapter.end > sciencePdf.numPages) {
-            throw new Error("The selected chapter range is outside the available PDF.");
+          if (sciencePdf.numPages !== chapter.pages) {
+            throw new Error("This chapter PDF has " + sciencePdf.numPages + " pages; expected " + chapter.pages + ".");
           }
-          await renderSciencePage(chapter.start);
+          await renderSciencePage(1);
         } catch (error) {
           pdfLoading.hidden = false;
           pdfLoading.textContent = "The in-page PDF reader could not connect. Open the source PDF using the link below.";
@@ -300,10 +305,10 @@
       const aiSend = document.getElementById("evil-ai-send");
       const aiPage = document.getElementById("evil-ai-page");
       const aiWeb = document.getElementById("evil-ai-web");
-      aiPage.min = String(chapter.start);
-      aiPage.max = String(chapter.end);
-      aiPage.placeholder = chapter.start + "–" + chapter.end + " only";
-      aiPage.title = "This AI panel can only use pages " + chapter.start + "–" + chapter.end + " from this chapter.";
+      aiPage.min = "1";
+      aiPage.max = String(chapter.pages);
+      aiPage.placeholder = "1–" + chapter.pages + " only";
+      aiPage.title = "This AI panel can only use pages 1–" + chapter.pages + " from this chapter.";
       const aiMessages = document.getElementById("evil-ai-messages");
       const aiHistory = [];
 
@@ -357,7 +362,7 @@
           const configured = state.configured || {};
           const ready = Boolean(configured.workersAI && configured.vectorize);
           aiStatus.textContent = ready
-            ? "EVIL AI is ready. This panel searches only PDF pages " + chapter.start + "–" + chapter.end + "."
+            ? "EVIL AI is ready. This panel searches only this chapter's pages 1–" + chapter.pages + "."
             : "This chapter tutor is waiting for the AI model and Science PDF index to be connected.";
           aiStatus.classList.toggle("evil-ai-ready", ready);
           aiQuestion.disabled = !ready;
@@ -380,8 +385,8 @@
 
         const pageValue = aiPage.value.trim();
         const pdfPage = pageValue ? Number(pageValue) : null;
-        if (pdfPage !== null && (!Number.isInteger(pdfPage) || pdfPage < chapter.start || pdfPage > chapter.end)) {
-          addAiMessage("assistant", "Is chapter ke liye sirf PDF pages " + chapter.start + "–" + chapter.end + " available hain.");
+        if (pdfPage !== null && (!Number.isInteger(pdfPage) || pdfPage < 1 || pdfPage > chapter.pages)) {
+          addAiMessage("assistant", "Is chapter ke liye sirf pages 1–" + chapter.pages + " available hain.");
           return;
         }
 
