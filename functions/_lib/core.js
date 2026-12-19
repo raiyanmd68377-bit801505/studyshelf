@@ -328,15 +328,100 @@ export async function generateAnswer(env, messages, context, identity = {}) {
     const requestedModel = cleanText(roleModelBindings[agentRole] || roleModelDefaults[agentRole] || sharedDefault, 160);
     let model = requestedModel;
     let result;
+    let toolSources = [];
+    const canResearchWeb = agentRole === "research"
+      && identity.enableSearchTool === true
+      && Number(identity.maxSearchResults || 0) > 0;
+    const agentMessages = [...fullMessages];
+    const researchTools = canResearchWeb ? [{
+      type: "function",
+      function: {
+        name: "search_web",
+        description: "Search the approved web search provider for current information when the supplied context is insufficient. Do not search for private information.",
+        parameters: {
+          type: "object",
+          properties: {
+            query: {
+              type: "string",
+              description: "A concise web search query, maximum 300 characters."
+            }
+          },
+          required: ["query"],
+          additionalProperties: false
+        }
+      }
+    }] : undefined;
     try {
       result = await env.AI.run(model, {
-      messages: fullMessages,
-      temperature: 0.45,
-      top_p: 0.85,
-      max_completion_tokens: maxTokens,
-      store: false,
-      chat_template_kwargs: { enable_thinking: false }
+        messages: agentMessages,
+        temperature: 0.45,
+        top_p: 0.85,
+        max_completion_tokens: maxTokens,
+        store: false,
+        chat_template_kwargs: { enable_thinking: false },
+        ...(researchTools ? { tools: researchTools, tool_choice: "auto", parallel_tool_calls: false } : {})
       });
+      const assistantMessage = result?.choices?.[0]?.message;
+      const toolCalls = Array.isArray(assistantMessage?.tool_calls) ? assistantMessage.tool_calls.slice(0, 1) : [];
+      if (toolCalls.length) {
+        agentMessages.push(assistantMessage);
+        for (const call of toolCalls) {
+          const name = call?.function?.name;
+          if (name !== "search_web") {
+            agentMessages.push({
+              role: "tool",
+              tool_call_id: call.id,
+              content: JSON.stringify({ error: "This tool is not available to the Research agent." })
+            });
+            continue;
+          }
+          let args = {};
+          try { args = JSON.parse(call.function.arguments || "{}"); } catch {}
+          const query = cleanText(args.query, 300);
+          if (!query) {
+            agentMessages.push({
+              role: "tool",
+              tool_call_id: call.id,
+              content: JSON.stringify({ error: "A valid search query is required." })
+            });
+            continue;
+          }
+          const search = await searchWeb(env, query);
+          const remaining = Math.min(5, Number(identity.maxSearchResults || 0));
+          const results = (search.results || []).slice(0, remaining);
+          const resultLines = results.map((source, index) => {
+            const sourceNumber = Number(identity.sourceOffset || 0) + index + 1;
+            toolSources.push({
+              type: "web",
+              title: source.title,
+              url: source.url,
+              description: source.description,
+              age: source.age
+            });
+            return "[SOURCE " + sourceNumber + " | WEB: " + source.title + "]\n"
+              + source.description + "\nURL: " + source.url
+              + (source.age ? "\nPublished/updated: " + source.age : "");
+          });
+          const toolContent = resultLines.length
+            ? resultLines.join("\n\n---\n\n")
+            : (search.warning || "The approved search provider returned no usable results.");
+          agentMessages.push({
+            role: "tool",
+            tool_call_id: call.id,
+            content: cleanText(toolContent, 6500)
+          });
+        }
+        // One bounded tool round: no untrusted function can trigger another loop.
+        result = await env.AI.run(model, {
+          messages: agentMessages,
+          temperature: 0.35,
+          top_p: 0.8,
+          max_completion_tokens: maxTokens,
+          store: false,
+          chat_template_kwargs: { enable_thinking: false },
+          tool_choice: "none"
+        });
+      }
     } catch (error) {
       // A role-specific model may be unavailable on a particular account.
       // Fall back to the shared default and keep the team run alive.
@@ -363,7 +448,7 @@ export async function generateAnswer(env, messages, context, identity = {}) {
       };
     }
 
-    return { answer: answer.trim(), model, backend: "cloudflare" };
+    return { answer: answer.trim(), model, backend: "cloudflare", toolSources };
   }
 
   return {
@@ -461,7 +546,8 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
       roleRuns[agentRole] = {
         model: cleanText(result?.model || "", 160),
         elapsedMs: Date.now() - roleStartedAt,
-        success: Boolean(result?.answer)
+        success: Boolean(result?.answer),
+        toolSources: Array.isArray(result?.toolSources) ? result.toolSources : []
       };
       return result;
     } catch {
@@ -592,6 +678,7 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
     answer: finalAnswer,
     model: commander?.model || builder?.model || research?.model || "",
     backend: commander?.backend || builder?.backend || research?.backend || "",
+    toolSources: Array.isArray(roleRuns.research?.toolSources) ? roleRuns.research.toolSources : [],
     team: {
       id: teamId.slice(0, 12),
       type: teamType,
