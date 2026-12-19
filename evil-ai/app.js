@@ -62,6 +62,128 @@
     setAgentTeamState(null, "ready");
   }
 
+  function renderAgentModelBenchmarks(team) {
+    const holder = $("#agent-model-benchmarks");
+    if (!holder) return;
+    holder.replaceChildren();
+    const rows = Array.isArray(team?.optimization?.modelBenchmarks) ? team.optimization.modelBenchmarks : [];
+    if (!rows.length) {
+      const empty = document.createElement("span");
+      empty.className = "agent-memory-empty";
+      empty.textContent = "Per-agent model timings appear after a successful run.";
+      holder.appendChild(empty);
+      return;
+    }
+    rows.forEach((metric) => {
+      const card = document.createElement("div");
+      card.className = "agent-model-metric";
+      const role = document.createElement("strong");
+      role.textContent = String(metric.agentRole || "agent");
+      const latency = document.createElement("span");
+      latency.textContent = metric.success ? (Number(metric.lastLatencyMs || 0) / 1000).toFixed(2) + " s" : "Failed";
+      const model = document.createElement("small");
+      model.textContent = String(metric.model || "model unavailable").split("/").pop();
+      model.title = String(metric.model || "");
+      card.append(role, latency, model);
+      holder.appendChild(card);
+    });
+  }
+
+  async function loadPrivateMemory() {
+    const holder = $("#agent-memory-list");
+    const count = $("#agent-memory-count");
+    if (!holder || !count) return;
+    holder.replaceChildren();
+    const loading = document.createElement("span");
+    loading.className = "agent-memory-empty";
+    loading.textContent = "Loading private memory…";
+    holder.appendChild(loading);
+    try {
+      const response = await fetch("/api/memory", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Memory could not be loaded.");
+      const memories = Array.isArray(data.memories) ? data.memories : [];
+      count.textContent = memories.length + " / 12 saved";
+      holder.replaceChildren();
+      if (!memories.length) {
+        const empty = document.createElement("span");
+        empty.className = "agent-memory-empty";
+        empty.textContent = "No saved notes yet. Add a preference or project detail above.";
+        holder.appendChild(empty);
+        return;
+      }
+      memories.forEach((memory) => {
+        const row = document.createElement("div");
+        row.className = "agent-memory-row";
+        const text = document.createElement("span");
+        text.textContent = memory.content;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.textContent = "Delete";
+        remove.setAttribute("aria-label", "Delete saved memory");
+        remove.addEventListener("click", () => deletePrivateMemory(memory.id));
+        row.append(text, remove);
+        holder.appendChild(row);
+      });
+    } catch (error) {
+      holder.replaceChildren();
+      const failed = document.createElement("span");
+      failed.className = "agent-memory-empty";
+      failed.textContent = error.message || "Private memory could not be loaded.";
+      holder.appendChild(failed);
+    }
+  }
+
+  async function savePrivateMemory() {
+    const input = $("#agent-memory-input");
+    const button = $("#agent-memory-save");
+    const content = String(input.value || "").trim();
+    if (!content) {
+      showToast("Write a short project note or preference first.");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Saving…";
+    try {
+      const response = await fetch("/api/memory", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ content })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || "Memory could not be saved.");
+      input.value = "";
+      await loadPrivateMemory();
+      showToast("Saved to your private EVIL AI memory.");
+    } catch (error) {
+      showToast(error.message || "Memory could not be saved.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Save";
+    }
+  }
+
+  async function deletePrivateMemory(id) {
+    try {
+      const response = await fetch("/api/memory", {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ id })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.deleted) throw new Error(result.message || "Memory could not be deleted.");
+      await loadPrivateMemory();
+      showToast("Saved memory deleted.");
+    } catch (error) {
+      showToast(error.message || "Memory could not be deleted.");
+    }
+  }
+
   function setAgentTeamState(team, phase = "ready") {
     const status = $("#agent-team-status");
     const note = $("#agent-team-note");
@@ -96,6 +218,7 @@
       $("#agent-team-title").textContent = team.name || profile.name;
       $("#agent-team-description").textContent = profile.description;
       status.textContent = team.completed + "/5 agents · " + seconds.toFixed(1) + "s";
+      renderAgentModelBenchmarks(team);
       const optimization = team.optimization || {};
       note.textContent = "Private " + profile.name + " · team " + String(team.id || "").toUpperCase()
         + " · " + (team.reviewCycles || 0) + " review cycle"
@@ -112,6 +235,7 @@
       if (meta) meta.textContent = fallbackStates[id] || labels[id] || "Ready";
     });
     status.textContent = phase === "working" ? "Squad running…" : phase === "error" ? "Retry needed" : "Ready · 5 agents";
+    if (phase === "working") renderAgentModelBenchmarks(null);
     note.textContent = phase === "working"
       ? "Commander is routing the request. Research and Builder run in parallel; Critic reviews their work before final synthesis."
       : phase === "error"
@@ -919,6 +1043,7 @@
     $("#account-controls").hidden = false;
     $("#account-email").textContent = user.email || user.name || (provider + " account");
     await loadChats();
+    await loadPrivateMemory();
   }
 
   function setProviderState(provider, configured, activated) {
@@ -957,6 +1082,11 @@
         throw new Error("Account setup check returned HTTP " + configResponse.status + ".");
       }
       const providers = config.providers || {};
+      const originHint = $("#google-origin-hint");
+      if (originHint && config.origin) {
+        originHint.hidden = false;
+        originHint.textContent = "Google OAuth origin for this page: " + config.origin + ". This exact origin must be registered in Google Cloud Console → OAuth client → Authorized JavaScript origins.";
+      }
       setProviderState("google", Boolean(providers.google), Boolean(config.enabled));
       setProviderState("apple", Boolean(providers.apple), Boolean(config.enabled));
       setProviderState("x", Boolean(providers.x), Boolean(config.enabled));
@@ -977,6 +1107,7 @@
         const me = await meResponse.json();
         showWorkspace(me.user || {});
         await loadChats();
+        await loadPrivateMemory();
         return;
       }
 
@@ -1149,6 +1280,13 @@
     button.addEventListener("click", () => runStudyTool(button.dataset.studyTool));
   });
   $("#refresh-status").addEventListener("click", refreshStatus);
+  $("#agent-memory-save").addEventListener("click", savePrivateMemory);
+  $("#agent-memory-input").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      savePrivateMemory();
+    }
+  });
   document.querySelectorAll("[data-team-type]").forEach((button) => {
     button.addEventListener("click", () => {
       if (pending) {
