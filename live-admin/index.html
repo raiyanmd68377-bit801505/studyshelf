@@ -48,7 +48,7 @@
           <div class="field"><label for="title">Class title *</label><input id="title" name="title" maxlength="120" placeholder="e.g. Class 9 Science — Motion" required></div>
           <div class="field"><label for="teacherName">Teacher name *</label><input id="teacherName" name="teacherName" maxlength="100" value="Prashant Bhaiya" required></div>
           <div class="field"><label for="startsAt">Start date & time (IST) *</label><input id="startsAt" name="startsAt" type="datetime-local" required><span class="hint">Schedule is stored and displayed in India Standard Time.</span></div>
-          <div class="field"><label for="endsAt">End date & time (IST)</label><input id="endsAt" name="endsAt" type="datetime-local"><span class="hint">Optional. When the end time passes, the class moves to Backlog. It stays accessible until an official replay is added.</span></div>
+          <div class="field"><label for="endsAt">End date & time (IST)</label><input id="endsAt" name="endsAt" type="datetime-local" required><span class="hint">Required. At this IST time the class automatically moves to Backlog; extend it if the session runs late.</span></div>
           <div class="field"><label for="status">Class status</label><select id="status" name="status"><option value="scheduled">Upcoming / Scheduled</option><option value="live">Live now</option><option value="backlog">Backlog / Catch up</option><option value="completed">Archive details (not a replay)</option></select></div>
           <div class="field"><label for="joinUrl">Official class / join link</label><input id="joinUrl" name="joinUrl" type="url" placeholder="https://…"></div>
           <div class="field full"><label for="description">Details for students</label><textarea id="description" name="description" maxlength="700" placeholder="Chapter, subject, what students should prepare…"></textarea></div>
@@ -118,7 +118,10 @@
     }
     function clearForm() {
       form.reset(); form.elements.id.value = ""; form.elements.teacherName.value = "Prashant Bhaiya";
-      form.elements.status.value = "scheduled"; form.elements.startsAt.value = indiaParts(Math.floor(Date.now()/1000) + 3600);
+      form.elements.status.value = "scheduled";
+      const defaultStart = Math.floor(Date.now()/1000) + 3600;
+      form.elements.startsAt.value = indiaParts(defaultStart);
+      form.elements.endsAt.value = indiaParts(defaultStart + 90 * 60);
       $("form-title").textContent = "Add a class"; $("save").textContent = "Save class";
       message($("form-note"), "");
     }
@@ -184,7 +187,7 @@
       const payload = {
         id:form.elements.id.value, title:form.elements.title.value.trim(), teacherName:form.elements.teacherName.value.trim(),
         description:form.elements.description.value.trim(), startsAt:parseIndia(form.elements.startsAt.value),
-        endsAt:form.elements.endsAt.value ? parseIndia(form.elements.endsAt.value) : null,
+        endsAt:parseIndia(form.elements.endsAt.value),
         status:form.elements.status.value, joinUrl:form.elements.joinUrl.value.trim(),
         replayUrl:form.elements.replayUrl.value.trim(), imageUrl:form.elements.imageUrl.value.trim()
       };
