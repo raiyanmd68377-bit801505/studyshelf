@@ -11,10 +11,10 @@ import {
 
 const SCIENCE_CHAPTER_RANGES = Object.freeze({
   "cell": { start: 1, end: 6 },
-  "tissues": { start: 7, end: 12 },
-  "motion": { start: 13, end: 18 },
-  "mixtures": { start: 19, end: 22 },
-  "forces": { start: 23, end: 25 },
+  "tissues": { start: 7, end: 11 },
+  "motion": { start: 12, end: 17 },
+  "mixtures": { start: 18, end: 21 },
+  "forces": { start: 22, end: 25 },
   "work-energy": { start: 26, end: 29 },
   "atom": { start: 30, end: 33 },
   "reproduction": { start: 34, end: 40 },
