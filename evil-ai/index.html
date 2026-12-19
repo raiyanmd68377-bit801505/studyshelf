@@ -132,8 +132,26 @@
         <p class="auth-note">Use an account you are allowed to use. StudyShelf never asks for your Google, Apple or X password. Ask a parent or guardian to review the privacy notice before using saved chats.</p>
         <p class="auth-note"><a href="/privacy.html" target="_blank" rel="noopener">Read StudyShelf Privacy</a></p>
       </section>
-      <section class="workspace" id="workspace" hidden aria-label="EVIL AI chat workspace">
+      <section class="workspace" id="workspace" hidden aria-label="EVIL AI multi-agent workspace">
         <div class="chat-column">
+          <section class="agent-team-panel" id="agent-team-panel" aria-label="Your private EVIL AI agent team" aria-live="polite">
+            <div class="agent-team-heading">
+              <div>
+                <div class="agent-team-eyebrow">YOUR PRIVATE AI SQUAD</div>
+                <strong>EVIL AI Agent Team</strong>
+                <p>Five specialists · one coordinated result</p>
+              </div>
+              <div class="agent-team-state" id="agent-team-status">Ready · 5 agents</div>
+            </div>
+            <div class="agent-team-grid">
+              <div class="agent-team-agent" data-agent-id="commander"><span class="agent-team-avatar">C</span><span class="agent-team-copy"><strong>Commander</strong><small>Plans & coordinates</small></span><em>Ready</em></div>
+              <div class="agent-team-agent" data-agent-id="research"><span class="agent-team-avatar">R</span><span class="agent-team-copy"><strong>Research</strong><small>Evidence & edge cases</small></span><em>Ready</em></div>
+              <div class="agent-team-agent" data-agent-id="builder"><span class="agent-team-avatar">B</span><span class="agent-team-copy"><strong>Builder</strong><small>Drafts & solutions</small></span><em>Ready</em></div>
+              <div class="agent-team-agent" data-agent-id="critic"><span class="agent-team-avatar">Q</span><span class="agent-team-copy"><strong>Critic</strong><small>Audits quality & risks</small></span><em>Ready</em></div>
+              <div class="agent-team-agent" data-agent-id="memory"><span class="agent-team-avatar">M</span><span class="agent-team-copy"><strong>Memory</strong><small>Compresses context</small></span><em>Ready</em></div>
+            </div>
+            <p class="agent-team-note" id="agent-team-note">Your account gets its own team identity. Specialists work together on each request; review metrics help optimize future runs.</p>
+          </section>
           <div class="welcome-screen" id="welcome-screen">
             <div class="welcome-orb" aria-hidden="true">
               <span class="orb-core">✦</span>
