@@ -1036,6 +1036,23 @@
   }
 
 
+  async function updateLiveClassManagerAccess() {
+    const button = $("#manage-live-classes");
+    if (!button) return;
+    button.hidden = true;
+    try {
+      const response = await fetch("/api/live-classes", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      if (!response.ok) return;
+      const data = await response.json().catch(() => ({}));
+      button.hidden = data.canManage !== true;
+    } catch {
+      button.hidden = true;
+    }
+  }
+
   async function finishProviderLogin(response, provider) {
     const status = $("#auth-status");
     const data = await response.json().catch(() => ({}));
@@ -1045,6 +1062,7 @@
     $("#workspace").hidden = false;
     $("#account-controls").hidden = false;
     $("#account-email").textContent = user.email || user.name || (provider + " account");
+    await updateLiveClassManagerAccess();
     await loadChats();
     await loadPrivateMemory();
   }
@@ -1109,6 +1127,7 @@
       if (meResponse.ok) {
         const me = await meResponse.json();
         showWorkspace(me.user || {});
+        await updateLiveClassManagerAccess();
         await loadChats();
         await loadPrivateMemory();
         return;
@@ -1245,6 +1264,10 @@
       showGate("Could not check account setup: " + detail + " Please reload once. If it continues, share this exact message with StudyShelf support.");
     }
   }
+
+  $("#manage-live-classes").addEventListener("click", () => {
+    window.location.assign("/live-admin/");
+  });
 
   $("#sign-out").addEventListener("click", async () => {
     try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); } catch {}
