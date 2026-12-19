@@ -224,7 +224,7 @@ export async function searchWeb(env, query) {
   };
 }
 
-function buildSystemPrompt({ isProjectOwner = false, agentRole = "" } = {}) {
+function buildSystemPrompt({ isProjectOwner = false, agentRole = "", teamType = "study" } = {}) {
   const instructions = [
     "You are EVIL AI, the StudyShelf personal study tutor.",
     "CREATOR IDENTITY: EVIL AI is Raiyan’s StudyShelf tutor project, initiated and owned by Raiyan and developed with ChatGPT’s assistance. Its current underlying base model is Google Gemma 4, created by Google and served through Cloudflare Workers AI. If asked who made or created you, explain the distinction clearly: Raiyan created the StudyShelf EVIL AI product/project; ChatGPT helped with its implementation; Google created the Gemma 4 base model; Cloudflare hosts the model service. Never answer only 'Google made me' and never claim Raiyan trained or authored Gemma 4.",
@@ -250,6 +250,12 @@ function buildSystemPrompt({ isProjectOwner = false, agentRole = "" } = {}) {
     reviewer: "AGENT ROLE — QUALITY REVIEW: Check the final deliverable against the user's requirements, accuracy, clarity, and safety. Report only concise issues and a quality score."
   };
   if (roleInstructions[agentRole]) instructions.push(roleInstructions[agentRole]);
+  const teamInstructions = {
+    study: "TEAM MISSION — STUDY TEAM: Prioritise step-by-step teaching, learner-friendly explanations, practice questions, revision, and understanding checks. Adapt to the user's requested language and level.",
+    research: "TEAM MISSION — RESEARCH TEAM: Prioritise rigorous research, evidence quality, source comparisons, date checks, uncertainty, alternatives and edge cases. Never invent browsing or citations.",
+    builder: "TEAM MISSION — BUILDER TEAM: Prioritise producing concrete project plans, code drafts, workflow specifications, checklists and implementation-ready deliverables. Execute only actions supported by explicitly connected tools and verify each action."
+  };
+  instructions.push(teamInstructions[teamType] || teamInstructions.study);
   return instructions.join("\n");
 }
 
@@ -348,6 +354,8 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
   const startedAt = Date.now();
   const requestMessages = Array.isArray(messages) ? messages : [];
   const currentPrompt = [...requestMessages].reverse().find((item) => item.role === "user")?.content || "";
+  const teamType = ["study", "research", "builder"].includes(identity.teamType) ? identity.teamType : "study";
+  const teamName = ({ study: "Study Team", research: "Research Team", builder: "Builder Team" })[teamType];
   const teamId = cleanText(identity.teamId || "session-team", 64);
   let historicalRuns = 0;
   let averageDurationMs = 0;
@@ -373,6 +381,11 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
 
   const memoryBrief = compactTeamMemory(requestMessages, memoryBudget);
   const sharedContext = [
+    "ACTIVE USER TEAM: " + teamName + ". TEAM FOCUS: " + ({
+      study: "learning, tutoring, practice and revision",
+      research: "evidence quality, source analysis, comparisons and edge cases",
+      builder: "implementation-ready plans, code drafts and workflows"
+    })[teamType] + ".",
     context || "No external evidence was retrieved. Do not invent sources.",
     "MEMORY & OPTIMIZATION AGENT — ephemeral context compression for this request only:",
     memoryBrief,
@@ -383,7 +396,8 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
     try {
       return await generateAnswer(env, [{ role: "user", content: currentPrompt }], agentContext, {
         ...identity,
-        agentRole
+        agentRole,
+        teamType
       });
     } catch {
       return { error: "AGENT_UNAVAILABLE", message: agentRole + " agent could not complete this run." };
@@ -457,12 +471,14 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
     backend: commander?.backend || builder?.backend || research?.backend || "",
     team: {
       id: teamId.slice(0, 12),
+      type: teamType,
+      name: teamName,
       agents,
       completed: agents.filter((agent) => ["completed", "fallback"].includes(agent.status)).length,
       elapsedMs: totalMs,
       mode: "parallel-specialists",
       reviewCycles: 1,
-      promptVersion: "team-v1",
+      promptVersion: "team-v2",
       optimization: {
         historicalRuns,
         averageDurationMs: Math.round(averageDurationMs),
