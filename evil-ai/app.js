@@ -865,14 +865,23 @@
 
     try {
       const configResponse = await fetch("/api/auth/config", { cache: "no-store" });
-      const config = await configResponse.json();
+      const config = await configResponse.json().catch(() => ({}));
+      if (!configResponse.ok) {
+        throw new Error("Account setup check returned HTTP " + configResponse.status + ".");
+      }
       const providers = config.providers || {};
       setProviderState("google", Boolean(providers.google), Boolean(config.enabled));
       setProviderState("apple", Boolean(providers.apple), Boolean(config.enabled));
       setProviderState("x", Boolean(providers.x), Boolean(config.enabled));
 
       if (!config.enabled) {
-        showGate("Sign-in options are prepared. Provider credentials, secure storage and parent/guardian privacy review must be completed before account registration opens.");
+        let reason = "Account activation is OFF in this deployment.";
+        if (!providers.google && !providers.apple && !providers.x) {
+          reason = "No sign-in provider is configured. The Google Client ID is missing from this deployment.";
+        } else if (!config.storageReady) {
+          reason = "Secure account storage is not ready. The production D1 binding or SESSION_SECRET (32+ characters) is missing.";
+        }
+        showGate("EVIL AI sign-in is not ready: " + reason + " Ask the site owner to check the Cloudflare Production environment.");
         return;
       }
 
@@ -929,8 +938,11 @@
             width: 320
           });
           $("#google-state").textContent = "Ready";
+          status.textContent = "Google sign-in is ready. Choose the Google account listed as a test user.";
         };
-        script.onerror = () => { status.textContent = "Google sign-in could not load. Please reload."; };
+        script.onerror = () => {
+          status.textContent = "Google sign-in could not load from accounts.google.com. Check the browser connection or extensions, then reload.";
+        };
         document.head.appendChild(script);
       }
 
