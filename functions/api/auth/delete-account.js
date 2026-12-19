@@ -7,7 +7,13 @@ export async function onRequestDelete({ request, env }) {
   const user = await getSessionUser(request, env);
   if (!user) return json({ error: "AUTH_REQUIRED" }, 401);
 
-  await env.EVIL_DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id).run();
+  // Explicit deletes keep account cleanup reliable even if a database is imported
+  // without its foreign-key enforcement settings.
+  await env.EVIL_DB.batch([
+    env.EVIL_DB.prepare("DELETE FROM messages WHERE user_id = ?").bind(user.id),
+    env.EVIL_DB.prepare("DELETE FROM chats WHERE user_id = ?").bind(user.id),
+    env.EVIL_DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id)
+  ]);
 
   return new Response(JSON.stringify({ ok: true }), {
     headers: {

@@ -259,10 +259,14 @@ export async function onRequestPost({ request, env }) {
   }
 
   const savedHistory = await env.EVIL_DB.prepare(
-    "SELECT role, content FROM messages WHERE chat_id = ? AND user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 8"
+    "SELECT id, role, content FROM messages WHERE chat_id = ? AND user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 8"
   ).bind(chatId, account.id).all();
-  const history = validHistory((savedHistory.results || []).reverse());
-  if (regenerate && history.length && history[history.length - 1].role === "assistant") history.pop();
+  const historyRows = (savedHistory.results || []).reverse();
+  let replacedAssistantId = null;
+  if (regenerate && historyRows.length && historyRows[historyRows.length - 1].role === "assistant") {
+    replacedAssistantId = historyRows.pop().id;
+  }
+  const history = validHistory(historyRows);
   const messages = regenerate
     ? history
     : [...history, { role: "user", content: message }];
@@ -293,6 +297,11 @@ export async function onRequestPost({ request, env }) {
 
   const now = Math.floor(Date.now() / 1000);
   const statements = [];
+  if (replacedAssistantId) {
+    statements.push(env.EVIL_DB.prepare(
+      "DELETE FROM messages WHERE id = ? AND chat_id = ? AND user_id = ? AND role = 'assistant'"
+    ).bind(replacedAssistantId, chatId, account.id));
+  }
   if (!regenerate) {
     statements.push(env.EVIL_DB.prepare(
       "INSERT INTO messages (id, chat_id, user_id, role, content, sources_json, created_at) "
