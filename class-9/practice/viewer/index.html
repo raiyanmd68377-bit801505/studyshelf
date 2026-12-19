@@ -8,32 +8,118 @@
 <link rel="icon" href="/favicon.svg">
 <link rel="stylesheet" href="/styles.css">
 <style>
-.viewer-shell{min-height:100vh;background:#10182c;color:#f7f8ff;padding:22px;display:flex;flex-direction:column;gap:16px}
+.viewer-shell{min-height:100vh;background:#10182c;color:#f7f8ff;padding:22px;display:flex;flex-direction:column;gap:14px}
 .viewer-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.viewer-title{font-size:clamp(1.2rem,3vw,1.8rem);font-weight:750}
-.viewer-frame{width:100%;height:calc(100vh - 130px);min-height:520px;border:0;border-radius:16px;background:#fff}
+.viewer-title{font-size:clamp(1.15rem,3vw,1.8rem);font-weight:750}
 .viewer-back{color:#cbd2ff;text-decoration:none;font-weight:650}
-@media(max-width:600px){.viewer-shell{padding:12px}.viewer-frame{height:calc(100vh - 120px);min-height:420px}}
+.viewer-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.viewer-action,.viewer-retry{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:1px solid #60709d;border-radius:10px;background:#202e50;color:#fff;text-decoration:none;font:600 14px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;cursor:pointer}
+.viewer-action:hover,.viewer-retry:hover{background:#2a3c66}
+.viewer-status{margin:0;color:#cbd2ff;font-size:14px;line-height:1.5}
+.viewer-alert{padding:13px 15px;border:1px solid #8c7444;border-radius:12px;background:#302a20;color:#ffe5ac;font-size:14px;line-height:1.5}
+.viewer-alert[hidden],.viewer-tools [hidden]{display:none}
+.viewer-frame{width:100%;height:calc(100vh - 190px);min-height:480px;border:0;border-radius:16px;background:#fff}
+@media(max-width:600px){.viewer-shell{padding:12px}.viewer-top{align-items:flex-start}.viewer-tools{display:grid;grid-template-columns:1fr 1fr}.viewer-action,.viewer-retry{width:100%;box-sizing:border-box;text-align:center}.viewer-frame{height:calc(100vh - 215px);min-height:420px}}
 </style>
 </head>
 <body>
 <main class="viewer-shell">
-<div class="viewer-top"><a class="viewer-back" href="/class-9/practice/">← Practice Library</a><div class="viewer-title" id="viewer-title">StudyShelf · DPP</div></div>
-<iframe class="viewer-frame" id="dpp-frame" title="Daily Practice Problems PDF" referrerpolicy="no-referrer"></iframe>
+  <div class="viewer-top">
+    <a class="viewer-back" href="/class-9/practice/">← Practice Library</a>
+    <div class="viewer-title" id="viewer-title">StudyShelf · DPP</div>
+  </div>
+  <div class="viewer-tools" id="viewer-tools" hidden>
+    <a class="viewer-action" id="open-direct" href="#" target="_blank" rel="noopener noreferrer">Open PDF in New Tab ↗</a>
+    <button class="viewer-retry" id="retry-button" type="button">↻ Retry loading</button>
+  </div>
+  <p class="viewer-status" id="viewer-status" role="status" aria-live="polite">Preparing your practice sheet…</p>
+  <div class="viewer-alert" id="viewer-alert" role="alert" hidden>
+    This PDF is taking longer than expected. The file is hosted externally, so its server or your connection may be slow. Use “Open PDF in New Tab” or try loading it again.
+  </div>
+  <iframe class="viewer-frame" id="dpp-frame" title="Daily Practice Problems PDF" referrerpolicy="no-referrer"></iframe>
 </main>
 <script>
-const params=new URLSearchParams(location.search);
-const docs={
- "atomic-foundations":{title:"Atomic Foundations of Matter",url:"https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//2325700_161_Class%209%20Atomic%20Foundations%20of%20Matter%20%28Next%20Toppers%29%20%281%29.pdf"},
- "reproduction":{title:"Reproduction",url:"https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//7645725_161_ACP%20Reproduction%20Class%209%20%20%28Prashant%20Kirad%29%20by%20tulsi%20%282%29%20%281%29.pdf"},
- "work-energy":{title:"Work & Energy",url:"https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//3961851_161_Work%2C%20Energy%20and%20simple%20machine%20%20%28Prashant%20Kirad%29%20%284%29.pdf"}
-, "atom":{title:"Atom · Journey of Atoms",url:"https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//3417940_145_journey%20of%20atoms%20ACP%20%20%284%29.pdf"},
- "forces":{title:"How Forces Affect Motion",url:"https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//3927299_145_ACP%20HOW%20FORCES%20AFFECT%20MOTION%20%28Prashant%20Kirad%29%20%285%29-compressed.pdf"},
- "mixtures":{title:"Exploring Mixtures and Their Separation",url:"https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//5437845_148_ACP%20Exploring%20Mixtures%20and%20their%20Separation%20%28Prashant%20Kirad%29.pdf"}
+"use strict";
+const params = new URLSearchParams(location.search);
+const docs = {
+  "atomic-foundations": {
+    title: "Atomic Foundations of Matter",
+    url: "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//2325700_161_Class%209%20Atomic%20Foundations%20of%20Matter%20%28Next%20Toppers%29%20%281%29.pdf"
+  },
+  "reproduction": {
+    title: "Reproduction",
+    url: "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//7645725_161_ACP%20Reproduction%20Class%209%20%20%28Prashant%20Kirad%29%20by%20tulsi%20%282%29%20%281%29.pdf"
+  },
+  "work-energy": {
+    title: "Work & Energy",
+    url: "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//3961851_161_Work%2C%20Energy%20and%20simple%20machine%20%20%28Prashant%20Kirad%29%20%284%29.pdf"
+  },
+  "atom": {
+    title: "Atom · Journey of Atoms",
+    url: "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//3417940_145_journey%20of%20atoms%20ACP%20%20%284%29.pdf"
+  },
+  "forces": {
+    title: "How Forces Affect Motion",
+    url: "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//3927299_145_ACP%20HOW%20FORCES%20AFFECT%20MOTION%20%28Prashant%20Kirad%29%20%285%29-compressed.pdf"
+  },
+  "mixtures": {
+    title: "Exploring Mixtures and Their Separation",
+    url: "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//5437845_148_ACP%20Exploring%20Mixtures%20and%20their%20Separation%20%28Prashant%20Kirad%29.pdf"
+  },
+  "cell": {
+    title: "Cell · The Building Block of Life",
+    url: "https://dylnd2lqy6eys.cloudfront.net/1770981347/admin_v2/content/pdf//17109_145_ACP%20Cell%20The%20Building%20Block%20of%20Life%20%281%29.pdf"
+  }
 };
-const doc=docs[params.get("chapter")];
-if(doc){document.title=doc.title+" DPP | StudyShelf";document.getElementById("viewer-title").textContent=doc.title+" · DPP";document.getElementById("dpp-frame").src=doc.url;}
-else{document.getElementById("viewer-title").textContent="DPP not found";document.getElementById("dpp-frame").remove();}
+const doc = docs[params.get("chapter")];
+const title = document.getElementById("viewer-title");
+const status = document.getElementById("viewer-status");
+const alertBox = document.getElementById("viewer-alert");
+const frame = document.getElementById("dpp-frame");
+const tools = document.getElementById("viewer-tools");
+const openDirect = document.getElementById("open-direct");
+const retryButton = document.getElementById("retry-button");
+let loadTimer = null;
+
+function showSlowLoad() {
+  alertBox.hidden = false;
+  status.textContent = "The PDF has not responded yet. You can open the original file directly or retry.";
+}
+
+function startLoad() {
+  if (!doc) return;
+  if (loadTimer) window.clearTimeout(loadTimer);
+  alertBox.hidden = true;
+  status.textContent = "Connecting to the PDF host… The direct-open option is available above.";
+  frame.title = doc.title + " PDF";
+  frame.src = doc.url;
+  loadTimer = window.setTimeout(showSlowLoad, 18000);
+}
+
+if (doc) {
+  document.title = doc.title + " DPP | StudyShelf";
+  title.textContent = doc.title + " · DPP";
+  openDirect.href = doc.url;
+  tools.hidden = false;
+  frame.addEventListener("load", () => {
+    if (loadTimer) window.clearTimeout(loadTimer);
+    loadTimer = null;
+    status.textContent = "The viewer has responded. If the document is blank or shows an error, use “Open PDF in New Tab” above.";
+  });
+  frame.addEventListener("error", showSlowLoad);
+  retryButton.addEventListener("click", () => {
+    status.textContent = "Trying to load the PDF again…";
+    alertBox.hidden = true;
+    frame.src = "about:blank";
+    window.setTimeout(startLoad, 120);
+  });
+  startLoad();
+} else {
+  document.title = "Practice link unavailable | StudyShelf";
+  title.textContent = "Practice link unavailable";
+  status.textContent = "This chapter link could not be matched. Return to the Practice Library and choose the chapter again.";
+  frame.remove();
+}
 </script>
 </body>
 </html>
