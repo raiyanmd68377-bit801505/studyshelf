@@ -71,7 +71,7 @@
   }
 
   function inviteUrl() {
-    const url = new URL("/invite", window.location.origin);
+    const url = new URL("/api/referrals/visit", window.location.origin);
     url.searchParams.set("code", myCode);
     return url.toString();
   }
