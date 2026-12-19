@@ -189,7 +189,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     </div>
     <div class="rules">
       <div class="rule"><span class="rule-no">01 · SCORING</span><b>One mark per correct answer</b>No negative marking. Unanswered and incorrect questions score zero.</div>
-      <div class="rule"><span class="rule-no">02 · STRICT MODE</span><b>Fullscreen and tab monitoring</b>Leaving the test tab or exiting fullscreen counts as a warning. Three detected violations auto-submit the paper.</div>
+      <div class="rule"><span class="rule-no">02 · STRICT MODE</span><b>Fullscreen and tab monitoring</b>Browsers cannot be fully locked. Tab switches and fullscreen exits are monitored; three detected violations auto-submit the paper.</div>
       <div class="rule"><span class="rule-no">03 · REVIEW</span><b>Every mistake is explained</b>Results show your answer, the correct answer and a short reason. Best scores are saved on this device only.</div>
     </div>
     <div class="notice" id="hubNotice" role="status"></div>
@@ -303,7 +303,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     $("hubView").style.display = name==="hub" ? "block" : "none";
     $("examView").style.display = name==="exam" ? "block" : "none";
     $("resultView").style.display = name==="result" ? "block" : "none";
-    window.scrollTo({top:0,behavior:"instant"});
+    window.scrollTo(0,0);
   }
   function setToast(message){
     $("examToast").textContent = message;
@@ -382,7 +382,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     showView("exam");
     renderQuestion();
     updateTimer();
-    timerHandle = window.setInterval(updateTimer,250);
+    timerHandle = window.setInterval(updateTimer,1000);
     window.addEventListener("beforeunload",guardUnload);
     if(fullscreenPromise && typeof fullscreenPromise.catch==="function"){
       fullscreenPromise.catch(()=>setToast("Fullscreen could not be enabled by this browser. The timed test will continue with tab-switch monitoring."));
