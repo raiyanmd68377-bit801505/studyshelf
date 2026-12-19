@@ -176,10 +176,10 @@ If a tool is unavailable, state the blocker and provide the best safe partial re
 - Uploaded PDF text is extracted in the browser and selected passages are sent with the current request; the PDF file itself is not uploaded to the account database.
 - The Builder role produces code drafts, workflow plans and implementation-ready content. It does not have a GitHub write token, shell, general browser-control tool, email/calendar integration or permission to change other services from inside EVIL AI.
 - No external side-effect tools are currently connected to the EVIL AI runtime. Add them one at a time through server-side allowlisted adapters with per-user authorization, rate limits, audit records and explicit approval for high-impact actions.
-- The Memory role currently performs deterministic compression of recent messages from the active chat. It is not a separate model call or a permanent cross-chat preference store.
-- Research and Builder use the same configured base model in separate role prompts; they are not separate model providers.
-- The three squad selections are browser-persisted on the current device. Their identities and metrics are isolated by account and squad type, while the active conversation history remains account-owned and is available as context to whichever squad is selected.
-- The system has not yet been benchmarked to establish a 10x speedup. The aim is concurrent research/drafting, compact context, bounded critique and measured optimisation.
+- The Memory role combines deterministic compression of recent chat context with optional user-approved durable notes. Each account can save up to 12 short notes, view them, and delete them. Saved notes are treated as untrusted reference context and are never allowed to override system or safety rules.
+- Default Cloudflare Workers AI routing uses GLM-4.7-Flash for Research and Critic and Gemma 4 26B A4B for Builder and Commander. If a role-specific model call fails, the role may fall back to the shared configured model. A custom model endpoint configured by the site owner overrides the per-role Workers AI mapping.
+- Per-agent model ID, latency, success and rolling 30-day averages are recorded without storing prompts, answers or PDF text. These are observed runtime metrics, not a controlled A/B benchmark. Do not claim a 10x speedup until a representative benchmark supports it.
+- The three squad selections are browser-persisted on the current device. Their identities, saved notes and metrics are isolated by account and squad type, while active conversation history remains account-owned and can be used as context by whichever squad is selected.
 
 ## Current implementation notes
 
@@ -188,4 +188,4 @@ If a tool is unavailable, state the blocker and provide the best safe partial re
 - The five-agent squad is displayed in the EVIL AI workspace.
 - Per-user, per-squad team identity is derived from the authenticated account and squad type.
 - The D1 `agent_team_metrics` table stores non-content run telemetry separately for each squad.
-- The current self-improvement loop uses bounded review and adaptive context compression. It does not autonomously rewrite production prompts or code.
+- The current self-improvement loop uses bounded review, user-approved cross-chat notes, adaptive context compression and measured per-agent model latency/success. It does not autonomously rewrite production prompts or code.
