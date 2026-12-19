@@ -887,6 +887,26 @@ body.science-reader-active main.maths-page {
   color: #dbe2f3;
   background: #121c2d;
 }
+
+.science-pdf-download {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 11px;
+  border: 1px solid #555f78;
+  border-radius: 8px;
+  color: #e8eaff;
+  background: #202b41;
+  font: 700 9px/1 'Manrope', sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.science-pdf-download:hover {
+  border-color: #8f87ff;
+  background: #302f59;
+}
 .science-pdf-lock {
   color: #9da9c3;
   font: 800 9px/1 'Manrope', sans-serif;
@@ -960,9 +980,16 @@ body.science-reader-active main.maths-page {
 }
 @media (max-width: 600px) {
   .science-reader-body .science-pdf-viewer { min-width: 0; }
-  .science-pdf-controls { flex-basis: 46px; min-height: 46px; padding: 6px 9px; }
-  .science-pdf-lock { font-size: 7px; letter-spacing: .1em; }
-  .science-pdf-page-controls { gap: 6px; }
+  .science-pdf-controls {
+    flex-basis: 76px;
+    min-height: 76px;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 7px 9px;
+  }
+  .science-pdf-lock { flex: 1 1 auto; font-size: 7px; letter-spacing: .1em; }
+  .science-pdf-download { min-height: 27px; padding: 0 8px; font-size: 8px; }
+  .science-pdf-page-controls { flex: 1 1 100%; justify-content: center; gap: 6px; }
   .science-pdf-page-controls button { width: 29px; height: 29px; }
   .science-pdf-page-controls span { min-width: 118px; font-size: 8.5px; }
   .science-pdf-stage { padding: 10px 7px; }
