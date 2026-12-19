@@ -1,3 +1,4 @@
+import { accountsReady, getSessionUser } from "../_lib/auth.js";
 import {
   cleanText,
   generateAnswer,
@@ -82,6 +83,13 @@ function validHistory(history) {
 }
 
 export async function onRequestPost({ request, env }) {
+  if (!accountsReady(env)) {
+    return json({ error: "AUTH_SETUP_REQUIRED", message: "EVIL AI accounts are not enabled yet." }, 503);
+  }
+  const account = await getSessionUser(request, env);
+  if (!account) {
+    return json({ error: "AUTH_REQUIRED", message: "Sign in to use EVIL AI." }, 401);
+  }
   if (!isWithinRateLimit(request)) {
     return json({ error: "RATE_LIMITED", message: "Too many requests from this connection. Please wait one minute and try again." }, 429);
   }
@@ -99,6 +107,13 @@ export async function onRequestPost({ request, env }) {
   }
 
   const message = cleanText(body.message, 1200);
+  const chatId = cleanText(body.chatId || "", 80);
+  const regenerate = body.regenerate === true;
+  if (!chatId) return json({ error: "CHAT_REQUIRED", message: "Open a saved chat before sending a message." }, 400);
+  const ownedChat = await env.EVIL_DB.prepare(
+    "SELECT id, title FROM chats WHERE id = ? AND user_id = ? LIMIT 1"
+  ).bind(chatId, account.id).first();
+  if (!ownedChat) return json({ error: "CHAT_NOT_FOUND", message: "That chat does not belong to this account." }, 404);
   if (message.length < 2) {
     return json({ error: "MESSAGE_REQUIRED", message: "Type a question first." }, 400);
   }
@@ -242,8 +257,14 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  const history = validHistory(body.history);
-  const messages = [...history, { role: "user", content: message }];
+  const savedHistory = await env.EVIL_DB.prepare(
+    "SELECT role, content FROM messages WHERE chat_id = ? AND user_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 8"
+  ).bind(chatId, account.id).all();
+  const history = validHistory((savedHistory.results || []).reverse());
+  if (regenerate && history.length && history[history.length - 1].role === "assistant") history.pop();
+  const messages = regenerate
+    ? history
+    : [...history, { role: "user", content: message }];
   const context = contextParts.length
     ? contextParts.join("\n\n---\n\n")
     : "No PDF or web sources were retrieved for this request. Do not invent source citations.";
@@ -269,7 +290,31 @@ export async function onRequestPost({ request, env }) {
     }, 503);
   }
 
+  const now = Math.floor(Date.now() / 1000);
+  const statements = [];
+  if (!regenerate) {
+    statements.push(env.EVIL_DB.prepare(
+      "INSERT INTO messages (id, chat_id, user_id, role, content, sources_json, created_at) "
+      + "VALUES (?, ?, ?, 'user', ?, '[]', ?)"
+    ).bind(crypto.randomUUID(), chatId, account.id, message, now));
+    if (ownedChat.title === "New chat") {
+      const nextTitle = message.replace(/\s+/g, " ").slice(0, 48) || "New chat";
+      statements.push(env.EVIL_DB.prepare(
+        "UPDATE chats SET title = ?, updated_at = ? WHERE id = ? AND user_id = ?"
+      ).bind(nextTitle, now, chatId, account.id));
+    }
+  }
+  statements.push(env.EVIL_DB.prepare(
+    "INSERT INTO messages (id, chat_id, user_id, role, content, sources_json, created_at) "
+    + "VALUES (?, ?, ?, 'assistant', ?, ?, ?)"
+  ).bind(crypto.randomUUID(), chatId, account.id, generated.answer, JSON.stringify(sources.slice(0, 8)), now));
+  statements.push(env.EVIL_DB.prepare(
+    "UPDATE chats SET updated_at = ? WHERE id = ? AND user_id = ?"
+  ).bind(now, chatId, account.id));
+  await env.EVIL_DB.batch(statements);
+
   return json({
+    chatId,
     answer: generated.answer,
     sources,
     warnings,

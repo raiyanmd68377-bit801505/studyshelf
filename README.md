@@ -65,3 +65,24 @@ Never share Google account passwords or one-time codes. A Search Console verific
 ## Analytics
 
 Cloudflare Web Analytics has been enabled for this Pages project. The beacon is automatically added by Cloudflare on the next deployment. After deployment, visit the public site and verify that visits and page views begin appearing in the Cloudflare Web Analytics dashboard.
+
+
+## EVIL AI accounts and saved chats
+
+EVIL AI account sign-in is prepared but remains **disabled by default**. Do not enable public student registration until a parent/guardian has reviewed the privacy notice and the child-account consent process.
+
+The account system uses Google Identity Services for sign-in and Cloudflare D1 for account-owned chat storage. Google ID tokens are verified server-side. Session cookies are HTTP-only, Secure and SameSite=Lax. Chats are stored per internal user ID; the AI endpoint checks chat ownership on every request. Users can sign out or delete their account and saved chats.
+
+### One-time Cloudflare setup
+
+1. Create a Cloudflare D1 database for StudyShelf.
+2. Run the SQL in \`migrations/0001_evil_ai_accounts.sql\` against that database.
+3. In Cloudflare Pages → StudyShelf → Settings → Bindings, add a D1 database binding named \`EVIL_DB\` and select the database. Redeploy after adding the binding.
+4. Create a Google OAuth web client for the exact origin \`https://studyshelf-8el.pages.dev\`. Add that origin to its authorised JavaScript origins.
+5. In Cloudflare Pages → Settings → Variables and Secrets, add:
+   - \`GOOGLE_CLIENT_ID\` — the public OAuth web client ID (also used by the server to check the token audience).
+   - \`SESSION_SECRET\` — a randomly generated secret of at least 32 characters. Store it only in Cloudflare secrets, never in GitHub.
+   - \`ACCOUNTS_ENABLED\` — leave unset/false until the privacy and guardian review is complete; set to \`true\` only after all setup is verified.
+6. Redeploy. Test with an adult-owned test Google account first. Confirm one account cannot read another account's chats and that account deletion removes the corresponding D1 records.
+
+Never commit Google client secrets, session secrets, access tokens, or user chat data. The Google client ID is not a password, but the server must still validate every ID token. Keep public sign-up disabled until the site's adult owner has reviewed applicable child-data requirements.

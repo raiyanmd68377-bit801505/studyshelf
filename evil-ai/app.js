@@ -70,65 +70,70 @@
 
 
   function persistPinnedChats() {
-    const pinned = chats.filter((chat) => chat.pinned).slice(0, 10).map((chat) => ({
+    // Conversation content is stored server-side in the signed-in user's account.
+  }
+
+  async function loadChats() {
+    const response = await fetch("/api/chats", { credentials: "same-origin", cache: "no-store" });
+    if (!response.ok) throw new Error("Could not load saved chats.");
+    const data = await response.json();
+    chats.splice(0, chats.length, ...(data.chats || []).map((chat) => ({
       id: chat.id,
-      title: chat.title,
-      pinned: true,
-      messages: chat.messages.slice(-40).map((message) => ({
-        role: message.role,
-        content: String(message.content || "").slice(0, 3500),
-        sources: Array.isArray(message.sources) ? message.sources.slice(0, 8) : [],
-        feedback: message.feedback || null
-      }))
-    }));
-    try {
-      localStorage.setItem(PINNED_KEY, JSON.stringify(pinned));
-    } catch {
-      showToast("Pinned chat storage is full. Unpin an older chat and try again.");
-    }
+      title: chat.title || "New chat",
+      pinned: Boolean(chat.pinned),
+      messages: []
+    })));
+    renderChatList();
+    if (chats.length) await openChat(chats[0].id);
+    else await createChat();
   }
 
-  function loadPinnedChats() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(PINNED_KEY) || "[]");
-      if (!Array.isArray(saved)) return;
-      saved.slice(0, 10).forEach((chat) => {
-        if (!chat || typeof chat.id !== "string" || !Array.isArray(chat.messages)) return;
-        chats.push({
-          id: chat.id,
-          title: String(chat.title || "Pinned chat").slice(0, 80),
-          pinned: true,
-          messages: chat.messages.slice(-40).filter((message) =>
-            message && ["user", "assistant"].includes(message.role) && typeof message.content === "string"
-          ).map((message) => ({
-            role: message.role,
-            content: message.content.slice(0, 3500),
-            sources: Array.isArray(message.sources) ? message.sources.slice(0, 8) : [],
-            feedback: ["like", "dislike"].includes(message.feedback) ? message.feedback : null
-          }))
-        });
-      });
-    } catch {
-      try { localStorage.removeItem(PINNED_KEY); } catch {}
-    }
-  }
-
-  function togglePin(chatId) {
+  async function openChat(chatId) {
     const chat = chats.find((item) => item.id === chatId);
     if (!chat) return;
-    if (!chat.pinned && !chat.messages.length) {
-      showToast("Send a message before pinning the whole chat.");
+    const response = await fetch("/api/chats/" + encodeURIComponent(chatId), {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    if (!response.ok) {
+      showToast("Could not open this saved chat.");
       return;
     }
-    if (!chat.pinned && chats.filter((item) => item.pinned).length >= 10) {
-      showToast("You can pin up to 10 complete chats.");
-      return;
-    }
-    chat.pinned = !chat.pinned;
-    persistPinnedChats();
+    const data = await response.json();
+    chat.messages = (data.messages || []).map((message) => ({
+      id: message.id,
+      role: message.role,
+      content: message.content,
+      sources: Array.isArray(message.sources) ? message.sources : [],
+      feedback: null
+    }));
+    activeChatId = chat.id;
+    stopSpeaking();
     renderChatList();
+    renderConversation();
     updateChatToolbar();
-    showToast(chat.pinned ? "Whole chat pinned on this device." : "Chat unpinned.");
+    closeMobileSidebar();
+  }
+
+  async function togglePin(chatId) {
+    const chat = chats.find((item) => item.id === chatId);
+    if (!chat) return;
+    const next = !chat.pinned;
+    try {
+      const response = await fetch("/api/chats/" + encodeURIComponent(chatId), {
+        method: "PATCH",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ pinned: next })
+      });
+      if (!response.ok) throw new Error("Save failed");
+      chat.pinned = next;
+      renderChatList();
+      updateChatToolbar();
+      showToast(next ? "Chat pinned to your account." : "Chat unpinned.");
+    } catch {
+      showToast("Could not update the saved chat.");
+    }
   }
 
   function stopSpeaking() {
@@ -170,15 +175,26 @@
     window.speechSynthesis.speak(utterance);
   }
 
-  function createChat() {
-    const chat = { id: makeId(), title: "New chat", messages: [], pinned: false };
-    chats.unshift(chat);
-    activeChatId = chat.id;
-    renderChatList();
-    renderConversation();
-    updateChatToolbar();
-    promptInput.focus();
-    closeMobileSidebar();
+  async function createChat() {
+    try {
+      const response = await fetch("/api/chats", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Accept": "application/json" }
+      });
+      if (!response.ok) throw new Error("Could not create chat.");
+      const data = await response.json();
+      const chat = { id: data.id, title: data.title || "New chat", messages: [], pinned: false };
+      chats.unshift(chat);
+      activeChatId = chat.id;
+      renderChatList();
+      renderConversation();
+      updateChatToolbar();
+      promptInput.focus();
+      closeMobileSidebar();
+    } catch {
+      showToast("Sign in again to create a saved chat.");
+    }
   }
 
   function updateChatToolbar() {
@@ -238,14 +254,7 @@
         const labelNode = document.createElement("span");
         labelNode.textContent = chat.title;
         open.append(icon, labelNode);
-        open.addEventListener("click", () => {
-          activeChatId = chat.id;
-          stopSpeaking();
-          renderChatList();
-          renderConversation();
-          updateChatToolbar();
-          closeMobileSidebar();
-        });
+        open.addEventListener("click", () => openChat(chat.id));
 
         const pin = document.createElement("button");
         pin.type = "button";
@@ -483,14 +492,10 @@
   async function sendMessage(text, options = {}) {
     const message = String(text || "").trim();
     if (!message || pending) return;
-    if (!activeChat()) createChat();
+    if (!activeChat()) await createChat();
     const chat = activeChat();
+    if (!chat) return;
     const addUserMessage = options.addUserMessage !== false;
-    const historySource = addUserMessage ? chat.messages : chat.messages.slice(0, -1);
-    const history = historySource.slice(-6).map((item) => ({
-      role: item.role,
-      content: String(item.content || "").slice(0, 900)
-    }));
     if (addUserMessage) addMessage("user", message);
     promptInput.value = "";
     resizeInput();
@@ -510,7 +515,8 @@
           pdfPage: null,
           uploadedDocument: selectUploadedPdfPages(message),
           useWebSearch: webSearch.checked,
-          history
+          chatId: chat.id,
+          regenerate: options.regenerate === true
         })
       });
       const result = await response.json().catch(() => ({}));
@@ -586,7 +592,7 @@
     chat.messages = chat.messages.slice(0, lastIndex);
     if (chat.pinned) persistPinnedChats();
     renderConversation();
-    sendMessage(prompt, { addUserMessage: false });
+    sendMessage(prompt, { addUserMessage: false, regenerate: true });
   }
 
   function runStudyTool(kind) {
@@ -815,6 +821,115 @@
     $("#mobile-scrim").classList.remove("show");
   }
 
+
+  async function initializeAuth() {
+    const gate = $("#auth-gate");
+    const workspace = $("#workspace");
+    const status = $("#auth-status");
+    const signInHolder = $("#google-signin-button");
+    const controls = $("#account-controls");
+
+    function showGate(message) {
+      gate.hidden = false;
+      workspace.hidden = true;
+      controls.hidden = true;
+      status.textContent = message;
+    }
+
+    function showWorkspace(user) {
+      gate.hidden = true;
+      workspace.hidden = false;
+      controls.hidden = false;
+      $("#account-email").textContent = user.email || user.name || "Signed in";
+    }
+
+    try {
+      const configResponse = await fetch("/api/auth/config", { cache: "no-store" });
+      const config = await configResponse.json();
+      if (!config.enabled || !config.clientId) {
+        showGate("Secure sign-in is not activated yet. The database and Google sign-in need setup, and a parent/guardian must review the saved-chat privacy arrangements before student accounts open.");
+        return;
+      }
+
+      const meResponse = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+      if (meResponse.ok) {
+        const me = await meResponse.json();
+        showWorkspace(me.user || {});
+        await loadChats();
+        return;
+      }
+
+      showGate("Sign in with Google to access your saved EVIL AI chats.");
+      status.textContent = "Choose your Google account to continue.";
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+          status.textContent = "Google sign-in could not load. Check your connection and reload.";
+          return;
+        }
+        window.google.accounts.id.initialize({
+          client_id: config.clientId,
+          callback: async (response) => {
+            const csrfCookie = document.cookie.split(";").map((item) => item.trim())
+              .find((item) => item.startsWith("g_csrf_token="));
+            const csrfToken = csrfCookie ? csrfCookie.slice("g_csrf_token=".length) : "";
+            status.textContent = "Signing in securely…";
+            try {
+              const loginResponse = await fetch("/api/auth/google", {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                body: JSON.stringify({ credential: response.credential, g_csrf_token: csrfToken })
+              });
+              const data = await loginResponse.json().catch(() => ({}));
+              if (!loginResponse.ok) throw new Error(data.error || "Google sign-in failed.");
+              showWorkspace(data.user || {});
+              await loadChats();
+            } catch (error) {
+              showGate("Sign-in failed: " + (error.message || "Please try again."));
+            }
+          },
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+        window.google.accounts.id.renderButton(signInHolder, {
+          theme: root.dataset.theme === "light" ? "outline" : "filled_black",
+          size: "large",
+          shape: "pill",
+          text: "signin_with",
+          width: 280
+        });
+      };
+      script.onerror = () => { status.textContent = "Google sign-in could not load. Check your connection and reload."; };
+      document.head.appendChild(script);
+    } catch {
+      showGate("Could not check account setup. Please reload and try again.");
+    }
+  }
+
+  $("#sign-out").addEventListener("click", async () => {
+    try { await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" }); } catch {}
+    window.location.reload();
+  });
+
+  $("#delete-account").addEventListener("click", async () => {
+    const confirmed = window.confirm("Permanently delete your EVIL AI account and all saved chats? This cannot be undone.");
+    if (!confirmed) return;
+    try {
+      const response = await fetch("/api/auth/delete-account", {
+        method: "DELETE",
+        credentials: "same-origin"
+      });
+      if (!response.ok) throw new Error("Account could not be deleted.");
+      window.location.reload();
+    } catch {
+      showToast("Account deletion failed. Please try again.");
+    }
+  });
+
   $("#theme-toggle").addEventListener("click", () => {
     applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
   });
@@ -850,8 +965,8 @@
   });
 
   document.querySelectorAll("[data-prompt]").forEach((button) => {
-    button.addEventListener("click", () => {
-      if (!activeChat()) createChat();
+    button.addEventListener("click", async () => {
+      if (!activeChat()) await createChat();
       if (button.dataset.document) sourceContext.value = button.dataset.document;
       $("#context-hint").textContent = sourceContext.value
         ? "Class 9 Science PDF selected."
@@ -894,7 +1009,6 @@
       : "PDF page questions work after the document is indexed.";
   });
 
-  loadPinnedChats();
-  createChat();
   refreshStatus();
+  initializeAuth();
 })();

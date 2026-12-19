@@ -10,6 +10,20 @@
   <title>EVIL AI · Your Personal Tutor — StudyShelf</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="/evil-ai/app.css">
+  <style>
+    .workspace[hidden]{display:none!important}
+    .auth-gate{max-width:520px;margin:8vh auto 4vh;padding:clamp(24px,5vw,44px);border:1px solid var(--border,rgba(148,163,184,.22));border-radius:24px;background:var(--panel,rgba(18,25,42,.9));box-shadow:0 24px 80px rgba(0,0,0,.18);text-align:center}
+    .auth-mark{width:58px;height:58px;margin:0 auto 18px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:28px}
+    .auth-gate h1{font-size:clamp(27px,5vw,38px);margin:10px 0}
+    .auth-gate p{line-height:1.65;color:var(--muted,#98a3b8)}
+    .auth-note{font-size:12px;margin-top:22px}
+    .auth-status{font-size:13px;margin:14px auto;max-width:420px}
+    .account-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .account-controls[hidden]{display:none}
+    .account-email{font-size:12px;color:var(--muted,#98a3b8);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .account-action{border:1px solid var(--border,rgba(148,163,184,.25));background:transparent;color:inherit;border-radius:10px;padding:8px 10px;font:inherit;font-size:12px;cursor:pointer}
+    @media(max-width:760px){.auth-gate{margin:5vh 16px}.account-email{display:none}.account-action{padding:7px 8px}}
+  </style>
   <script src="/evil-ai/app.js" defer></script>
 </head>
 <body>
@@ -72,6 +86,11 @@
           <button class="top-action" id="pin-active-chat" type="button" disabled aria-pressed="false">＋ Pin chat</button>
           <button class="top-action" id="export-chat" type="button" disabled>Export TXT</button>
           <button class="top-action" id="print-chat" type="button" disabled>Save PDF</button>
+          <div class="account-controls" id="account-controls" hidden>
+            <span class="account-email" id="account-email"></span>
+            <button class="account-action" id="sign-out" type="button">Sign out</button>
+            <button class="account-action" id="delete-account" type="button" title="Permanently delete this account and its chats">Delete account</button>
+          </div>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme">
             <span class="theme-icon" id="theme-icon" aria-hidden="true">☼</span>
             <span id="theme-label">Light mode</span>
@@ -79,7 +98,17 @@
         </div>
       </header>
 
-      <section class="workspace" aria-label="EVIL AI chat workspace">
+      <section class="auth-gate" id="auth-gate" aria-live="polite">
+        <div class="auth-mark" aria-hidden="true">✦</div>
+        <div class="eyebrow">STUDYSHELF ACCOUNT</div>
+        <h1>Sign in to <span>EVIL AI</span></h1>
+        <p id="auth-description">Your private study chats will be saved to your account and available when you sign in again.</p>
+        <div class="auth-status" id="auth-status">Checking secure account setup…</div>
+        <div id="google-signin-button"></div>
+        <p class="auth-note">Use your own Google account. Do not share passwords or verification codes. Ask a parent or guardian to review the privacy notice before using saved chats.</p>
+        <p class="auth-note"><a href="/privacy.html" target="_blank" rel="noopener">Read StudyShelf Privacy</a></p>
+      </section>
+      <section class="workspace" id="workspace" hidden aria-label="EVIL AI chat workspace">
         <div class="chat-column">
           <div class="welcome-screen" id="welcome-screen">
             <div class="welcome-orb" aria-hidden="true">
