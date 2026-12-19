@@ -1,29 +1,32 @@
-import { accountsReady } from "../../_lib/auth.js";
+import { accountStoreReady, accountsReady } from "../../_lib/auth.js";
 import { json } from "../../_lib/core.js";
 
 export async function onRequestGet({ env }) {
+  const storeReady = accountStoreReady(env);
+  const providers = {
+    google: Boolean(env.GOOGLE_CLIENT_ID),
+    apple: Boolean(env.APPLE_CLIENT_ID),
+    x: Boolean(env.X_CLIENT_ID)
+  };
   const enabled = accountsReady(env);
-  if (!enabled) {
-    return json({
-      enabled: false,
-      clientId: null,
-      message: "Secure account sign-in is not enabled yet. Database, Google sign-in and adult review setup are required."
-    });
+  const csrfToken = enabled && providers.google ? crypto.randomUUID() + crypto.randomUUID() : "";
+
+  const headers = {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store"
+  };
+  if (csrfToken) {
+    headers["set-cookie"] = "ss_google_csrf=" + csrfToken + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600";
   }
 
-  // Double-submit CSRF cookie: readable token is returned once to this same-origin page,
-  // while the matching cookie is HttpOnly and sent automatically with its login request.
-  const csrfToken = crypto.randomUUID() + crypto.randomUUID();
   return new Response(JSON.stringify({
-    enabled: true,
-    clientId: env.GOOGLE_CLIENT_ID,
+    enabled,
+    storageReady: storeReady,
+    providers,
+    clientId: enabled && providers.google ? env.GOOGLE_CLIENT_ID : null,
     csrfToken,
-    message: "Google sign-in is ready."
-  }), {
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": "no-store",
-      "set-cookie": "ss_google_csrf=" + csrfToken + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600"
-    }
-  });
+    message: enabled
+      ? "Configured sign-in providers are available."
+      : "Sign-in is not active. Provider credentials, account storage and adult/privacy review must be completed first."
+  }), { headers });
 }
