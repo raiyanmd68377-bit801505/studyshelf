@@ -207,8 +207,8 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
       <div class="hero-art" aria-hidden="true"><div class="hero-ring"></div><div class="hero-tile"><small>STUDYSHELF / TEST</small><strong>15</strong><span>QUESTIONS<br>PER TEST</span></div></div>
     </div>
     <div class="stats">
-      <div class="stat"><strong>10</strong><span>AVAILABLE TESTS</span></div>
-      <div class="stat"><strong>150</strong><span>ORIGINAL MCQS</span></div>
+      <div class="stat"><strong>18</strong><span>AVAILABLE TESTS</span></div>
+      <div class="stat"><strong>270</strong><span>PRACTICE QUESTIONS</span></div>
       <div class="stat"><strong>20 MIN</strong><span>PER TEST</span></div>
     </div>
     <div class="section-head">
@@ -217,9 +217,9 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     </div>
     <div class="subject-choice-grid" id="subjectChoiceGrid">
       <button class="subject-choice-card" type="button" data-subject="maths">
-        <span class="subject-choice-top"><span>CLASS 09 · MATHEMATICS</span><span class="subject-choice-status">01 TIMED TEST</span></span>
+        <span class="subject-choice-top"><span>CLASS 09 · MATHEMATICS</span><span class="subject-choice-status">09 TIMED TESTS</span></span>
         <span class="subject-choice-art maths-choice-art"><span class="subject-choice-symbol">∑</span><span class="subject-choice-orbit"></span><span class="subject-choice-kicker">THINK · CALCULATE · SOLVE</span></span>
-        <span class="subject-choice-copy"><strong>Mathematics</strong><span>DPP-1 timed test and the separate numbered Maths DPP library.</span></span>
+        <span class="subject-choice-copy"><strong>Mathematics</strong><span>Nine numbered Maths DPP tests with the same timed assessment format as Science.</span></span>
         <span class="subject-choice-footer">Open Maths tests <b>↗</b></span>
       </button>
       <button class="subject-choice-card" type="button" data-subject="science">
@@ -254,7 +254,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
       <div class="notice" id="hubNotice" role="status"></div>
       <div class="chapter-grid" id="chapterGrid"></div>
       <p class="subject-empty" id="subjectEmpty" hidden></p>
-      <p class="note-line">Questions are written independently from the supplied study topics. Tests run in your browser; scores stay on this device.</p>
+      <p class="note-line">These are original StudyShelf practice MCQs, not copies of the linked DPP PDFs. Tests run in your browser; scores stay on this device.</p>
     </section>
   </section>
 
@@ -357,7 +357,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
       maths: {
         eyebrow: "CLASS 09 · MATHEMATICS",
         title: "Mathematics tests",
-        description: "One timed DPP test is ready now. The separate Maths DPP shelf contains DPP-1 through DPP-9 PDF links.",
+        description: "Nine numbered Maths DPP tests are ready. Each has 15 questions, a 20-minute timer and a full answer review.",
         shelf: "/class-9/practice/mathematics/",
         shelfText: "Open Maths DPP library ↗"
       },
@@ -483,7 +483,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     };
     lastViolationAt = 0;
     pendingToast = "";
-    $("examOverline").textContent = test.kind==="maths-dpp" ? "CLASS 09 · MATHEMATICS · DPP-1" : "CLASS 09 · SCIENCE · 15 MARKS";
+    $("examOverline").textContent = test.kind==="maths-dpp" ? "CLASS 09 · MATHEMATICS · "+(test.badge||"DPP TEST") : "CLASS 09 · SCIENCE · 15 MARKS";
     $("examTitle").textContent = test.title;
     clearToast();
     showView("exam");
