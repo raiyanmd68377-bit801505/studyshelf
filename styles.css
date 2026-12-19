@@ -1360,3 +1360,23 @@ body.science-reader-active main.maths-page {
 .live-teacher-caption span{color:#aaa9ff;font:800 7px "DM Mono",monospace;letter-spacing:.12em}
 .live-teacher-caption strong{color:#fff;font:800 17px "Manrope",sans-serif}
 .live-teacher-caption small{color:#aebbd2;font:9px "Manrope",sans-serif}
+
+
+/* Persistent upcoming and archived Live Class library */
+.live-class-library{margin-top:24px;padding-top:20px;border-top:1px solid #ffffff20}
+.live-class-library-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.live-class-library-heading h4{margin:0;color:#f6f7ff;font:800 15px "Manrope",sans-serif;letter-spacing:-.025em}
+.live-class-library-heading p{margin:4px 0 0;color:#9eacc3;font-size:10px}
+.live-class-manager-link{color:#c5c1ff;text-decoration:none;font:800 9px "DM Mono",monospace;border:1px solid #aaa5ff55;border-radius:8px;padding:7px 9px}
+.live-class-manager-link:hover{background:#ffffff12}
+.live-class-list{display:grid;gap:10px}
+.live-saved-class{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid #ffffff1c;border-radius:13px;background:#07132675;min-width:0}
+.live-saved-class-photo{width:54px;height:54px;flex:0 0 54px;object-fit:cover;object-position:center 25%;border-radius:10px;border:1px solid #ffffff20}
+.live-saved-class-content{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.live-saved-class-status{display:inline-flex;padding:4px 7px;border:1px solid #ffffff2b;border-radius:99px;color:#d4dced;font:800 7px "DM Mono",monospace;letter-spacing:.08em}
+.live-saved-class-status.is-live{border-color:#338c70;background:#183d35;color:#a9f1d2}
+.live-saved-class-title{margin:0;color:#fff;font:800 13px/1.35 "Manrope",sans-serif}
+.live-saved-class-meta,.live-saved-class-description,.live-class-empty{margin:0;color:#aebbd2;font-size:9px;line-height:1.65;overflow-wrap:anywhere}
+.live-saved-class-link{display:inline-flex;margin-top:4px;padding:8px 10px;border-radius:8px;background:#7772dd;color:#fff;text-decoration:none;font:800 9px "Manrope",sans-serif}
+.live-class-empty{padding:10px 0}
+@media(max-width:480px){.live-saved-class{gap:9px;padding:10px}.live-saved-class-photo{width:46px;height:46px;flex-basis:46px}}
