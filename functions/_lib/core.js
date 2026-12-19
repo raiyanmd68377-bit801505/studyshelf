@@ -419,6 +419,9 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
       await env.EVIL_DB.prepare(
         "CREATE TABLE IF NOT EXISTS agent_team_metrics (id TEXT PRIMARY KEY, team_id TEXT NOT NULL, duration_ms INTEGER NOT NULL, research_ok INTEGER NOT NULL, builder_ok INTEGER NOT NULL, critic_ok INTEGER NOT NULL, created_at INTEGER NOT NULL)"
       ).run();
+      await env.EVIL_DB.prepare(
+        "CREATE TABLE IF NOT EXISTS agent_model_metrics (id TEXT PRIMARY KEY, team_id TEXT NOT NULL, agent_role TEXT NOT NULL, model_id TEXT NOT NULL, duration_ms INTEGER NOT NULL, success INTEGER NOT NULL, created_at INTEGER NOT NULL)"
+      ).run();
       const prior = await env.EVIL_DB.prepare(
         "SELECT COUNT(*) AS runs, AVG(duration_ms) AS avg_ms FROM agent_team_metrics WHERE team_id = ? AND created_at >= ?"
       ).bind(teamId, Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60).first();
@@ -446,14 +449,27 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
     "Respect only relevant user-approved preferences and project notes. Do not infer sensitive traits or store personal details."
   ].join("\n\n");
 
+  const roleRuns = {};
   const runRole = async (agentRole, agentContext) => {
+    const roleStartedAt = Date.now();
     try {
-      return await generateAnswer(env, [{ role: "user", content: currentPrompt }], agentContext, {
+      const result = await generateAnswer(env, [{ role: "user", content: currentPrompt }], agentContext, {
         ...identity,
         agentRole,
         teamType
       });
+      roleRuns[agentRole] = {
+        model: cleanText(result?.model || "", 160),
+        elapsedMs: Date.now() - roleStartedAt,
+        success: Boolean(result?.answer)
+      };
+      return result;
     } catch {
+      roleRuns[agentRole] = {
+        model: "unavailable",
+        elapsedMs: Date.now() - roleStartedAt,
+        success: false
+      };
       return { error: "AGENT_UNAVAILABLE", message: agentRole + " agent could not complete this run." };
     }
   };
@@ -512,6 +528,37 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
     }
   }
 
+  if (env.EVIL_DB) {
+    try {
+      const metricTime = Math.floor(Date.now() / 1000);
+      const roleEntries = Object.entries(roleRuns);
+      if (roleEntries.length) {
+        await env.EVIL_DB.batch(roleEntries.map(([agentRole, stats]) =>
+          env.EVIL_DB.prepare(
+            "INSERT INTO agent_model_metrics (id, team_id, agent_role, model_id, duration_ms, success, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+          ).bind(
+            crypto.randomUUID(),
+            teamId,
+            agentRole,
+            stats.model || "unavailable",
+            stats.elapsedMs,
+            stats.success ? 1 : 0,
+            metricTime
+          )
+        ));
+      }
+    } catch {
+      // Per-model telemetry is best-effort; never block a response.
+    }
+  }
+
+  const modelBenchmarks = Object.entries(roleRuns).map(([agentRole, stats]) => ({
+    agentRole,
+    model: stats.model,
+    lastLatencyMs: stats.elapsedMs,
+    success: stats.success
+  }));
+
   const agents = [
     { id: "commander", name: "Commander", task: "Orchestration & final synthesis", status: commander?.answer ? "completed" : "fallback" },
     { id: "research", name: "Research", task: "Evidence, context & edge cases", status: researchOk ? "completed" : "unavailable" },
@@ -537,7 +584,8 @@ export async function generateAgentTeam(env, messages, context, identity = {}) {
         historicalRuns,
         averageDurationMs: Math.round(averageDurationMs),
         memoryBudget,
-        note: "Critic feedback is applied in one bounded revision cycle. Private latency/success metrics tune future context compression; prompts and production code are not self-modified."
+        modelBenchmarks,
+        note: "Per-role model latency and completion are measured from actual runs. Critic feedback is applied in one bounded revision cycle. Prompts and production code are not self-modified."
       }
     }
   };
