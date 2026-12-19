@@ -30,6 +30,7 @@ export async function onRequestGet({ env }) {
   return new Response(JSON.stringify({
     enabled,
     storageReady: storeReady,
+    origin: new URL(request.url).origin,
     providers,
     clientId: enabled && providers.google ? env.GOOGLE_CLIENT_ID : null,
     csrfToken,
