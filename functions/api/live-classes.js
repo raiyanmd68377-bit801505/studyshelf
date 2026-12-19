@@ -1,5 +1,5 @@
 import { getSessionUser, sameOrigin } from "../_lib/auth.js";
-import { cleanText, json } from "../_lib/core.js";
+import { cleanText, json, stableId } from "../_lib/core.js";
 
 const STATUSES = new Set(["scheduled", "live", "completed"]);
 const MAX_CLASSES = 100;
@@ -122,7 +122,7 @@ function getVisitorCookie(request) {
 async function referralUnlocked(request, db) {
   const visitorId = getVisitorCookie(request);
   if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return false;
-  const visitorHash = await (await import("../_lib/core.js")).stableId("studyshelf-referral-v1:" + visitorId);
+  const visitorHash = await stableId("studyshelf-referral-v1:" + visitorId);
   const own = await db.prepare(
     "SELECT code FROM referral_codes WHERE creator_hash = ?"
   ).bind(visitorHash).first();
