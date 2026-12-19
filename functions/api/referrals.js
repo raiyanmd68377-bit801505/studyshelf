@@ -20,7 +20,51 @@ async function ensureTables(db) {
   ).run();
 }
 
-function liveClassInfo(env) {
+async function liveClassInfo(db, env) {
+  try {
+    const result = await db.prepare(
+      "SELECT title, teacher_name, description, starts_at, ends_at, status, join_url " +
+      "FROM live_classes ORDER BY starts_at ASC LIMIT 100"
+    ).all();
+    const now = Math.floor(Date.now() / 1000);
+    const entries = (result.results || []).map((row) => {
+      const start = Number(row.starts_at || 0);
+      const end = row.ends_at == null ? null : Number(row.ends_at);
+      let status = row.status === "completed" ? "completed" : row.status === "live" ? "live" : "scheduled";
+      if (end && end <= now) status = "completed";
+      else if (status === "scheduled" && start <= now) status = "live";
+      return { ...row, starts_at: start, status };
+    });
+    const selected = entries.find((item) => item.status === "live")
+      || entries.filter((item) => item.status === "scheduled").sort((a, b) => a.starts_at - b.starts_at)[0];
+    if (selected) {
+      const isLive = selected.status === "live" && Boolean(safeHttpUrl(selected.join_url || ""));
+      const when = new Date(selected.starts_at * 1000).toLocaleString("en-IN", {
+        timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short"
+      });
+      return {
+        status: isLive ? "live" : "coming_soon",
+        title: cleanText(selected.title, 120),
+        note: cleanText(selected.description || (
+          isLive ? "The session is live. Open the official class link to join."
+            : "Scheduled for " + when + " IST."
+        ), 400),
+        watchUrl: isLive ? safeHttpUrl(selected.join_url || "") : ""
+      };
+    }
+    if (entries.some((item) => item.status === "completed")) {
+      return {
+        status: "coming_soon",
+        title: "Next Live Class Coming Soon",
+        note: "Past classes are saved in the StudyShelf class library. Check the saved classes below.",
+        watchUrl: ""
+      };
+    }
+  } catch {
+    // Keep the previous environment-configured class working until the owner
+    // starts managing schedules from the private Live Class Manager.
+  }
+
   const configuredUrl = safeHttpUrl(env.LIVE_CLASS_URL || "");
   const isLive = String(env.LIVE_CLASS_STATUS || "").toLowerCase() === "live" && Boolean(configuredUrl);
   return {
@@ -54,7 +98,11 @@ async function summary(db, code, liveClass, visitStatus = null) {
     "SELECT COUNT(*) AS total FROM referral_visits WHERE referral_code = ?"
   ).bind(code).first();
   const count = Number(row?.total || 0);
-  return { code, count, goal: GOAL, unlocked: count >= GOAL, liveClass, visitStatus };
+  const unlocked = count >= GOAL;
+  const publicLiveClass = unlocked
+    ? liveClass
+    : { status: liveClass.status, title: liveClass.title, note: "Complete 10 unique invite opens to unlock the official join link." };
+  return { code, count, goal: GOAL, unlocked, liveClass: publicLiveClass, visitStatus };
 }
 
 export async function onRequestPost({ request, env }) {
@@ -121,7 +169,7 @@ export async function onRequestPost({ request, env }) {
       return json({ error: "UNKNOWN_ACTION", message: "Unknown invite request." }, 400);
     }
 
-    return json(await summary(env.EVIL_DB, code, liveClassInfo(env), visitStatus));
+    return json(await summary(env.EVIL_DB, code, await liveClassInfo(env.EVIL_DB, env), visitStatus));
   } catch {
     return json({ error: "REFERRAL_SERVICE_ERROR", message: "Invite service could not save this visit. Please try again shortly." }, 503);
   }
