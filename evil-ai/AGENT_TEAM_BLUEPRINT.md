@@ -168,6 +168,19 @@ Return the deliverable first, then concise verification notes, sources and limit
 If a tool is unavailable, state the blocker and provide the best safe partial result.
 ```
 
+
+
+## What the deployed app can and cannot execute today
+
+- The app can use its existing PDF retrieval path when the Vectorize binding is configured, and its live web-search path when Cloudflare AI Web Search or the Brave provider is configured.
+- Uploaded PDF text is extracted in the browser and selected passages are sent with the current request; the PDF file itself is not uploaded to the account database.
+- The Builder role produces code drafts, workflow plans and implementation-ready content. It does not have a GitHub write token, shell, general browser-control tool, email/calendar integration or permission to change other services from inside EVIL AI.
+- No external side-effect tools are currently connected to the EVIL AI runtime. Add them one at a time through server-side allowlisted adapters with per-user authorization, rate limits, audit records and explicit approval for high-impact actions.
+- The Memory role currently performs deterministic compression of recent messages from the active chat. It is not a separate model call or a permanent cross-chat preference store.
+- Research and Builder use the same configured base model in separate role prompts; they are not separate model providers.
+- The three squad selections are browser-persisted on the current device. Their identities and metrics are isolated by account and squad type, while the active conversation history remains account-owned and is available as context to whichever squad is selected.
+- The system has not yet been benchmarked to establish a 10x speedup. The aim is concurrent research/drafting, compact context, bounded critique and measured optimisation.
+
 ## Current implementation notes
 
 - Each account can select its private Study, Research or Builder squad.
