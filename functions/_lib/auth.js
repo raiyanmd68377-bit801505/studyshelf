@@ -105,7 +105,7 @@ export async function getSessionUser(request, env) {
   }
 }
 
-export async function verifyGoogleCredential(credential, env) {
+export async function verifyGoogleCredential(credential, env, expectedNonce) {
   if (typeof credential !== "string" || credential.length > 10000) return null;
   const parts = credential.split(".");
   if (parts.length !== 3) return null;
@@ -142,6 +142,7 @@ export async function verifyGoogleCredential(credential, env) {
     const issuerOk = claims.iss === "accounts.google.com" || claims.iss === "https://accounts.google.com";
     if (!issuerOk || claims.aud !== env.GOOGLE_CLIENT_ID) return null;
     if (claims.exp <= now || claims.iat > now + 60) return null;
+    if (!expectedNonce || claims.nonce !== expectedNonce) return null;
     if (claims.email_verified !== true || typeof claims.email !== "string" || !claims.sub) return null;
 
     return {

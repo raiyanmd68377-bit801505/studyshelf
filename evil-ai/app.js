@@ -898,6 +898,7 @@
           }
           window.google.accounts.id.initialize({
             client_id: config.clientId,
+            nonce: config.nonce,
             callback: async (credentialResponse) => {
               status.textContent = "Signing in with Google…";
               try {

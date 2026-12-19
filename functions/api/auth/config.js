@@ -10,6 +10,7 @@ export async function onRequestGet({ env }) {
   };
   const enabled = accountsReady(env);
   const csrfToken = enabled && providers.google ? crypto.randomUUID() + crypto.randomUUID() : "";
+  const googleNonce = enabled && providers.google ? crypto.randomUUID() + "-" + crypto.randomUUID() : "";
 
   const headers = {
     "content-type": "application/json; charset=utf-8",
@@ -17,6 +18,7 @@ export async function onRequestGet({ env }) {
   };
   if (csrfToken) {
     headers["set-cookie"] = "ss_google_csrf=" + csrfToken + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600";
+    headers["set-cookie"] += ", ss_google_nonce=" + googleNonce + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600";
   }
 
   return new Response(JSON.stringify({
@@ -25,6 +27,7 @@ export async function onRequestGet({ env }) {
     providers,
     clientId: enabled && providers.google ? env.GOOGLE_CLIENT_ID : null,
     csrfToken,
+    nonce: googleNonce,
     message: enabled
       ? "Configured sign-in providers are available."
       : "Sign-in is not active. Provider credentials, account storage and adult/privacy review must be completed first."

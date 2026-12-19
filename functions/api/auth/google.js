@@ -12,7 +12,10 @@ export async function onRequestPost({ request, env }) {
     return json({ error: "CSRF_CHECK_FAILED" }, 403);
   }
 
-  const identity = await verifyGoogleCredential(body.credential, env);
+  const googleNonce = getCookie(request, "ss_google_nonce");
+  if (!googleNonce) return json({ error: "GOOGLE_NONCE_MISSING" }, 403);
+
+  const identity = await verifyGoogleCredential(body.credential, env, googleNonce);
   if (!identity) return json({ error: "GOOGLE_TOKEN_INVALID" }, 401);
 
   let user;
@@ -38,7 +41,16 @@ export async function onRequestPost({ request, env }) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
-      "set-cookie": await sessionCookie(user.id, env)
+      "set-cookie": [
+        await sessionCookie(user.id, env),
+        "ss_google_csrf=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0",
+        "ss_google_nonce=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0"
+      ]
     }
   });
+  response.headers.delete("set-cookie");
+  response.headers.append("set-cookie", await sessionCookie(user.id, env));
+  response.headers.append("set-cookie", "ss_google_csrf=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0");
+  response.headers.append("set-cookie", "ss_google_nonce=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0");
+  return response;
 }
