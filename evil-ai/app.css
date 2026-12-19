@@ -990,3 +990,45 @@ button:disabled { cursor: not-allowed; }
   .agent-team-copy small { font-size: 7px; }
   .agent-team-note { margin-top: 7px; font-size: 7.5px; }
 }
+
+
+/* Three independently selectable private agent squads */
+.agent-team-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 0 9px;
+}
+.agent-team-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  background: var(--surface);
+  font-size: 9px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background .15s ease, transform .15s ease;
+}
+.agent-team-choice span { color: var(--accent); font-size: 12px; }
+.agent-team-choice:hover {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+  transform: translateY(-1px);
+}
+.agent-team-choice.is-active,
+.agent-team-choice[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: var(--accent-soft);
+}
+@media (max-width: 680px) {
+  .agent-team-switcher { gap: 5px; margin-bottom: 7px; }
+  .agent-team-choice { flex: 1; min-height: 29px; padding: 0 8px; font-size: 8px; }
+  .agent-team-choice span { font-size: 11px; }
+}
