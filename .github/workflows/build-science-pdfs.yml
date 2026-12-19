@@ -1,4 +1,5 @@
 name: Build standalone Science chapter PDFs
+# Re-push this workflow file to trigger the first asset generation run.
 
 on:
   push:
