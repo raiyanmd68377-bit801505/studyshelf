@@ -175,9 +175,8 @@ export async function createOrGetProviderUser(env, provider, subject, profile = 
   if (existing) {
     const email = String(profile.email || "").slice(0, 320);
     const displayName = String(profile.displayName || "").slice(0, 120);
-    const pictureUrl = /^https:\\/\\//i.test(String(profile.pictureUrl || ""))
-      ? String(profile.pictureUrl).slice(0, 1000)
-      : "";
+    const pictureValue = String(profile.pictureUrl || "");
+    const pictureUrl = pictureValue.startsWith("https://") ? pictureValue.slice(0, 1000) : "";
     await env.EVIL_DB.prepare(
       "UPDATE users SET "
       + "email = CASE WHEN ? <> '' THEN ? ELSE email END, "
@@ -195,9 +194,8 @@ export async function createOrGetProviderUser(env, provider, subject, profile = 
   const userId = crypto.randomUUID();
   const email = String(profile.email || "").slice(0, 320);
   const displayName = String(profile.displayName || (safeProvider === "x" ? "X user" : "StudyShelf learner")).slice(0, 120);
-  const pictureUrl = /^https:\\/\\//i.test(String(profile.pictureUrl || ""))
-    ? String(profile.pictureUrl).slice(0, 1000)
-    : "";
+  const pictureValue = String(profile.pictureUrl || "");
+  const pictureUrl = pictureValue.startsWith("https://") ? pictureValue.slice(0, 1000) : "";
 
   await env.EVIL_DB.prepare(
     "INSERT OR IGNORE INTO users (id, google_sub, email, display_name, picture_url, created_at, updated_at) "
