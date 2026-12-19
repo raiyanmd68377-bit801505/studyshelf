@@ -23,8 +23,8 @@ EVIL_AI_RESEARCH_MODEL = "@cf/zai-org/glm-4.7-flash"
 EVIL_AI_CRITIC_MODEL = "@cf/zai-org/glm-4.7-flash"
 EVIL_AI_BUILDER_MODEL = "@cf/google/gemma-4-26b-a4b-it"
 EVIL_AI_COMMANDER_MODEL = "@cf/google/gemma-4-26b-a4b-it"
-# Live class settings. Keep in coming_soon until an official class link and schedule are confirmed.
-LIVE_CLASS_STATUS = "coming_soon"
-LIVE_CLASS_TITLE = "Live SST Class"
-LIVE_CLASS_NOTE = "Chapter-wise SST live sessions will appear here when an official class is scheduled. Check back soon."
-LIVE_CLASS_URL = ""
+# User-provided Next Toppers class page (hosted externally).
+LIVE_CLASS_STATUS = "live"
+LIVE_CLASS_TITLE = "Prashant Bhaiya — Live Class"
+LIVE_CLASS_NOTE = "Open the Next Toppers class page to join the current session. Sign-in or course access may be required by Next Toppers."
+LIVE_CLASS_URL = "https://nexttoppers.com/play/36635-265"
