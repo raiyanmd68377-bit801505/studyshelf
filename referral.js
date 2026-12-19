@@ -6,10 +6,10 @@
   const $ = (id) => document.getElementById(id);
   const VISITOR_KEY = "studyshelf.referral.visitor.v1";
   const CODE_KEY = "studyshelf.referral.code.v1";
+  const COOKIE_KEY = "ss_ref_visitor";
   const GOAL = 10;
   let visitorId = "";
   let myCode = "";
-  let latestData = null;
   let refreshing = false;
 
   function randomToken() {
@@ -18,19 +18,35 @@
     }
     const bytes = new Uint8Array(18);
     window.crypto.getRandomValues(bytes);
-    return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) + "-" + hex.slice(16, 20) + "-" + hex.slice(20, 32);
+  }
+
+  function readCookie(name) {
+    const prefix = name + "=";
+    for (const part of document.cookie.split(";")) {
+      const item = part.trim();
+      if (item.startsWith(prefix)) return decodeURIComponent(item.slice(prefix.length));
+    }
+    return "";
+  }
+
+  function writeVisitorCookie(value) {
+    document.cookie = COOKIE_KEY + "=" + encodeURIComponent(value) + "; Path=/; Max-Age=31536000; SameSite=Lax; Secure";
   }
 
   function getStoredIdentity() {
     try {
-      visitorId = localStorage.getItem(VISITOR_KEY) || "";
-      if (!/^[a-f0-9-]{36}$/i.test(visitorId)) {
-        visitorId = randomToken();
-        localStorage.setItem(VISITOR_KEY, visitorId);
-      }
+      const cookieId = readCookie(COOKIE_KEY);
+      const savedId = localStorage.getItem(VISITOR_KEY) || "";
+      visitorId = /^[a-f0-9-]{36}$/i.test(cookieId)
+        ? cookieId
+        : (/^[a-f0-9-]{36}$/i.test(savedId) ? savedId : randomToken());
+      writeVisitorCookie(visitorId);
+      localStorage.setItem(VISITOR_KEY, visitorId);
       myCode = (localStorage.getItem(CODE_KEY) || "").toUpperCase();
     } catch (_) {
-      throw new Error("This browser is blocking site storage. Allow storage for StudyShelf and reload.");
+      throw new Error("This browser is blocking site storage. Allow cookies and site storage for StudyShelf, then reload.");
     }
   }
 
@@ -55,10 +71,7 @@
   }
 
   function inviteUrl() {
-    const url = new URL("/", window.location.origin);
-    url.searchParams.set("ref", myCode);
-    url.hash = "live-access";
-    return url.toString();
+    return new URL("/invite/" + encodeURIComponent(myCode), window.location.origin).toString();
   }
 
   function setFeedback(message, isError = false) {
@@ -68,7 +81,6 @@
   }
 
   function paint(data) {
-    latestData = data;
     const count = Math.max(0, Math.min(GOAL, Number(data.count) || 0));
     const unlocked = Boolean(data.unlocked);
     $("referral-count").innerHTML = count + ' <small>/ 10</small>';
@@ -80,15 +92,13 @@
     $("live-class-unlocked").hidden = !unlocked;
 
     if (!unlocked) {
-      if (!latestData.visitStatus) {
-        setFeedback(count === 0
-          ? "Your personal invite link is ready. Share that link—not the plain homepage URL."
-          : (GOAL - count) + " more unique invite open" + (GOAL - count === 1 ? "" : "s") + " to unlock.");
-      }
+      setFeedback(count === 0
+        ? "Your personal invite link is ready. Share that link—not the plain homepage URL."
+        : (GOAL - count) + " more unique invite open" + (GOAL - count === 1 ? "" : "s") + " to unlock.");
       return;
     }
 
-    if (!latestData.visitStatus) setFeedback("Live Class access unlocked on this browser.");
+    setFeedback("Live Class access unlocked on this browser.");
     const live = data.liveClass || {};
     const isLive = live.status === "live" && /^https:\/\//i.test(live.watchUrl || "");
     $("live-class-state").textContent = isLive ? "LIVE NOW" : "COMING SOON";
@@ -108,7 +118,6 @@
     refreshing = true;
     try {
       const latest = await request({ action: "summary", visitorId });
-      latest.visitStatus = null;
       paint(latest);
       if (showMessage) setFeedback("Progress refreshed just now.");
     } catch (error) {
@@ -118,6 +127,25 @@
     }
   }
 
+  function showInviteResult() {
+    const params = new URLSearchParams(window.location.search);
+    const status = params.get("invite");
+    const messages = {
+      counted: ["Invite recorded successfully! Your friend has been added to the progress.", false],
+      duplicate: ["This browser has already been counted. It cannot add another point.", false],
+      used: ["This browser already helped with another invite, so it cannot count twice.", false],
+      self: ["Your own invite link does not count toward your progress.", false],
+      invalid: ["This invite link is invalid or expired. Ask your friend to share a fresh link.", true],
+      error: ["We could not record this invite because the service is unavailable. Please try again.", true],
+      preview: ["Your invite link is ready. Open it in a normal browser to record a visit.", false]
+    };
+    if (!status || !messages[status]) return;
+    setFeedback(messages[status][0], messages[status][1]);
+    params.delete("invite");
+    const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+    window.history.replaceState({}, "", clean);
+  }
+
   async function boot() {
     try {
       getStoredIdentity();
@@ -125,32 +153,22 @@
         ? myCode
         : randomToken().replace(/-/g, "").slice(0, 12).toUpperCase();
 
-      let data = await request({ action: "profile", visitorId, proposedCode });
+      const data = await request({ action: "profile", visitorId, proposedCode });
       myCode = data.code || proposedCode;
       localStorage.setItem(CODE_KEY, myCode);
       $("referral-url").value = inviteUrl();
 
+      // Backward compatibility for older personal links using ?ref=CODE.
       const params = new URLSearchParams(window.location.search);
-      const incomingCode = (params.get("ref") || "").trim().toUpperCase();
-      if (incomingCode && /^[A-Z0-9]{12}$/.test(incomingCode)) {
-        if (incomingCode !== myCode) {
-          data = await request({ action: "visit", visitorId, referralCode: incomingCode });
-          const status = data.visitStatus;
-          if (status === "counted") {
-            setFeedback("Invite recorded successfully. Thanks for checking out StudyShelf!");
-          } else if (status === "already_counted") {
-            setFeedback("This browser has already been counted for this invite.");
-          } else if (status === "counted_elsewhere") {
-            setFeedback("This browser has already helped with another invite, so it cannot be counted twice.");
-          } else if (status === "self_visit") {
-            setFeedback("Your own invite link does not count toward your progress.");
-          }
-        } else {
-          setFeedback("Opening your own invite link does not count toward your progress.");
-        }
+      const oldCode = (params.get("ref") || "").trim().toUpperCase();
+      if (oldCode && /^[A-Z0-9]{12}$/.test(oldCode) && oldCode !== myCode) {
+        const oldVisit = await request({ action: "visit", visitorId, referralCode: oldCode });
+        if (oldVisit.visitStatus === "counted") setFeedback("Invite recorded successfully!");
+        else if (oldVisit.visitStatus === "already_counted") setFeedback("This browser has already been counted for that invite.");
+        else if (oldVisit.visitStatus === "counted_elsewhere") setFeedback("This browser already helped with another invite.");
         params.delete("ref");
-        const cleanUrl = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
-        window.history.replaceState({}, "", cleanUrl);
+        const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "") + window.location.hash;
+        window.history.replaceState({}, "", clean);
       }
 
       $("share-invite").addEventListener("click", async () => {
@@ -162,7 +180,7 @@
               text: "Explore StudyShelf. Open my personal invite link to help unlock the Live Class space.",
               url
             });
-            setFeedback("Share completed. Your progress increases after a new browser opens your personal link.");
+            setFeedback("Share completed. Your progress updates when a new browser opens your personal link.");
           } else {
             await navigator.clipboard.writeText(url);
             setFeedback("Personal invite link copied. Send this link to your friends.");
@@ -181,13 +199,13 @@
         } catch (_) {
           $("referral-url").focus();
           $("referral-url").select();
-          setFeedback("Your personal link is selected. Copy it using Ctrl+C or your phone's Copy option.");
+          setFeedback("Your personal link is selected. Copy it using your browser's Copy option.");
         }
       });
 
       $("refresh-invite").addEventListener("click", () => refreshCount(true));
       paint(data);
-      if (data.visitStatus === "counted") setFeedback("Invite recorded successfully. Thanks for checking out StudyShelf!");
+      showInviteResult();
 
       window.setInterval(() => refreshCount(false), 5000);
       window.addEventListener("focus", () => refreshCount(false));
