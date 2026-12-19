@@ -11,6 +11,8 @@
   let visitorId = "";
   let myCode = "";
   let refreshing = false;
+  let loadingClasses = false;
+  let classesLoadedAt = 0;
 
   function randomToken() {
     if (window.crypto && typeof window.crypto.randomUUID === "function") {
@@ -101,6 +103,7 @@
     }
 
     setFeedback("Live Class access unlocked on this browser.");
+    loadLiveClasses();
     const live = data.liveClass || {};
     const isLive = live.status === "live" && /^https:\/\//i.test(live.watchUrl || "");
     $("live-class-state").textContent = isLive ? "LIVE NOW" : "COMING SOON";
@@ -113,6 +116,114 @@
     watch.hidden = !isLive;
     if (isLive) watch.href = live.watchUrl;
     else watch.removeAttribute("href");
+  }
+
+  function safeClassUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" ? url.href : "";
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function classTime(value) {
+    return value
+      ? new Date(Number(value) * 1000).toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short"
+        }) + " IST"
+      : "Time to be announced";
+  }
+
+  function addClassText(parent, tag, value, className) {
+    const node = document.createElement(tag);
+    node.textContent = value || "";
+    if (className) node.className = className;
+    parent.appendChild(node);
+    return node;
+  }
+
+  async function loadLiveClasses(force = false) {
+    const shell = $("live-class-library");
+    const list = $("live-class-list");
+    if (!shell || !list || loadingClasses) return;
+    if (!force && Date.now() - classesLoadedAt < 30000) return;
+    loadingClasses = true;
+    try {
+      const response = await fetch("/api/live-classes", {
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.message || "Class list could not load.");
+      shell.hidden = false;
+      list.replaceChildren();
+
+      const heading = shell.querySelector(".live-class-library-heading");
+      let managerLink = shell.querySelector(".live-class-manager-link");
+      if (data.canManage && !managerLink) {
+        managerLink = document.createElement("a");
+        managerLink.className = "live-class-manager-link";
+        managerLink.href = "/live-admin/";
+        managerLink.textContent = "Manage classes";
+        heading.appendChild(managerLink);
+      } else if (!data.canManage && managerLink) {
+        managerLink.remove();
+      }
+
+      const classes = Array.isArray(data.classes) ? data.classes : [];
+      if (!classes.length) {
+        addClassText(list, "p", "No upcoming or saved classes yet. Check back for the next schedule.", "live-class-empty");
+        classesLoadedAt = Date.now();
+        return;
+      }
+
+      for (const item of classes) {
+        const card = document.createElement("article");
+        card.className = "live-saved-class";
+        if (item.imageUrl && safeClassUrl(item.imageUrl)) {
+          const photo = document.createElement("img");
+          photo.className = "live-saved-class-photo";
+          photo.src = safeClassUrl(item.imageUrl);
+          photo.alt = item.teacherName || "Class teacher";
+          photo.loading = "lazy";
+          card.appendChild(photo);
+        }
+        const content = document.createElement("div");
+        content.className = "live-saved-class-content";
+        const statusLabel = item.status === "live" ? "LIVE NOW" : item.status === "completed" ? "SAVED CLASS" : "UPCOMING";
+        addClassText(content, "span", statusLabel, "live-saved-class-status " + (item.status === "live" ? "is-live" : ""));
+        addClassText(content, "h5", item.title, "live-saved-class-title");
+        addClassText(content, "p", (item.teacherName || "StudyShelf") + " · " + classTime(item.startsAt), "live-saved-class-meta");
+        if (item.description) addClassText(content, "p", item.description, "live-saved-class-description");
+
+        const actionUrl = item.status === "completed"
+          ? safeClassUrl(item.replayUrl)
+          : item.status === "live" ? safeClassUrl(item.joinUrl) : "";
+        if (actionUrl) {
+          const link = document.createElement("a");
+          link.className = "live-saved-class-link";
+          link.href = actionUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = item.status === "completed" ? "Watch saved replay ↗" : "Join live class ↗";
+          content.appendChild(link);
+        } else if (item.status === "completed") {
+          addClassText(content, "p", "Class details saved. Replay link has not been added yet.", "live-saved-class-meta");
+        } else if (item.status === "scheduled") {
+          addClassText(content, "p", "The join button will appear when the class goes live.", "live-saved-class-meta");
+        }
+        card.appendChild(content);
+        list.appendChild(card);
+      }
+      classesLoadedAt = Date.now();
+    } catch (error) {
+      shell.hidden = false;
+      list.replaceChildren();
+      addClassText(list, "p", error.message || "Class list could not load. Please refresh.", "live-class-empty");
+    } finally {
+      loadingClasses = false;
+    }
   }
 
   async function refreshCount(showMessage = false) {
@@ -209,7 +320,7 @@
       paint(data);
       showInviteResult();
 
-      window.setInterval(() => refreshCount(false), 5000);
+      window.setInterval(() => refreshCount(false), 30000);
       window.addEventListener("focus", () => refreshCount(false));
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") refreshCount(false);
