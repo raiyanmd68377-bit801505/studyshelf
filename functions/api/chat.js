@@ -3,6 +3,7 @@ import {
   cleanText,
   generateAgentTeam,
   json,
+  loadSavedAgentMemory,
   stableId,
   lexicalScore,
   retrieveDocuments,
@@ -279,9 +280,11 @@ export async function onRequestPost({ request, env }) {
 
   let generated;
   try {
+    const savedMemories = await loadSavedAgentMemory(env, account.id);
     generated = await generateAgentTeam(env, messages, context, {
       isProjectOwner: String(account.email || "").trim().toLowerCase() === "raiyanmd68377@gmail.com",
       teamType,
+      savedMemory: savedMemories.map((item) => "- " + item.content).join("\n"),
       teamId: await stableId("studyshelf-agent-team-v2:" + account.id + ":" + teamType)
     });
   } catch {
