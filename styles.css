@@ -1354,8 +1354,8 @@ body.science-reader-active main.maths-page {
 @media(max-width:480px){.live-invite-actions>*{flex:1 1 100%}.live-invite-url{font-size:9px}}
 
 /* Live class mentor portrait */
-.live-teacher-profile{display:flex;align-items:center;gap:14px;margin:22px 0 19px;padding:12px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(110deg,#ffffff12,#ffffff06)}
-.live-teacher-photo{width:76px;height:76px;flex:0 0 76px;object-fit:cover;object-position:center 25%;border-radius:13px;border:1px solid #ffffff2a;box-shadow:0 8px 24px #050a1d55}
+.live-teacher-profile{display:flex;align-items:center;gap:15px;margin:22px 0 16px;padding:13px;border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(110deg,#ffffff15,#ffffff07)}
+.live-teacher-photo{width:88px;height:88px;flex:0 0 88px;object-fit:cover;object-position:center 25%;border-radius:14px;border:1px solid #ffffff30;box-shadow:0 8px 24px #050a1d66}
 .live-teacher-caption{display:flex;flex-direction:column;gap:4px;min-width:0}
 .live-teacher-caption span{color:#aaa9ff;font:800 7px "DM Mono",monospace;letter-spacing:.12em}
 .live-teacher-caption strong{color:#fff;font:800 17px "Manrope",sans-serif}
