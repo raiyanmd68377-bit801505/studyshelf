@@ -1,4 +1,4 @@
-import { stableId } from "../../../_lib/core.js";
+import { stableId } from "../../_lib/core.js";
 
 const CODE_RE = /^[A-Z0-9]{12}$/;
 const VISITOR_RE = /^[a-f0-9-]{36}$/i;
