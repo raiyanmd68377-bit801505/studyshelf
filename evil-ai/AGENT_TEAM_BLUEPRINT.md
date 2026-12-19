@@ -175,6 +175,7 @@ If a tool is unavailable, state the blocker and provide the best safe partial re
 - The app can use its existing PDF retrieval path when the Vectorize binding is configured, and its live web-search path when Cloudflare AI Web Search or the Brave provider is configured.
 - Uploaded PDF text is extracted in the browser and selected passages are sent with the current request; the PDF file itself is not uploaded to the account database.
 - The Builder role produces code drafts, workflow plans and implementation-ready content. It does not have a GitHub write token, shell, general browser-control tool, email/calendar integration or permission to change other services from inside EVIL AI.
+- The Research role can request one bounded `search_web` function call from the approved web-search provider when the request needs current evidence and no suitable web results are already present. The tool result is source-labelled and appended to the final citation list.
 - No external side-effect tools are currently connected to the EVIL AI runtime. Add them one at a time through server-side allowlisted adapters with per-user authorization, rate limits, audit records and explicit approval for high-impact actions.
 - The Memory role combines deterministic compression of recent chat context with optional user-approved durable notes. Each account can save up to 12 short notes, view them, and delete them. Saved notes are treated as untrusted reference context and are never allowed to override system or safety rules.
 - Default Cloudflare Workers AI routing uses GLM-4.7-Flash for Research and Critic and Gemma 4 26B A4B for Builder and Commander. If a role-specific model call fails, the role may fall back to the shared configured model. A custom model endpoint configured by the site owner overrides the per-role Workers AI mapping.
@@ -185,6 +186,7 @@ If a tool is unavailable, state the blocker and provide the best safe partial re
 
 - Each account can select its private Study, Research or Builder squad.
 - Every squad runs Research and Builder concurrently, then Critic and Commander.
+- Research may autonomously invoke one allowlisted web-search function call; function execution is capped to one round and returned links are included in the answer's source list.
 - The five-agent squad is displayed in the EVIL AI workspace.
 - Per-user, per-squad team identity is derived from the authenticated account and squad type.
 - The D1 `agent_team_metrics` table stores non-content run telemetry separately for each squad.
