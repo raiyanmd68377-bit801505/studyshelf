@@ -13,3 +13,7 @@ binding = "EVIL_DB"
 database_name = "studyshelf-evil-ai"
 database_id = "fe56eb42-1374-48e5-9184-0160fb4de0c5"
 migrations_dir = "migrations"
+
+# Public Google OAuth client ID used by EVIL AI Google Identity Services.
+[vars]
+GOOGLE_CLIENT_ID = "700733395453-mrb3q1d5offsbmiuifr5mcfhf6ithok5.apps.googleusercontent.com"
