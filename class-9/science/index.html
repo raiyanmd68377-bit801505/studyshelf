@@ -50,31 +50,31 @@
 
         <div class="maths-chapter-list science-chapter-list">
           <a class="maths-chapter science-chapter-link" href="?chapter=cell">
-            <span class="chapter-number">02</span><div><h3>Cell: The Building Block of Life</h3><p>PDF pages 1–6 · Printed pages 8–13</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">02</span><div><h3>Cell: The Building Block of Life</h3><p>PDF pages 1–6 · 6 pages</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=tissues">
-            <span class="chapter-number">03</span><div><h3>Tissues</h3><p>PDF pages 7–12 · Printed pages 14–19</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">03</span><div><h3>Tissues</h3><p>PDF pages 7–11 · 5 pages</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=motion">
-            <span class="chapter-number">04</span><div><h3>Describing Motion Around Us</h3><p>PDF pages 13–18 · Printed pages 20–24</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">04</span><div><h3>Describing Motion Around Us</h3><p>PDF pages 12–17 · 6 pages</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=mixtures">
-            <span class="chapter-number">05</span><div><h3>Exploring Mixtures and Their Separation</h3><p>PDF pages 19–22 · Printed pages 25–28</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">05</span><div><h3>Exploring Mixtures and Their Separation</h3><p>PDF pages 18–21 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=forces">
-            <span class="chapter-number">06</span><div><h3>How Forces Affect Motion</h3><p>PDF pages 23–25 · Printed pages 29–32</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">06</span><div><h3>How Forces Affect Motion</h3><p>PDF pages 22–25 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=work-energy">
-            <span class="chapter-number">07</span><div><h3>Work, Energy and Simple Machines</h3><p>PDF pages 26–29 · Printed pages 33–36</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">07</span><div><h3>Work, Energy and Simple Machines</h3><p>PDF pages 26–29 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=atom">
-            <span class="chapter-number">08</span><div><h3>Journey Inside the Atom</h3><p>PDF pages 30–33 · Printed pages 37–40</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">08</span><div><h3>Journey Inside the Atom</h3><p>PDF pages 30–33 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=reproduction">
-            <span class="chapter-number">09</span><div><h3>Reproduction: How Life Continues</h3><p>PDF pages 34–40 · Printed pages 41–47</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">09</span><div><h3>Reproduction: How Life Continues</h3><p>PDF pages 34–40 · 7 pages</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
           <a class="maths-chapter science-chapter-link" href="?chapter=atomic-foundations">
-            <span class="chapter-number">10</span><div><h3>Atomic Foundations of Matter</h3><p>PDF pages 41–44 · Printed pages 53–55</p></div><span class="chapter-state">Open chapter ↗</span>
+            <span class="chapter-number">10</span><div><h3>Atomic Foundations of Matter</h3><p>PDF pages 41–44 · 4 pages</p></div><span class="chapter-state">Open chapter ↗</span>
           </a>
         </div>
 
@@ -109,6 +109,7 @@
             <div id="science-pdf-stage" class="science-pdf-stage">
               <div id="science-pdf-loading" class="science-pdf-loading" role="status">Loading selected chapter…</div>
               <canvas id="science-pdf-canvas" hidden aria-label="Current page of selected Science chapter"></canvas>
+              <a id="science-pdf-fallback-link" class="science-pdf-fallback-link" hidden href="https://www.dropbox.com/scl/fi/82w63pytnrie36d0p9oui/StudyShelf_Science_Scan_Clean.pdf?rlkey=exisneys0gy0mutf5nc3reetx&dl=0" target="_blank" rel="noopener noreferrer">Open the full Science PDF on Dropbox ↗</a>
             </div>
           </div>
           <aside id="evil-ai-panel" class="evil-ai-panel" hidden aria-label="EVIL AI personal study tutor">
@@ -156,15 +157,15 @@
       const PDFJS_MODULE = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.mjs";
       const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@" + PDFJS_VERSION + "/build/pdf.worker.mjs";
       const chapters = [
-        { id:"cell", number:"02", title:"Cell: The Building Block of Life", start:1, end:6, printed:"Printed pages 8–13" },
-        { id:"tissues", number:"03", title:"Tissues", start:7, end:12, printed:"Printed pages 14–19" },
-        { id:"motion", number:"04", title:"Describing Motion Around Us", start:13, end:18, printed:"Printed pages 20–24" },
-        { id:"mixtures", number:"05", title:"Exploring Mixtures and Their Separation", start:19, end:22, printed:"Printed pages 25–28" },
-        { id:"forces", number:"06", title:"How Forces Affect Motion", start:23, end:25, printed:"Printed pages 29–32" },
-        { id:"work-energy", number:"07", title:"Work, Energy and Simple Machines", start:26, end:29, printed:"Printed pages 33–36" },
-        { id:"atom", number:"08", title:"Journey Inside the Atom", start:30, end:33, printed:"Printed pages 37–40" },
-        { id:"reproduction", number:"09", title:"Reproduction: How Life Continues", start:34, end:40, printed:"Printed pages 41–47" },
-        { id:"atomic-foundations", number:"10", title:"Atomic Foundations of Matter", start:41, end:44, printed:"Printed pages 53–55" }
+        { id:"cell", number:"02", title:"Cell: The Building Block of Life", start:1, end:6 },
+        { id:"tissues", number:"03", title:"Tissues", start:7, end:11 },
+        { id:"motion", number:"04", title:"Describing Motion Around Us", start:12, end:17 },
+        { id:"mixtures", number:"05", title:"Exploring Mixtures and Their Separation", start:18, end:21 },
+        { id:"forces", number:"06", title:"How Forces Affect Motion", start:22, end:25 },
+        { id:"work-energy", number:"07", title:"Work, Energy and Simple Machines", start:26, end:29 },
+        { id:"atom", number:"08", title:"Journey Inside the Atom", start:30, end:33 },
+        { id:"reproduction", number:"09", title:"Reproduction: How Life Continues", start:34, end:40 },
+        { id:"atomic-foundations", number:"10", title:"Atomic Foundations of Matter", start:41, end:44 }
       ];
 
       const params = new URLSearchParams(window.location.search);
