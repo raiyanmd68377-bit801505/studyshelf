@@ -1,4 +1,4 @@
-import { stableId } from "../../_lib/core.js";
+import { stableId } from "../_lib/core.js";
 
 const CODE_RE = /^[A-Z0-9]{12}$/;
 const VISITOR_RE = /^[a-f0-9-]{36}$/i;
@@ -24,23 +24,18 @@ function cookieValue(request, name) {
   const cookie = request.headers.get("Cookie") || "";
   for (const part of cookie.split(";")) {
     const item = part.trim();
-    if (item.startsWith(prefix)) {
-      try { return decodeURIComponent(item.slice(prefix.length)); } catch { return ""; }
-    }
+    if (!item.startsWith(prefix)) continue;
+    try { return decodeURIComponent(item.slice(prefix.length)); } catch { return ""; }
   }
   return "";
 }
 
-function makeVisitorId() {
-  return crypto.randomUUID();
-}
-
 function redirect(request, status, visitorId = "") {
-  const url = new URL("/", request.url);
-  url.searchParams.set("invite", status);
-  url.hash = "live-access";
+  const target = new URL("/", request.url);
+  target.searchParams.set("invite", status);
+  target.hash = "live-access";
   const headers = new Headers({
-    "Location": url.toString(),
+    "Location": target.toString(),
     "Cache-Control": "no-store",
     "Referrer-Policy": "strict-origin-when-cross-origin"
   });
@@ -53,10 +48,10 @@ function redirect(request, status, visitorId = "") {
   return new Response(null, { status: 302, headers });
 }
 
-export async function onRequestGet({ request, env, params }) {
-  const code = String(params?.code || "").trim().toUpperCase();
+export async function onRequestGet({ request, env }) {
+  const url = new URL(request.url);
+  const code = String(url.searchParams.get("code") || "").trim().toUpperCase();
   if (!CODE_RE.test(code)) return redirect(request, "invalid");
-
   if (!env.EVIL_DB) return redirect(request, "error");
 
   const userAgent = request.headers.get("User-Agent") || "";
@@ -68,15 +63,15 @@ export async function onRequestGet({ request, env, params }) {
     await ensureTables(env.EVIL_DB);
 
     let visitorId = cookieValue(request, COOKIE_NAME);
-    if (!VISITOR_RE.test(visitorId)) visitorId = makeVisitorId();
-
+    if (!VISITOR_RE.test(visitorId)) visitorId = crypto.randomUUID();
     const visitorHash = await stableId("studyshelf-referral-v1:" + visitorId);
+
     const owner = await env.EVIL_DB.prepare(
       "SELECT creator_hash FROM referral_codes WHERE code = ?"
     ).bind(code).first();
     if (!owner) return redirect(request, "invalid", visitorId);
 
-    let status = "used";
+    let status;
     if (owner.creator_hash === visitorHash) {
       status = "self";
     } else {
@@ -84,18 +79,15 @@ export async function onRequestGet({ request, env, params }) {
         "SELECT referral_code FROM referral_visits WHERE visitor_hash = ?"
       ).bind(visitorHash).first();
 
-      if (!existing) {
-        const result = await env.EVIL_DB.prepare(
+      if (existing) {
+        status = existing.referral_code === code ? "duplicate" : "used";
+      } else {
+        const inserted = await env.EVIL_DB.prepare(
           "INSERT OR IGNORE INTO referral_visits (visitor_hash, referral_code, created_at) VALUES (?, ?, unixepoch())"
         ).bind(visitorHash, code).run();
-        status = Number(result?.meta?.changes || 0) > 0 ? "counted" : "used";
-      } else if (existing.referral_code === code) {
-        status = "duplicate";
-      } else {
-        status = "used";
+        status = Number(inserted?.meta?.changes || 0) > 0 ? "counted" : "used";
       }
     }
-
     return redirect(request, status, visitorId);
   } catch {
     return redirect(request, "error");
