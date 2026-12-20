@@ -1410,3 +1410,9 @@ body.science-reader-active main.maths-page {
 .live-class-legacy{display:none!important}
 .live-history-entry .cover-title{max-width:78%}
 .live-history-saved-caption{color:#aebbd2}
+
+/* Recorded Classes: one invite card + one resource-library card, no duplicate live tile */
+.live-access-grid{grid-template-columns:minmax(0,520px)}
+.live-invite-card{max-width:520px}
+.live-class-legacy{display:none!important}
+.live-history-entry #live-access-status.is-unlocked{background:#e1f5eb;border-color:#b4e2cd;color:#287858}
