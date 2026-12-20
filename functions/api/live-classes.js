@@ -106,14 +106,15 @@ export async function onRequestGet({request,env}) {
         ).run();
       }
     }
+    const adminView = auth.allowed && new URL(request.url).searchParams.get("view") === "admin";
     const unlocked = auth.allowed || await referralUnlocked(request,env.EVIL_DB);
     if (!unlocked) return json({classes:[],canManage:false,unlocked:false,adminState:auth.reason || "LOCKED"});
     const result = await env.EVIL_DB.prepare(
       "SELECT id,title,teacher_name,subject,description,starts_at,ends_at,status,join_url,replay_url,image_url,updated_at FROM live_classes"
     ).all();
     const rows = result.results || [];
-    const visible = auth.allowed ? rows : rows.filter((row) => Boolean(httpsUrl(row.replay_url || "")));
-    const classes = sortClasses(visible.map((row) => publicClass(row,auth.allowed))).slice(0,MAX_CLASSES);
+    const visible = adminView ? rows : rows.filter((row) => Boolean(httpsUrl(row.replay_url || "")));
+    const classes = sortClasses(visible.map((row) => publicClass(row,adminView))).slice(0,MAX_CLASSES);
     return json({classes,canManage:auth.allowed,unlocked:true,adminState:auth.allowed ? "READY" : "LOCKED"});
   } catch {
     return json({error:"RECORDED_CLASSES_UNAVAILABLE",message:"Recorded classes could not be loaded. Please try again."},503);
