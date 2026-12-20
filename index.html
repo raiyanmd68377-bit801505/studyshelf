@@ -97,16 +97,16 @@
     <section class="live-access-section" id="live-access" aria-labelledby="live-access-title">
       <div class="live-access-inner">
         <div class="live-access-heading">
-          <div class="live-access-eyebrow"><span></span> STUDYSHELF · LIVE LEARNING</div>
-          <h2 id="live-access-title">Learn together.<br><em>Unlock Live Classes.</em></h2>
-          <p>Share StudyShelf with friends. When 10 different browser profiles open your invite link, your Live Class area unlocks.</p>
+          <div class="live-access-eyebrow"><span></span> STUDYSHELF · RECORDED CLASS LIBRARY</div>
+          <h2 id="live-access-title">Explore replays.<br><em>Learn at your pace.</em></h2>
+          <p>Share StudyShelf with friends. When 10 different browser profiles open your invite link, the Recorded Classes Library unlocks.</p>
         </div>
         <div class="live-access-grid">
           <article class="live-invite-card">
             <div class="live-card-topline"><span>YOUR INVITE PROGRESS</span><span class="live-lock-icon" aria-hidden="true">↗</span></div>
             <div class="live-progress-number" id="referral-count">— <small>/ 10</small></div>
             <p class="live-progress-caption">Unique invite opens</p>
-            <div class="live-progress-track" role="progressbar" aria-label="Live Class invite progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="referral-progress">
+            <div class="live-progress-track" role="progressbar" aria-label="Recorded Classes invite progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="referral-progress">
               <span id="referral-progress-fill"></span>
             </div>
             <label class="live-invite-link-label" for="referral-url">YOUR PERSONAL INVITE LINK</label>
@@ -119,46 +119,29 @@
             <p class="live-invite-feedback" id="referral-feedback" role="status" aria-live="polite">Preparing your personal invite link…</p>
             <p class="live-small-print">Important: send the personal invite link above, not the plain homepage link. A visit is counted once per browser profile when the link opens. Sharing alone does not count. No contacts or address book are accessed.</p>
           </article>
-          <article class="live-class-card" id="live-class-card" aria-live="polite">
-            <div class="live-card-topline"><span>STUDYSHELF LIVE CLASS</span><span class="live-status-pill" id="live-access-status">LOCKED</span></div>
-            <div class="live-teacher-profile">
-              <img class="live-teacher-photo" src="https://pbs.twimg.com/profile_images/1973343202930544640/R_as1Ke9.jpg" alt="Prashant Kirad, educator" loading="lazy" referrerpolicy="no-referrer">
-              <div class="live-teacher-caption"><span>YOUR LIVE CLASS MENTOR</span><strong>Prashant Bhaiya</strong><small>Prashant Kirad · Next Toppers</small></div>
-            </div>
-            <span class="live-now-label is-live" id="live-class-state">LIVE NOW</span>
-            <div id="live-class-locked">
-              <h3>Prashant Bhaiya’s Live Class</h3>
-              <p>The session is listed as live. Complete 10 unique invite opens to unlock the join button.</p>
-              <span class="live-class-footnote">Your progress is saved on StudyShelf.</span>
-            </div>
-            <div id="live-class-unlocked" hidden>
-              <h3 id="live-class-title">Prashant Bhaiya — Live Class</h3>
-              <p id="live-class-note">Open the Next Toppers class page to join the current session. Sign-in or course access may be required by Next Toppers.</p>
-              <a class="live-watch-button" id="live-watch-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Open Live Class <span aria-hidden="true">↗</span></a>
-              <span class="live-class-footnote" id="live-refresh-note">Class link provided by StudyShelf; hosted by Next Toppers.</span>
-              <section class="live-class-library" id="live-class-library" hidden aria-label="Upcoming and saved live classes">
-                <div class="live-class-library-heading"><h4>Upcoming, backlog &amp; replays</h4><p>Missed classes stay here; official replays appear when published.</p></div>
-                <div class="live-class-list" id="live-class-list" aria-live="polite"></div>
-              </section>
-            </div>
-          </article>
+          <article class="live-class-card recorded-library-card" id="live-class-card" aria-live="polite">
+<div class="live-card-topline"><span>YOUR RECORDED CLASS LIBRARY</span><span class="live-status-pill" id="live-access-status">LOCKED</span></div>
+<div class="recorded-library-art"><span class="recorded-library-kicker">THE REPLAY ARCHIVE</span><h3>Every class.<br><em>Ready when you are.</em></h3><p>Past classes and official replays, organised in one calm place.</p></div>
+<div class="recorded-library-copy"><strong>Recorded Classes</strong><p>Find a class by its title, subject, teacher or date. Only official replay links are shown.</p><a class="live-watch-button" href="/live-classes/">Browse recorded classes <span aria-hidden="true">↗</span></a></div>
+<div class="live-class-legacy" aria-hidden="true"><span id="live-class-state">RECORDED LIBRARY</span><div id="live-class-locked"></div><div id="live-class-unlocked" hidden><h3 id="live-class-title">Recorded Classes</h3><p id="live-class-note">Browse official class replays.</p><a id="live-watch-link" href="/live-classes/" hidden></a></div></div>
+</article>
         </div>
         <div class="live-history-entry-wrap">
-          <a class="resource-card resource-card-link live-history-entry" href="/live-classes/" aria-label="Open your saved live classes">
-            <div class="card-topline"><span class="card-category">YOUR LEARNING · LIVE CLASSES</span><span class="status-pill status-building"><i></i> Your shelf</span></div>
+          <a class="resource-card resource-card-link live-history-entry" href="/live-classes/" aria-label="Open the recorded class library">
+            <div class="card-topline"><span class="card-category">YOUR LEARNING · RECORDED CLASSES</span><span class="status-pill status-building"><i></i> Your shelf</span></div>
             <div class="resource-cover cover-violet live-history-cover">
               <div class="cover-orbit"></div><div class="cover-star">✳</div>
-              <div class="cover-kicker">YOUR PERSONAL CLASS HISTORY</div>
-              <div class="cover-title">Live Classes<br><em>kept together.</em></div>
-              <div class="cover-footer"><span>WATCH · RETURN · REVISIT</span><span>STUDYSHELF</span></div>
+              <div class="cover-kicker">OFFICIAL CLASS REPLAYS</div>
+              <div class="cover-title">Recorded<br><em>Class Library.</em></div>
+              <div class="cover-footer"><span>OFFICIAL REPLAYS · STUDYSHELF</span><span>STUDYSHELF</span></div>
             </div>
             <div class="card-content">
-              <h3>Your Live Class Shelf</h3>
-              <p>Open your class library, revisit sessions and keep your watch status saved in one place.</p>
-              <span class="card-action">Open saved classes <span>↗</span></span>
+              <h3>Recorded Classes Library</h3>
+              <p>Browse past classes and official replays, organised by subject, teacher and date.</p>
+              <span class="card-action">Browse recordings <span>↗</span></span>
             </div>
           </a>
-          <p class="live-history-saved-caption">Your live classes are saved here.</p>
+          <p class="live-history-saved-caption">Official class replays are organised here.</p>
         </div>
       </div>
     </section>
