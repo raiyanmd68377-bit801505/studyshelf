@@ -1,228 +1,69 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#10172a">
-  <meta name="robots" content="noindex,nofollow">
-  <title>Live Class Manager · StudyShelf</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <style>
-    :root{color-scheme:dark;--bg:#0c1425;--panel:#14213a;--panel2:#192944;--line:#ffffff1c;--muted:#aab8cf;--text:#f4f7ff;--accent:#8984ff;--green:#8ce1c0;--red:#ffaaa9}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#39387838,transparent 35%),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
-    a{color:#b9b5ff}button,input,textarea,select{font:inherit}button{cursor:pointer}
-    .wrap{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}
-    .top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.brand{color:#fff;text-decoration:none;font-weight:850;font-size:18px;letter-spacing:-.04em}.brand span{color:#a9a5ff}
-    .back{border:1px solid var(--line);border-radius:11px;padding:9px 13px;text-decoration:none;color:#e3e9f7;font-size:12px}
-    .hero{margin-bottom:24px}.eyebrow{color:#b9b6ff;font:800 10px ui-monospace,monospace;letter-spacing:.16em}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.055em;margin:10px 0}.hero p{color:var(--muted);max-width:700px;margin:0}
-    .panel{background:linear-gradient(145deg,#ffffff0e,#ffffff06),var(--panel);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:0 22px 60px #0003;margin-top:18px}
-    .gate{max-width:720px;margin:30px auto}.gate h2{margin-top:0}.gate p{color:var(--muted)}
-    .form-head,.list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.form-head h2,.list-head h2{margin:0;font-size:19px;letter-spacing:-.03em}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:grid;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{color:#c2cde0;font-size:11px;font-weight:750}.field input,.field textarea,.field select{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff25;background:#0d182c;color:#fff;outline:none}.field textarea{min-height:84px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:#9994ff;box-shadow:0 0 0 3px #8984ff25}.hint{font-size:10px;color:#8294b0}
-    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 15px;color:#fff;background:#ffffff0d;font-weight:750;font-size:12px}.btn.primary{background:linear-gradient(125deg,#8984ff,#625dcc);border:0}.btn.danger{color:#ffb4b4;border-color:#ffaaaa55}.btn:disabled{opacity:.55;cursor:not-allowed}
-    .notice{margin-top:15px;min-height:20px;color:var(--green);font-size:12px}.notice.error{color:var(--red)}.muted{color:var(--muted)}
-    .class-list{display:grid;gap:11px}.class-row{border:1px solid var(--line);border-radius:14px;padding:15px;background:#09142866;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}.class-title{font-size:15px;font-weight:800;margin:0 0 3px}.class-meta{font-size:11px;color:var(--muted);line-height:1.7}.pill{display:inline-block;border:1px solid #8984ff55;background:#8984ff18;color:#d6d3ff;border-radius:100px;padding:4px 8px;font:800 9px ui-monospace,monospace;letter-spacing:.08em;margin:0 7px 5px 0}.pill.live{border-color:#4ac49b66;background:#4ac49b18;color:#9af0d2}.pill.done{border-color:#ffffff30;background:#ffffff0b;color:#c0c9d9}.row-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.row-actions .btn{padding:8px 10px;font-size:10px}
-    .foot{margin:20px 2px 0;color:#8292ac;font-size:10px;line-height:1.7}.hidden{display:none!important}
-    @media(max-width:680px){.wrap{width:min(100% - 22px,1080px);padding-top:20px}.panel{padding:16px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.class-row{grid-template-columns:1fr}.row-actions{justify-content:flex-start}.top{margin-bottom:24px}}
-  </style>
-</head>
-<body>
-  <main class="wrap">
-    <header class="top"><a class="brand" href="/">Study<span>Shelf</span></a><a class="back" href="/">← Back to website</a></header>
-    <section class="hero">
-      <div class="eyebrow">OWNER WORKSPACE · LIVE LEARNING</div>
-      <h1>Live Class Manager</h1>
-      <p>Set class schedules once. StudyShelf will show upcoming sessions, live join links and saved replay links from the database—without changing website code every time.</p>
-    </section>
-    <section class="panel gate" id="gate">
-      <h2 id="gate-title">Checking owner access…</h2>
-      <p id="gate-copy">The manager is private. Only the configured owner account can publish or edit classes.</p>
-      <div class="actions"><a class="btn primary" href="/evil-ai/">Open EVIL AI sign-in</a><button class="btn" id="retry" type="button">Check again</button></div>
-      <p class="notice" id="gate-note" role="status"></p>
-    </section>
-    <section class="panel hidden" id="manager">
-      <div class="form-head"><h2 id="form-title">Add a class</h2><span class="pill">SAVED TO DATABASE</span></div>
-      <form id="class-form">
-        <input type="hidden" name="id">
-        <div class="grid">
-          <div class="field"><label for="title">Class title *</label><input id="title" name="title" maxlength="120" placeholder="e.g. Class 9 Science — Motion" required></div>
-          <div class="field"><label for="teacherName">Teacher name *</label><input id="teacherName" name="teacherName" maxlength="100" value="Prashant Bhaiya" required></div>
-          <div class="field"><label for="startsAt">Start date & time (IST) *</label><input id="startsAt" name="startsAt" type="datetime-local" required><span class="hint">Schedule is stored and displayed in India Standard Time.</span></div>
-          <div class="field"><label for="endsAt">End date & time (IST)</label><input id="endsAt" name="endsAt" type="datetime-local" required><span class="hint">Required. At this IST time the class automatically moves to Backlog; extend it if the session runs late.</span></div>
-          <div class="field"><label for="status">Class status</label><select id="status" name="status"><option value="scheduled">Upcoming / Scheduled</option><option value="live">Live now</option><option value="backlog">Backlog / Catch up</option><option value="completed">Archive details (not a replay)</option></select></div>
-          <div class="field"><label for="joinUrl">Official class / join link</label><input id="joinUrl" name="joinUrl" type="url" placeholder="https://…"></div>
-          <div class="field full"><label for="description">Details for students</label><textarea id="description" name="description" maxlength="700" placeholder="Chapter, subject, what students should prepare…"></textarea></div>
-          <div class="field"><label for="replayUrl">Replay / recording link (after it is published)</label><input id="replayUrl" name="replayUrl" type="url" placeholder="Official replay URL, if available"></div>
-          <div class="field"><label for="imageUrl">Teacher photo URL (optional)</label><input id="imageUrl" name="imageUrl" type="url" placeholder="https://…"></div>
-        </div>
-        <div class="actions"><button class="btn primary" id="save" type="submit">Save class</button><button class="btn" id="reset" type="button">Clear form</button></div>
-        <p class="notice" id="form-note" role="status"></p>
-      </form>
-    </section>
-    <section class="panel hidden" id="classes-panel">
-      <div class="list-head"><h2>Upcoming, backlog &amp; replay archive</h2><button class="btn" id="refresh" type="button">↻ Refresh</button></div>
-      <div id="class-list" class="class-list" aria-live="polite"><p class="muted">Loading…</p></div>
-      <p class="foot">Ended classes automatically move to Backlog and keep their original class-page link. Only an official replay URL changes the student label to Replay Available. StudyShelf does not capture, download or re-host another platform’s livestream.</p>
-    </section>
-  </main>
-  <script>
-  (() => {
-    "use strict";
-    const $ = (id) => document.getElementById(id);
-    const form = $("class-form");
-    const gate = $("gate"), manager = $("manager"), panel = $("classes-panel");
-    let classes = [];
-    const message = (node, text, error = false) => { node.textContent = text; node.classList.toggle("error", error); };
-    const escapeUrl = (value) => { try { const url = new URL(value); return url.protocol === "https:" ? url.href : ""; } catch { return ""; } };
-    const indiaParts = (value) => {
-      const d = new Date(Number(value) * 1000);
-      const parts = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Kolkata", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).formatToParts(d);
-      const obj = Object.fromEntries(parts.map(p => [p.type,p.value]));
-      return obj.year + "-" + obj.month + "-" + obj.day + "T" + obj.hour + ":" + obj.minute;
-    };
-    const parseIndia = (value) => {
-      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value || "");
-      return m ? Math.floor(Date.UTC(+m[1], +m[2]-1, +m[3], +m[4]-5, +m[5]-30) / 1000) : NaN;
-    };
-    const indiaDisplay = (value) => value ? new Date(Number(value)*1000).toLocaleString("en-IN", { timeZone:"Asia/Kolkata", dateStyle:"medium", timeStyle:"short" }) + " IST" : "Time not set";
-    async function api(url, options = {}) {
-      const response = await fetch(url, { credentials:"same-origin", cache:"no-store", ...options,
-        headers:{ "Content-Type":"application/json", ...(options.headers || {}) } });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const e = new Error(data.message || data.error || "Request failed.");
-        e.status = response.status; e.code = data.error; throw e;
-      }
-      return data;
-    }
-    function showGate(state) {
-      gate.classList.remove("hidden"); manager.classList.add("hidden"); panel.classList.add("hidden");
-      const title = $("gate-title"), copy = $("gate-copy"), note = $("gate-note");
-      if (state === "ADMIN_NOT_CONFIGURED") {
-        title.textContent = "One owner setting is still required";
-        copy.textContent = "In Cloudflare Pages → studyshelf → Settings → Variables and Secrets, add a Secret named LIVE_CLASS_ADMIN_EMAIL. Set its value to the same Google account email you use to sign in to EVIL AI. Add it to Production (and Preview only if you use preview deployments), then redeploy. Do not put this email in GitHub code or send it in chat.";
-        message(note, "Private owner allowlist is not configured yet.", true);
-      } else if (state === "SIGN_IN_REQUIRED") {
-        title.textContent = "Sign in with your owner account";
-        copy.textContent = "Open EVIL AI, sign in with the Google account configured for the manager, then return here and press Check again.";
-        message(note, "No active StudyShelf account session was found.", true);
-      } else if (state === "NOT_ADMIN") {
-        title.textContent = "This account is not the site owner";
-        copy.textContent = "Sign out from EVIL AI and sign in with the Google account configured for Live Class Manager.";
-        message(note, "Your signed-in account does not match the private owner allowlist.", true);
-      } else {
-        title.textContent = "Manager connection unavailable";
-        copy.textContent = "The manager API or database could not be reached. Refresh this page and check the Cloudflare deployment.";
-        message(note, "Could not verify owner access.", true);
-      }
-    }
-    function clearForm() {
-      form.reset(); form.elements.id.value = ""; form.elements.teacherName.value = "Prashant Bhaiya";
-      form.elements.status.value = "scheduled";
-      const defaultStart = Math.floor(Date.now()/1000) + 3600;
-      form.elements.startsAt.value = indiaParts(defaultStart);
-      form.elements.endsAt.value = indiaParts(defaultStart + 90 * 60);
-      $("form-title").textContent = "Add a class"; $("save").textContent = "Save class";
-      message($("form-note"), "");
-    }
-    function addText(parent, tag, text, className) {
-      const node = document.createElement(tag); node.textContent = text;
-      if (className) node.className = className; parent.appendChild(node); return node;
-    }
-    function actionButton(parent, label, action, className = "") {
-      const b = document.createElement("button"); b.type = "button"; b.className = "btn " + className;
-      b.textContent = label; b.dataset.action = action; parent.appendChild(b); return b;
-    }
-    function render() {
-      const list = $("class-list"); list.replaceChildren();
-      if (!classes.length) { addText(list,"p","No classes saved yet. Add your first schedule above.","muted"); return; }
-      for (const item of classes) {
-        const row = document.createElement("article"); row.className = "class-row";
-        const main = document.createElement("div");
-        const status = item.status === "live" ? "LIVE NOW"
-          : item.status === "backlog" ? "BACKLOG"
-          : item.status === "completed" && item.replayUrl ? "REPLAY AVAILABLE"
-          : item.status === "completed" ? "CLASS DETAILS SAVED"
-          : "UPCOMING";
-        addText(main,"span",status,"pill " + (item.status === "live" ? "live" : item.status === "completed" ? "done" : ""));
-        addText(main,"h3",item.title,"class-title");
-        addText(main,"div",item.teacherName + " · " + indiaDisplay(item.startsAt),"class-meta");
-        if (item.description) addText(main,"div",item.description,"class-meta");
-        if (item.joinUrl) addText(main,"div","Join link: " + item.joinUrl,"class-meta");
-        if (item.replayUrl) addText(main,"div","Replay saved: " + item.replayUrl,"class-meta");
-        const actions = document.createElement("div"); actions.className = "row-actions";
-        actionButton(actions,"Edit","edit");
-        if (item.status === "scheduled") actionButton(actions,"Set Live","live","primary");
-        if (item.status !== "backlog" && item.status !== "completed") actionButton(actions,"Move to Backlog","backlog");
-        actionButton(actions,"Delete","delete","danger");
-        actions.dataset.id = item.id;
-        row.append(main,actions); list.appendChild(row);
-      }
-    }
-    async function load() {
-      try {
-        const data = await api("/api/live-classes");
-        if (!data.canManage) { showGate(data.adminState); return; }
-        classes = Array.isArray(data.classes) ? data.classes : [];
-        gate.classList.add("hidden"); manager.classList.remove("hidden"); panel.classList.remove("hidden");
-        render();
-      } catch (error) {
-        showGate(error.code || "UNAVAILABLE");
-      }
-    }
-    function edit(item) {
-      form.elements.id.value = item.id; form.elements.title.value = item.title;
-      form.elements.teacherName.value = item.teacherName; form.elements.description.value = item.description || "";
-      form.elements.startsAt.value = indiaParts(item.startsAt);
-      form.elements.endsAt.value = item.endsAt ? indiaParts(item.endsAt) : "";
-      form.elements.status.value = item.status;
-      form.elements.joinUrl.value = item.joinUrl || ""; form.elements.replayUrl.value = item.replayUrl || "";
-      form.elements.imageUrl.value = item.imageUrl || "";
-      $("form-title").textContent = "Edit class"; $("save").textContent = "Save changes";
-      window.scrollTo({ top: manager.offsetTop - 15, behavior:"smooth" });
-    }
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault(); $("save").disabled = true;
-      const note = $("form-note");
-      const payload = {
-        id:form.elements.id.value, title:form.elements.title.value.trim(), teacherName:form.elements.teacherName.value.trim(),
-        description:form.elements.description.value.trim(), startsAt:parseIndia(form.elements.startsAt.value),
-        endsAt:parseIndia(form.elements.endsAt.value),
-        status:form.elements.status.value, joinUrl:form.elements.joinUrl.value.trim(),
-        replayUrl:form.elements.replayUrl.value.trim(), imageUrl:form.elements.imageUrl.value.trim()
-      };
-      try {
-        for (const field of ["joinUrl","replayUrl","imageUrl"]) {
-          if (payload[field] && !escapeUrl(payload[field])) throw new Error("All links and photo URLs must start with https://");
-        }
-        if (payload.id) await api("/api/live-classes",{method:"PUT",body:JSON.stringify(payload)});
-        else await api("/api/live-classes",{method:"POST",body:JSON.stringify(payload)});
-        message(note,"Class saved to StudyShelf database.");
-        clearForm(); await load();
-      } catch (error) { message(note,error.message,true); }
-      finally { $("save").disabled = false; }
-    });
-    $("class-list").addEventListener("click", async (event) => {
-      const button = event.target.closest("button[data-action]"); if (!button) return;
-      const group = button.parentElement; const item = classes.find(x => x.id === group.dataset.id); if (!item) return;
-      if (button.dataset.action === "edit") { edit(item); return; }
-      if (button.dataset.action === "delete" && !window.confirm("Delete this class permanently from StudyShelf?")) return;
-      const payload = { id:item.id, title:item.title, teacherName:item.teacherName, description:item.description,
-        startsAt:item.startsAt, endsAt:item.endsAt, status:item.status, joinUrl:item.joinUrl, replayUrl:item.replayUrl, imageUrl:item.imageUrl };
-      try {
-        if (button.dataset.action === "delete") await api("/api/live-classes",{method:"DELETE",body:JSON.stringify({id:item.id})});
-        else {
-          payload.status = button.dataset.action === "live" ? "live" : button.dataset.action === "backlog" ? "backlog" : "completed";
-          if (payload.status === "live" && !payload.startsAt) payload.startsAt = Math.floor(Date.now()/1000);
-          await api("/api/live-classes",{method:"PUT",body:JSON.stringify(payload)});
-        }
-        await load(); message($("form-note"),"Class list updated.");
-      } catch (error) { message($("form-note"),error.message,true); }
-    });
-    $("retry").addEventListener("click",load); $("refresh").addEventListener("click",load);
-    $("reset").addEventListener("click",clearForm);
-    clearForm(); load();
-  })();
-  </script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10172a"><meta name="robots" content="noindex,nofollow">
+<title>Recorded Class Manager · StudyShelf</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0c1425;--panel:#14213a;--line:#ffffff1c;--muted:#aab8cf;--text:#f4f7ff;--accent:#8984ff;--green:#8ce1c0;--red:#ffaaa9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0%,#39387838,transparent 35%),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}a{color:#b9b5ff}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto;padding:34px 0 70px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.brand{color:#fff;text-decoration:none;font-weight:850;font-size:18px;letter-spacing:-.04em}.brand span{color:#a9a5ff}.back{border:1px solid var(--line);border-radius:11px;padding:9px 13px;text-decoration:none;color:#e3e9f7;font-size:12px}
+.hero{margin-bottom:24px}.eyebrow{color:#b9b6ff;font:800 10px ui-monospace,monospace;letter-spacing:.16em}.hero h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.055em;margin:10px 0}.hero p{color:var(--muted);max-width:730px;margin:0}
+.panel{background:linear-gradient(145deg,#ffffff0e,#ffffff06),var(--panel);border:1px solid var(--line);border-radius:20px;padding:23px;box-shadow:0 22px 60px #0003;margin-top:18px}.gate{max-width:720px;margin:30px auto}.gate h2{margin-top:0}.gate p{color:var(--muted)}
+.form-head,.list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.form-head h2,.list-head h2{margin:0;font-size:19px;letter-spacing:-.03em}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:grid;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{color:#c2cde0;font-size:11px;font-weight:750}.field input,.field textarea,.field select{width:100%;min-height:44px;padding:10px 12px;border-radius:10px;border:1px solid #ffffff25;background:#0d182c;color:#fff;outline:none}.field textarea{min-height:84px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{border-color:#9994ff;box-shadow:0 0 0 3px #8984ff25}.hint{font-size:10px;color:#8294b0}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.btn{border:1px solid var(--line);border-radius:10px;padding:10px 15px;color:#fff;background:#ffffff0d;font-weight:750;font-size:12px}.btn.primary{background:linear-gradient(125deg,#8984ff,#625dcc);border:0}.btn.danger{color:#ffb4b4;border-color:#ffaaaa55}.btn:disabled{opacity:.55;cursor:not-allowed}
+.notice{margin-top:15px;min-height:20px;color:var(--green);font-size:12px}.notice.error{color:var(--red)}.muted{color:var(--muted)}.class-list{display:grid;gap:11px}.class-row{border:1px solid var(--line);border-radius:14px;padding:15px;background:#09142866;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}.class-title{font-size:15px;font-weight:800;margin:0 0 3px}.class-meta{font-size:11px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}.pill{display:inline-block;border:1px solid #8984ff55;background:#8984ff18;color:#d6d3ff;border-radius:100px;padding:4px 8px;font:800 9px ui-monospace,monospace;letter-spacing:.08em;margin:0 7px 5px 0}.pill.done{border-color:#4ac49b66;background:#4ac49b18;color:#9af0d2}.pill.pending{border-color:#ffffff30;background:#ffffff0b;color:#c0c9d9}.row-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.row-actions .btn{padding:8px 10px;font-size:10px}.foot{margin:20px 2px 0;color:#8292ac;font-size:10px;line-height:1.7}.hidden{display:none!important}
+@media(max-width:680px){.wrap{width:min(100% - 22px,1080px);padding-top:20px}.panel{padding:16px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.class-row{grid-template-columns:1fr}.row-actions{justify-content:flex-start}.top{margin-bottom:24px}}
+</style></head>
+<body><main class="wrap">
+<header class="top"><a class="brand" href="/">Study<span>Shelf</span></a><a class="back" href="/">← Back to website</a></header>
+<section class="hero"><div class="eyebrow">OWNER WORKSPACE · RECORDED LIBRARY</div><h1>Recorded Class Manager</h1><p>Save the class title, teacher, subject and date when you share the class with me. Add its official replay link later. A class appears in the student library only after an official replay URL is saved.</p></section>
+<section class="panel gate" id="gate"><h2 id="gate-title">Checking owner access…</h2><p id="gate-copy">The manager is private. Only the configured owner account can publish or edit class records.</p><div class="actions"><a class="btn primary" href="/evil-ai/">Open EVIL AI sign-in</a><button class="btn" id="retry" type="button">Check again</button></div><p class="notice" id="gate-note" role="status"></p></section>
+<section class="panel hidden" id="manager">
+<div class="form-head"><h2 id="form-title">Add a class record</h2><span class="pill">SAVED TO DATABASE</span></div>
+<form id="class-form"><input type="hidden" name="id"><div class="grid">
+<div class="field"><label for="title">Class title *</label><input id="title" name="title" maxlength="120" placeholder="e.g. Class 9 Science — Motion, Lecture 3" required></div>
+<div class="field"><label for="teacherName">Teacher name *</label><input id="teacherName" name="teacherName" maxlength="100" value="Prashant Bhaiya" required></div>
+<div class="field"><label for="subject">Subject *</label><select id="subject" name="subject" required><option value="" disabled selected>Choose subject</option><option>Mathematics</option><option>Science</option><option>Social Science</option><option>Other</option></select></div>
+<div class="field"><label for="classDate">Class date (IST) *</label><input id="classDate" name="classDate" type="date" required><span class="hint">The date is stored in India Standard Time. No schedule or end time is needed.</span></div>
+<div class="field full"><label for="description">Short class details (optional)</label><textarea id="description" name="description" maxlength="700" placeholder="Chapter, topic or useful context for students…"></textarea></div>
+<div class="field full"><label for="joinUrl">Original class page link (optional, admin reference)</label><input id="joinUrl" name="joinUrl" type="url" placeholder="The official class page link you shared earlier"><span class="hint">This reference link stays private in the manager. It is never shown as a student replay.</span></div>
+<div class="field"><label for="replayUrl">Official replay URL</label><input id="replayUrl" name="replayUrl" type="url" placeholder="Add later when the replay is published"><span class="hint">Leave blank while waiting. The record remains private in the replay queue.</span></div>
+<div class="field"><label for="imageUrl">Teacher photo URL (optional)</label><input id="imageUrl" name="imageUrl" type="url" placeholder="https://…"></div>
+</div><div class="actions"><button class="btn primary" id="save" type="submit">Save class record</button><button class="btn" id="reset" type="button">Clear form</button></div><p class="notice" id="form-note" role="status"></p></form>
+</section>
+<section class="panel hidden" id="classes-panel"><div class="list-head"><h2>Replay queue &amp; published classes</h2><button class="btn" id="refresh" type="button">↻ Refresh</button></div><div id="class-list" class="class-list" aria-live="polite"><p class="muted">Loading…</p></div><p class="foot">“Replay pending” records stay private to the manager. Once the official replay URL is saved, the class appears in the student library. StudyShelf only links to official hosted replays; it does not capture or re-host classes.</p></section>
+</main>
+<script>
+(() => {
+"use strict";
+const $=(id)=>document.getElementById(id),form=$("class-form"),gate=$("gate"),manager=$("manager"),panel=$("classes-panel");
+let classes=[];
+const message=(node,text,error=false)=>{node.textContent=text;node.classList.toggle("error",error);};
+const escapeUrl=(value)=>{try{const url=new URL(value);return url.protocol==="https:"?url.href:"";}catch{return "";}};
+const parseIndiaDate=(value)=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value||"");return m?Math.floor(Date.UTC(+m[1],+m[2]-1,+m[3],-5,-30)/1000):NaN;};
+const indiaDate=(value)=>value?new Date(Number(value)*1000).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium"})+" IST":"Date not set";
+const dateInputValue=(value)=>new Date(Number(value)*1000).toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"});
+const todayIndia=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"});
+async function api(url,options={}){const response=await fetch(url,{credentials:"same-origin",cache:"no-store",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await response.json().catch(()=>({}));if(!response.ok){const e=new Error(data.message||data.error||"Request failed.");e.status=response.status;e.code=data.error;throw e;}return data;}
+function showGate(state){gate.classList.remove("hidden");manager.classList.add("hidden");panel.classList.add("hidden");const title=$("gate-title"),copy=$("gate-copy"),note=$("gate-note");
+if(state==="ADMIN_NOT_CONFIGURED"){title.textContent="One owner setting is still required";copy.textContent="In Cloudflare Pages → studyshelf → Settings → Variables and Secrets, add the Secret LIVE_CLASS_ADMIN_EMAIL with the same Google account email used for EVIL AI sign-in. Keep it out of GitHub code and chat, then redeploy.";message(note,"Private owner allowlist is not configured yet.",true);}
+else if(state==="SIGN_IN_REQUIRED"){title.textContent="Sign in with your owner account";copy.textContent="Open EVIL AI, sign in with the Google account configured for the manager, then return here and press Check again.";message(note,"No active StudyShelf account session was found.",true);}
+else if(state==="NOT_ADMIN"){title.textContent="This account is not the site owner";copy.textContent="Sign out from EVIL AI and sign in with the Google account configured for Recorded Class Manager.";message(note,"Your signed-in account does not match the private owner allowlist.",true);}
+else{title.textContent="Manager connection unavailable";copy.textContent="The manager API or database could not be reached. Refresh this page and check the Cloudflare deployment.";message(note,"Could not verify owner access.",true);}}
+function clearForm(){form.reset();form.elements.id.value="";form.elements.teacherName.value="Prashant Bhaiya";form.elements.subject.value="";form.elements.classDate.value=todayIndia();$("form-title").textContent="Add a class record";$("save").textContent="Save class record";message($("form-note"),"");}
+function addText(parent,tag,text,className){const node=document.createElement(tag);node.textContent=text;if(className)node.className=className;parent.appendChild(node);return node;}
+function actionButton(parent,label,action,className=""){const b=document.createElement("button");b.type="button";b.className="btn "+className;b.textContent=label;b.dataset.action=action;parent.appendChild(b);}
+function render(){const list=$("class-list");list.replaceChildren();if(!classes.length){addText(list,"p","No class records saved yet. Add the title and original class link when you share it with me.","muted");return;}
+for(const item of classes){const row=document.createElement("article");row.className="class-row";const main=document.createElement("div");const published=Boolean(escapeUrl(item.replayUrl));addText(main,"span",published?"REPLAY PUBLISHED":"REPLAY PENDING","pill "+(published?"done":"pending"));addText(main,"h3",item.title,"class-title");addText(main,"div",(item.subject||"Subject not set")+" · "+(item.teacherName||"Teacher not set")+" · "+indiaDate(item.startsAt),"class-meta");if(item.description)addText(main,"div",item.description,"class-meta");if(item.replayUrl)addText(main,"div","Official replay: "+item.replayUrl,"class-meta");if(item.joinUrl)addText(main,"div","Original class page: "+item.joinUrl,"class-meta");const actions=document.createElement("div");actions.className="row-actions";actions.dataset.id=item.id;actionButton(actions,"Edit","edit");actionButton(actions,"Delete","delete","danger");row.append(main,actions);list.appendChild(row);}}
+async function load(){try{const data=await api("/api/live-classes");if(!data.canManage){showGate(data.adminState);return;}classes=Array.isArray(data.classes)?data.classes:[];gate.classList.add("hidden");manager.classList.remove("hidden");panel.classList.remove("hidden");render();}catch(error){showGate(error.code||"UNAVAILABLE");}}
+function edit(item){form.elements.id.value=item.id;form.elements.title.value=item.title||"";form.elements.teacherName.value=item.teacherName||"Prashant Bhaiya";form.elements.subject.value=item.subject||"";form.elements.description.value=item.description||"";form.elements.classDate.value=dateInputValue(item.startsAt);form.elements.joinUrl.value=item.joinUrl||"";form.elements.replayUrl.value=item.replayUrl||"";form.elements.imageUrl.value=item.imageUrl||"";$("form-title").textContent="Edit class record";$("save").textContent="Save changes";window.scrollTo({top:manager.offsetTop-15,behavior:"smooth"});}
+form.addEventListener("submit",async(event)=>{event.preventDefault();$("save").disabled=true;const payload={id:form.elements.id.value,title:form.elements.title.value.trim(),teacherName:form.elements.teacherName.value.trim(),subject:form.elements.subject.value,description:form.elements.description.value.trim(),startsAt:parseIndiaDate(form.elements.classDate.value),endsAt:null,status:form.elements.replayUrl.value.trim()?"completed":"backlog",joinUrl:form.elements.joinUrl.value.trim(),replayUrl:form.elements.replayUrl.value.trim(),imageUrl:form.elements.imageUrl.value.trim()};
+try{if(!Number.isSafeInteger(payload.startsAt))throw new Error("Please choose a valid class date.");for(const field of ["joinUrl","replayUrl","imageUrl"]){if(payload[field]&&!escapeUrl(payload[field]))throw new Error("All class, replay and photo URLs must start with https://");}
+if(payload.id)await api("/api/live-classes",{method:"PUT",body:JSON.stringify(payload)});else await api("/api/live-classes",{method:"POST",body:JSON.stringify(payload)});
+message($("form-note"),payload.replayUrl?"Class saved and published to the student replay library.":"Class saved privately. Add the official replay URL later to publish it.");clearForm();await load();
+}catch(error){message($("form-note"),error.message,true);}finally{$("save").disabled=false;}});
+$("class-list").addEventListener("click",async(event)=>{const button=event.target.closest("button[data-action]");if(!button)return;const group=button.parentElement,item=classes.find((entry)=>entry.id===group.dataset.id);if(!item)return;if(button.dataset.action==="edit"){edit(item);return;}if(button.dataset.action==="delete"&&!window.confirm("Delete this class record permanently from StudyShelf?"))return;try{await api("/api/live-classes",{method:"DELETE",body:JSON.stringify({id:item.id})});await load();message($("form-note"),"Class record deleted.");}catch(error){message($("form-note"),error.message,true);}});
+$("retry").addEventListener("click",load);$("refresh").addEventListener("click",load);$("reset").addEventListener("click",clearForm);clearForm();load();
+})();
+</script></body></html>
