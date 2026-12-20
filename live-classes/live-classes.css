@@ -76,10 +76,22 @@
 .live-shelf-primary{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;padding:0 17px;background:linear-gradient(130deg,#8984ff,#625dcc);color:#fff;text-decoration:none;font:800 11px "Manrope",sans-serif;cursor:pointer}
 .live-shelf-primary.is-disabled{background:#e8e8ee;color:#9b9eac;pointer-events:none}
 .live-shelf-secondary{min-height:44px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #e1e2ec;border-radius:10px;padding:0 16px;color:#656b80;text-decoration:none;font:800 11px "Manrope",sans-serif;background:#fff}
-.live-shelf-locked{margin:30px auto;max-width:560px;text-align:center;padding:42px 24px;background:#fff;border:1px solid #ececf2;border-radius:17px}
-.live-shelf-lock-mark{width:45px;height:45px;margin:0 auto 14px;border-radius:13px;display:grid;place-items:center;background:#f0efff;color:#7773e8;font-size:22px}
-.live-shelf-locked h2{font:800 22px "Manrope",sans-serif;margin:0 0 8px}
-.live-shelf-locked p{color:#858a9a;font-size:12px;line-height:1.7;margin:0 0 17px}
+.live-shelf-locked{margin:30px auto;max-width:760px;text-align:left;padding:0;background:#fff;border:1px solid #ececf2;border-radius:18px;overflow:hidden;box-shadow:0 18px 45px #22244908}
+.live-shelf-locked-hero{position:relative;overflow:hidden;padding:34px 36px 30px;background:radial-gradient(circle at 88% 18%,#ffffff70,transparent 27%),linear-gradient(125deg,#6764bd,#9994ea);color:#fff}
+.live-shelf-locked-hero:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff55;border-radius:50%;right:-60px;top:-150px;box-shadow:0 0 0 22px #ffffff12,0 0 0 44px #ffffff09}
+.live-shelf-lock-mark{width:43px;height:43px;margin:0 0 18px;border-radius:13px;display:grid;place-items:center;background:#ffffff20;border:1px solid #ffffff38;color:#fff;font-size:20px;position:relative;z-index:1}
+.live-shelf-lock-kicker{position:relative;z-index:1;display:block;font:800 8px "DM Mono",monospace;letter-spacing:.16em;opacity:.9}
+.live-shelf-locked h2{position:relative;z-index:1;font:850 clamp(25px,4vw,38px)/1.1 "Manrope",sans-serif;letter-spacing:-.05em;margin:12px 0;color:#fff}
+.live-shelf-locked h2 em{font:600 1em "Playfair Display",serif;color:#e6e3ff}
+.live-shelf-locked-hero p{position:relative;z-index:1;max-width:610px;color:#f0efff;font-size:12px;line-height:1.8;margin:0}
+.live-shelf-unlock-panel{padding:22px 26px 18px;background:#fff}
+.live-shelf-unlock-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#777e91;font:800 9px "DM Mono",monospace;letter-spacing:.1em}
+.live-shelf-unlock-top strong{font:850 17px "Manrope",sans-serif;color:#252b47;letter-spacing:-.03em}
+.live-shelf-unlock-track{height:9px;margin:12px 0 10px;border-radius:99px;background:#eeeefa;overflow:hidden}
+.live-shelf-unlock-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#8985ff,#65cfae);transition:width .3s ease}
+.live-shelf-unlock-panel p{margin:0;color:#858a9a;font-size:10px;line-height:1.7}
+.live-shelf-locked-actions{display:flex;gap:10px;flex-wrap:wrap;padding:0 26px 20px}
+.live-shelf-locked-foot{border-top:1px solid #f0f0f4;padding:13px 26px;color:#989eac;font:800 8px "DM Mono",monospace;letter-spacing:.1em}
 .live-shelf-footer{display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:50px;padding-top:18px;border-top:1px solid #e9e9ef;color:#989eac;font:800 8px "DM Mono",monospace;letter-spacing:.08em}
 .live-shelf-footer a{color:#7773e8;text-decoration:none}
 @media(max-width:850px){.live-shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -92,3 +104,10 @@
   .live-shelf-section-head h2{font-size:25px}.live-shelf-progress-options{gap:7px}.live-shelf-progress-choice{padding:9px 10px;font-size:9px}
 }
 @media(max-width:380px){.live-shelf-info-grid{grid-template-columns:1fr}.live-shelf-back{font-size:10px}}
+
+@media(max-width:580px){
+  .live-shelf-locked-hero{padding:26px 21px 24px}
+  .live-shelf-unlock-panel{padding:19px 20px 16px}
+  .live-shelf-locked-actions{padding:0 20px 18px}
+  .live-shelf-locked-foot{padding:12px 20px}
+}

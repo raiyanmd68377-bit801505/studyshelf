@@ -273,23 +273,43 @@
     root.appendChild(card);
   }
 
+  async function loadInviteProgress() {
+    const visitorId = readCookie(COOKIE_NAME);
+    if (!validId(visitorId)) return;
+    try {
+      const response = await fetch("/api/referrals", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ action: "summary", visitorId })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) return;
+      const count = Math.max(0, Math.min(10, Number(data.count) || 0));
+      const label = $("locked-invite-count");
+      const fill = $("locked-invite-fill");
+      if (label) label.textContent = count + " / 10";
+      if (fill) fill.style.width = (count / 10 * 100) + "%";
+    } catch (_) {}
+  }
+
   async function boot() {
     try {
       ensureVisitorCookie();
-      const [classesResponse, progressResponse] = await Promise.all([
-        fetch("/api/live-classes", { credentials: "same-origin", cache: "no-store" }),
-        fetch("/api/class-progress", { credentials: "same-origin", cache: "no-store" })
-      ]);
+      const classesResponse = await fetch("/api/live-classes", { credentials: "same-origin", cache: "no-store" });
       const classData = await classesResponse.json().catch(() => ({}));
-      const progressData = await progressResponse.json().catch(() => ({}));
       if (!classesResponse.ok) throw new Error(classData.message || "Live classes could not be loaded.");
       if (!classData.unlocked) {
         $("class-list-view").hidden = true;
         $("class-detail-view").hidden = true;
         $("locked-view").hidden = false;
-        setNotice("Live Class access is still locked on this browser.", false);
+        setNotice("Complete the 10-invite unlock first. Your class shelf will open here afterwards.", false);
+        await loadInviteProgress();
         return;
       }
+      const progressResponse = await fetch("/api/class-progress", { credentials: "same-origin", cache: "no-store" });
+      const progressData = await progressResponse.json().catch(() => ({}));
       state.classes = Array.isArray(classData.classes) ? classData.classes : [];
       (Array.isArray(progressData.progress) ? progressData.progress : []).forEach((entry) => {
         if (entry && entry.classId) state.progress[entry.classId] = entry;

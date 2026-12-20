@@ -1382,8 +1382,8 @@ body.science-reader-active main.maths-page {
 @media(max-width:480px){.live-saved-class{gap:9px;padding:10px}.live-saved-class-photo{width:46px;height:46px;flex-basis:46px}}
 
 
-/* Saved Live Class entry — deliberately follows the StudyShelf resource-card system */
-.live-history-entry-wrap{width:min(100%,440px);margin:22px 0 18px}
+/* Saved Live Class entry — StudyShelf resource card, visible before and after unlock */
+.live-history-entry-wrap{width:min(100%,440px);margin:24px 0 0}
 .live-history-entry{display:block;color:#10182c;text-decoration:none}
 .live-history-entry .resource-cover{height:178px}
 .live-history-entry .cover-title{font-size:29px}
@@ -1392,4 +1392,4 @@ body.science-reader-active main.maths-page {
 .live-history-cover{background:linear-gradient(135deg,#6561b7,#918be3)}
 .live-history-cover:before{content:"";position:absolute;width:160px;height:160px;border:1px solid #ffffff55;border-radius:50%;right:23px;top:25px;box-shadow:0 0 0 17px #ffffff0d,0 0 0 34px #ffffff09}
 .live-history-saved-caption{margin:10px 2px 0;color:#aebbd2;font:800 9px "DM Mono",monospace;letter-spacing:.1em}
-@media(max-width:480px){.live-history-entry-wrap{width:100%}.live-history-entry .resource-cover{height:165px}}
+@media(max-width:720px){.live-history-entry-wrap{width:100%;max-width:440px;margin-top:20px}.live-history-entry .resource-cover{height:165px}}
