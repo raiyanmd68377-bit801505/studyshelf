@@ -115,7 +115,27 @@ export async function onRequestGet({request,env}) {
     const rows = result.results || [];
     const visible = adminView ? rows : rows.filter((row) => Boolean(httpsUrl(row.replay_url || "")));
     const classes = sortClasses(visible.map((row) => publicClass(row,adminView))).slice(0,MAX_CLASSES);
-    return json({classes,canManage:auth.allowed,unlocked:true,adminState:auth.allowed ? "READY" : "LOCKED"});
+
+    /* A bonus lesson URL is stored as a Cloudflare secret, never in public page code.
+       It is returned only after the existing 10-unique-invite unlock has passed. */
+    const bonusLessonUrl = httpsUrl(env.STUDYSHELF_BONUS_LECTURE_URL || "");
+    if (bonusLessonUrl) {
+      classes.unshift({
+        id: "bonus-linear-equations-lecture-1",
+        title: "Linear Equations — Lecture 1",
+        teacherName: "Shobhit Nirwan",
+        subject: "Mathematics",
+        description: "Bonus Class 9 Mathematics lesson. Opens on Next Toppers; its own sign-in or course access may be required.",
+        startsAt: 0,
+        status: "completed",
+        replayUrl: bonusLessonUrl,
+        imageUrl: "",
+        joinUrl: "",
+        resourceType: "external-lesson",
+        updatedAt: 0
+      });
+    }
+    return json({classes:classes.slice(0,MAX_CLASSES),canManage:auth.allowed,unlocked:true,adminState:auth.allowed ? "READY" : "LOCKED"});
   } catch {
     return json({error:"RECORDED_CLASSES_UNAVAILABLE",message:"Recorded classes could not be loaded. Please try again."},503);
   }
