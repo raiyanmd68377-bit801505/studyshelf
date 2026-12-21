@@ -121,8 +121,8 @@ export async function onRequestGet({request,env}) {
     const bonusLessonUrl = httpsUrl(env.STUDYSHELF_BONUS_LECTURE_URL || "");
     if (bonusLessonUrl) {
       classes.unshift({
-        id: "bonus-linear-equations-lecture-1",
-        title: "Linear Equations — Lecture 1",
+        id: "bonus-linear-polynomials-lecture-1",
+        title: "Linear Polynomials — Lecture 1",
         teacherName: "Shobhit Nirwan",
         subject: "Mathematics",
         description: "Bonus Class 9 Mathematics lesson. Opens on Next Toppers; its own sign-in or course access may be required.",
