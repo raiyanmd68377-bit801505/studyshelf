@@ -192,14 +192,16 @@
         const content = document.createElement("div");
         content.className = "live-saved-class-content";
         const hasReplay = Boolean(safeClassUrl(item.replayUrl));
-        const statusLabel = item.status === "live" ? "LIVE NOW"
+        const isBonusLesson = item.resourceType === "external-lesson";
+        const statusLabel = isBonusLesson ? "BONUS LESSON UNLOCKED"
+          : item.status === "live" ? "LIVE NOW"
           : item.status === "backlog" ? "BACKLOG"
           : item.status === "completed" && hasReplay ? "REPLAY AVAILABLE"
           : item.status === "completed" ? "CLASS DETAILS SAVED"
           : "UPCOMING";
         addClassText(content, "span", statusLabel, "live-saved-class-status " + (item.status === "live" ? "is-live" : ""));
         addClassText(content, "h5", item.title, "live-saved-class-title");
-        addClassText(content, "p", (item.teacherName || "StudyShelf") + " · " + classTime(item.startsAt), "live-saved-class-meta");
+        addClassText(content, "p", isBonusLesson ? "Mathematics · Shobhit Nirwan" : (item.teacherName || "StudyShelf") + " · " + classTime(item.startsAt), "live-saved-class-meta");
         if (item.description) addClassText(content, "p", item.description, "live-saved-class-description");
 
         const replayUrl = safeClassUrl(item.replayUrl);
@@ -214,11 +216,12 @@
           link.href = actionUrl;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          link.textContent = item.status === "completed" && replayUrl
-            ? "Watch saved replay ↗"
-            : item.status === "backlog" || item.status === "completed"
-              ? "Open class page to catch up ↗"
-              : "Join live class ↗";
+          link.textContent = isBonusLesson ? "Open bonus lesson ↗"
+            : item.status === "completed" && replayUrl
+              ? "Watch saved replay ↗"
+              : item.status === "backlog" || item.status === "completed"
+                ? "Open class page to catch up ↗"
+                : "Join live class ↗";
           content.appendChild(link);
         } else if (item.status === "backlog" || item.status === "completed") {
           addClassText(content, "p", "This class is kept in your backlog. The replay link will appear here when officially available.", "live-saved-class-meta");
