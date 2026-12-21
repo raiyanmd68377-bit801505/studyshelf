@@ -151,7 +151,7 @@ body{margin:0;background:var(--navy);color:var(--white);font-family:Inter,Manrop
 .score-inner strong{display:block;font-size:36px;letter-spacing:-.06em}
 .score-inner span{font:800 8px "DM Mono",monospace;color:#9dabc1;letter-spacing:.1em}
 .result-copy small{color:#b2adff;font:800 8px "DM Mono",monospace;letter-spacing:.14em}
-.result-copy h1{font-size:30px;letter-spacing:-.05em;margin:8px 0}
+.result-copy h2{font-size:30px;letter-spacing:-.05em;margin:8px 0}
 .result-copy p{color:#bdc9dd;font-size:11px;line-height:1.7;margin:0;max-width:620px}
 .result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 25px}
 .result-stat{padding:15px;border:1px solid #2d3953;border-radius:13px;background:#111a2d}
@@ -188,7 +188,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
  .legend{flex-direction:row;flex-wrap:wrap;margin-top:9px}
  .question-panel{padding:17px;min-height:unset}.question-panel h2{font-size:17px;margin:15px 0 18px}.answer-option{font-size:11px;min-height:50px;padding:9px}
  .question-controls{align-items:stretch;flex-wrap:wrap}.controls-left,.controls-right{flex:1}.controls-left button,.controls-right button{flex:1;padding:0 9px}.controls-right{justify-content:flex-end}
- .result-hero{grid-template-columns:1fr;padding:21px;gap:18px}.score-ring{width:132px;height:132px}.result-copy{text-align:center}.result-copy h1{font-size:24px}
+ .result-hero{grid-template-columns:1fr;padding:21px;gap:18px}.score-ring{width:132px;height:132px}.result-copy{text-align:center}.result-copy h2{font-size:24px}
  .result-stats{grid-template-columns:repeat(2,1fr)}.review-answer-grid{grid-template-columns:1fr}.review-head{display:block}.review-head p{margin-top:7px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -310,7 +310,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     <div class="eyebrow">TEST REPORT · STUDYSHELF</div>
     <div class="result-hero">
       <div class="score-ring" id="scoreRing"><div class="score-inner"><strong id="scoreText">0/15</strong><span id="scorePercent">0% SCORE</span></div></div>
-      <div class="result-copy"><small id="resultChapter">CHAPTER TEST</small><h1 id="resultHeading">Your result</h1><p id="resultMessage"></p></div>
+      <div class="result-copy"><small id="resultChapter">CHAPTER TEST</small><h2 id="resultHeading">Your result</h2><p id="resultMessage"></p></div>
     </div>
     <div class="result-stats">
       <div class="result-stat"><strong id="correctStat">0</strong><span>CORRECT</span></div>
