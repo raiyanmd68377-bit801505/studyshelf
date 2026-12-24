@@ -200,6 +200,15 @@
 
       document.body.classList.add("science-reader-active");
       reader.hidden = false;
+      reader.style.scrollMarginTop = "82px";
+      const prefersReducedMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      requestAnimationFrame(() => {
+        reader.scrollIntoView({
+          behavior: prefersReducedMotion ? "auto" : "smooth",
+          block: "start"
+        });
+      });
       document.getElementById("selected-chapter-title").textContent =
         chapter.number + " · " + chapter.title;
 
