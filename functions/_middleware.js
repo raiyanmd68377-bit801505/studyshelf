@@ -1,4 +1,5 @@
 const GA_MEASUREMENT_ID = "G-B6NS5KJ8ZZ";
+const ADSENSE_PUBLISHER_ID = "ca-pub-9989604584579669";
 const PRODUCTION_HOST = "studyshelf-8el.pages.dev";
 
 // Inject GA4 only into public production HTML pages.
@@ -51,10 +52,18 @@ export async function onRequest(context) {
     </script>
   `;
 
+  // AdSense site-verification loader. Auto ads remain disabled in the
+  // AdSense account; this snippet alone does not create ad placements.
+  const adsenseTag = `
+    <script async
+      src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}"
+      crossorigin="anonymous"></script>
+  `;
+
   return new HTMLRewriter()
     .on("head", {
       element(element) {
-        element.prepend(googleTag, { html: true });
+        element.prepend(googleTag + adsenseTag, { html: true });
       },
     })
     .transform(response);
