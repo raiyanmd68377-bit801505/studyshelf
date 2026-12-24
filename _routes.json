@@ -1,6 +1,12 @@
 {
   "version": 1,
   "include": [
+    "/",
+    "/*/",
+    "/*.html",
+    "/about",
+    "/privacy",
+    "/terms",
     "/api/*"
   ],
   "exclude": []
