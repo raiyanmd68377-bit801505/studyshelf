@@ -87,8 +87,6 @@ export async function onRequestGet({request,env}) {
       }
     }
     const adminView = auth.allowed && new URL(request.url).searchParams.get("view") === "admin";
-    const unlocked = true;
-    if (!unlocked) return json({classes:[],canManage:false,unlocked:false,adminState:auth.reason || "LOCKED"});
     const result = await env.EVIL_DB.prepare(
       "SELECT id,title,teacher_name,subject,description,starts_at,ends_at,status,join_url,replay_url,image_url,updated_at FROM live_classes"
     ).all();
@@ -96,8 +94,7 @@ export async function onRequestGet({request,env}) {
     const visible = adminView ? rows : rows.filter((row) => Boolean(httpsUrl(row.replay_url || "")));
     const classes = sortClasses(visible.map((row) => publicClass(row,adminView))).slice(0,MAX_CLASSES);
 
-    /* A bonus lesson URL is stored as a Cloudflare secret, never in public page code.
-       It is returned only after the existing 10-unique-invite unlock has passed. */
+    /* Bonus lesson URLs are returned only to an authenticated class-library admin. */
     const bonusLessonUrl = adminView ? httpsUrl(env.STUDYSHELF_BONUS_LECTURE_URL || "") : "";
     if (bonusLessonUrl) {
       classes.unshift({
@@ -115,7 +112,7 @@ export async function onRequestGet({request,env}) {
         updatedAt: 0
       });
     }
-    return json({classes:classes.slice(0,MAX_CLASSES),canManage:auth.allowed,unlocked:true,adminState:auth.allowed ? "READY" : "LOCKED"});
+    return json({classes:classes.slice(0,MAX_CLASSES),canManage:auth.allowed,unlocked:true,adminState:auth.allowed ? "READY" : "PUBLIC"});
   } catch {
     return json({error:"RECORDED_CLASSES_UNAVAILABLE",message:"Recorded classes could not be loaded. Please try again."},503);
   }
