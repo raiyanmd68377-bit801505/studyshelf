@@ -54,7 +54,7 @@ body{margin:0;background:var(--navy);color:var(--white);font-family:Inter,Manrop
 .rule b{display:block;color:#f4f6ff;font-size:11px;margin-bottom:4px}
 .rule .rule-no{color:#a6a2ff;font:800 8px "DM Mono",monospace;letter-spacing:.12em}
 .chapter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.subject-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 30px}
+.subject-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px;gap:14px;margin:18px 0 30px}
 .subject-choice-card{min-width:0;display:flex;flex-direction:column;text-align:left;gap:0;padding:0;overflow:hidden;border:1px solid #31496a;border-radius:18px;background:linear-gradient(150deg,#182b48,#101a2d 78%);color:#f4f7ff;cursor:pointer;box-shadow:0 12px 32px #0002;transition:transform .2s,border-color .2s,box-shadow .2s}
 .subject-choice-card:hover{transform:translateY(-4px);border-color:#8582f2;box-shadow:0 18px 42px #0004}
 .subject-choice-card:focus-visible{outline:3px solid #9b97ff;outline-offset:3px}
@@ -225,7 +225,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
     </div>
     <div class="section-head">
       <div><div class="eyebrow">CHOOSE YOUR SUBJECT</div><h2>Choose a subject for Class 9 revision tests.</h2></div>
-      <p>Three separate subject spaces</p>
+      <p>Two available subject spaces</p>
     </div>
     <div class="subject-choice-grid" id="subjectChoiceGrid">
       <button class="subject-choice-card" type="button" data-subject="maths">
@@ -240,13 +240,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
         <span class="subject-choice-copy"><strong>Science</strong><span>Nine chapter-wise tests with timed attempts, marks and answer explanations.</span></span>
         <span class="subject-choice-footer">Open Science tests <b>↗</b></span>
       </button>
-      <button class="subject-choice-card" type="button" data-subject="sst">
-        <span class="subject-choice-top"><span>CLASS 09 · SOCIAL SCIENCE</span><span class="subject-choice-status subject-status-soon">COMING SOON</span></span>
-        <span class="subject-choice-art sst-choice-art"><span class="subject-choice-symbol">◎</span><span class="subject-choice-orbit"></span><span class="subject-choice-kicker">PEOPLE · PLACES · IDEAS</span></span>
-        <span class="subject-choice-copy"><strong>Social Science</strong><span>A separate SST test space. Tests will appear after their questions are prepared and checked.</span></span>
-        <span class="subject-choice-footer">View SST test desk <b>↗</b></span>
-      </button>
-    </div>
+      </div>
 
     <section class="subject-tests-panel" id="subjectTestsPanel" hidden>
       <div class="subject-panel-heading">
@@ -369,7 +363,7 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
       maths: {
         eyebrow: "CLASS 09 · MATHEMATICS",
         title: "Mathematics tests",
-        description: "Nine numbered Maths DPP tests are ready. Each has 15 questions, a 20-minute timer and a full answer review.",
+        description: "Nine numbered Maths DPP tests are available. Each has 15 questions, a 20-minute timer and a full answer review.",
         shelf: "/class-9/practice/mathematics/",
         shelfText: "Open Maths DPP library ↗"
       },
@@ -707,6 +701,12 @@ footer{padding:25px;text-align:center;color:#64738c;font-size:9px;border-top:1px
   });
   renderHub();
   showView("hub");
+  const requestedTestId = new URLSearchParams(window.location.search).get("test");
+  const requestedTest = tests.find(test => test.id === requestedTestId && test.kind === "maths-dpp");
+  if (requestedTest) {
+    renderHub("maths");
+    beginTest(requestedTest.id);
+  }
   if(!tests.length) showHubNotice("The test bank could not be loaded. Refresh this page or try again later.");
 })();
 </script>
