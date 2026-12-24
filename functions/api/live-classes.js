@@ -1,5 +1,5 @@
 import { getSessionUser, sameOrigin } from "../_lib/auth.js";
-import { cleanText, json, stableId } from "../_lib/core.js";
+import { cleanText, json } from "../_lib/core.js";
 
 const MAX_CLASSES = 100;
 
@@ -64,26 +64,6 @@ async function readBody(request) {
   if (raw.length > 9000) throw new Error("REQUEST_TOO_LARGE");
   return JSON.parse(raw);
 }
-function getVisitorCookie(request) {
-  for (const part of (request.headers.get("Cookie") || "").split(";")) {
-    const item = part.trim();
-    if (item.startsWith("ss_ref_visitor=")) {
-      try { return decodeURIComponent(item.slice("ss_ref_visitor=".length)); } catch { return ""; }
-    }
-  }
-  return "";
-}
-/* Existing 10-invite unlock check. Referral endpoints and counting rules are unchanged. */
-async function referralUnlocked(request, db) {
-  const visitorId = getVisitorCookie(request);
-  if (!/^[a-f0-9-]{36}$/i.test(visitorId)) return false;
-  const visitorHash = await stableId("studyshelf-referral-v1:" + visitorId);
-  const own = await db.prepare("SELECT code FROM referral_codes WHERE creator_hash = ?").bind(visitorHash).first();
-  if (!own?.code) return false;
-  const total = await db.prepare("SELECT COUNT(*) AS total FROM referral_visits WHERE referral_code = ?").bind(own.code).first();
-  return Number(total?.total || 0) >= 10;
-}
-
 export async function onRequestGet({request,env}) {
   if (!env.EVIL_DB) return json({error:"STORAGE_NOT_READY",message:"Class storage is not connected."},503);
   try {
@@ -107,7 +87,7 @@ export async function onRequestGet({request,env}) {
       }
     }
     const adminView = auth.allowed && new URL(request.url).searchParams.get("view") === "admin";
-    const unlocked = auth.allowed || await referralUnlocked(request,env.EVIL_DB);
+    const unlocked = true;
     if (!unlocked) return json({classes:[],canManage:false,unlocked:false,adminState:auth.reason || "LOCKED"});
     const result = await env.EVIL_DB.prepare(
       "SELECT id,title,teacher_name,subject,description,starts_at,ends_at,status,join_url,replay_url,image_url,updated_at FROM live_classes"
@@ -118,7 +98,7 @@ export async function onRequestGet({request,env}) {
 
     /* A bonus lesson URL is stored as a Cloudflare secret, never in public page code.
        It is returned only after the existing 10-unique-invite unlock has passed. */
-    const bonusLessonUrl = httpsUrl(env.STUDYSHELF_BONUS_LECTURE_URL || "");
+    const bonusLessonUrl = adminView ? httpsUrl(env.STUDYSHELF_BONUS_LECTURE_URL || "") : "";
     if (bonusLessonUrl) {
       classes.unshift({
         id: "bonus-linear-polynomials-lecture-1",
